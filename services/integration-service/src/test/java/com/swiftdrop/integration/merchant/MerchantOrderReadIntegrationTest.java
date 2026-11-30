@@ -278,12 +278,16 @@ class MerchantOrderReadIntegrationTest {
                 new BigDecimal("350.00"), now, "Nimal Silva", "Kandy");
         when(parcelClient.getHistory(order.getParcelId())).thenReturn(new ParcelClient.ParcelHistoryResponse(
                 order.getParcelId().toString(), order.getTrackingNumber(), "FAILED", List.of(
-                new ParcelClient.ParcelHistoryEntry(null, "OUT_FOR_DELIVERY", "FAILED", now, "Recipient absent"))));
+                new ParcelClient.ParcelHistoryEntry(null, "OUT_FOR_DELIVERY", "FAILED", now, "Recipient absent")),
+                new AssignedCourier("Courier A", AssignedCourier.AssignmentStatus.ASSIGNED)));
 
         mockMvc.perform(merchantGet("/api/v1/merchant/orders/" + order.getOrderId(), merchantA))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.externalReference").value(order.getExternalReference()))
                 .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.assignedCourier.name").value("Courier A"))
+                .andExpect(jsonPath("$.assignedCourier.assignmentStatus").value("ASSIGNED"))
+                .andExpect(jsonPath("$.assignedCourier.length()").value(2))
                 .andExpect(jsonPath("$.history[0].fromStatus").value("OUT_FOR_DELIVERY"))
                 .andExpect(jsonPath("$.history[0].toStatus").value("FAILED"))
                 .andExpect(jsonPath("$.history[0].reason").value("Recipient absent"));

@@ -16,7 +16,8 @@ public record MerchantOrderDetailsResponse(
         String recipientAddress,
         Instant createdAt,
         Instant updatedAt,
-        List<StatusEntry> history) {
+        List<StatusEntry> history,
+        AssignedCourier assignedCourier) {
 
     static MerchantOrderDetailsResponse from(MerchantOrder order, ParcelClient.ParcelHistoryResponse history) {
         List<StatusEntry> entries = history.entries() == null ? List.of() : history.entries().stream()
@@ -24,7 +25,7 @@ public record MerchantOrderDetailsResponse(
                 .toList();
         return new MerchantOrderDetailsResponse(order.orderId(), order.parcelId(), order.externalReference(),
                 order.trackingNumber(), history.currentStatus(), order.fee(), order.recipientName(),
-                order.recipientAddress(), order.createdAt(), order.updatedAt(), entries);
+                order.recipientAddress(), order.createdAt(), order.updatedAt(), entries, history.assignedCourier());
     }
 
     public record StatusEntry(String fromStatus, String toStatus, Instant occurredAt, String reason) {}
