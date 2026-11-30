@@ -158,6 +158,11 @@ paths:
         only when the authenticated JWT merchantId exactly matches the parcel's
         merchantId. The merchant identity is never accepted from a request field.
 
+        For the owning merchant, also returns `assignedCourier`, derived from the
+        parcel's current courier assignment. Only the display name and assignment
+        status are included. A missing directory profile leaves the name null
+        while preserving ASSIGNED. Non-merchant history responses omit this field.
+
         The list of a customer's deliveries (CU-05 "history table") is M1's
         `GET /api/v1/parcels`; see open question Q2 in
         `docs/tracking-design.md` about its filters.
@@ -199,7 +204,8 @@ paths:
         `null` and the assignment is still listed.
 
         Access is limited to owner customer, assigned courier, DISPATCHER or ADMIN.
-        Merchants may read status events for their parcels but cannot view courier assignment details.
+        Merchants cannot view assignment history. Their status-history response
+        includes only the current courier's name and assignment status.
       operationId: getDriverAssignmentHistory
       security:
         - BearerAuth: []
@@ -580,11 +586,28 @@ components:
           example: "SD-20261026-A1B2C3"
         currentStatus:
           $ref: '#/components/schemas/ParcelStatus'
+        assignedCourier:
+          $ref: '#/components/schemas/MerchantAssignedCourier'
         entries:
           type: array
           description: Oldest first. The first entry is the creation (`fromStatus` null, `toStatus` CREATED).
           items:
             $ref: '#/components/schemas/ParcelHistoryEntry'
+
+    MerchantAssignedCourier:
+      type: object
+      description: Included only for the owning merchant. No courier identifiers, contact information, vehicle details or assignment history are exposed.
+      required: [name, assignmentStatus]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          nullable: true
+          description: Display name, or null when unassigned or the profile cannot be resolved.
+        assignmentStatus:
+          type: string
+          enum: [ASSIGNED, UNASSIGNED]
+          description: Based on the current parcel courierId, including after delivery; independent of directory availability.
 
     ParcelHistoryEntry:
       type: object

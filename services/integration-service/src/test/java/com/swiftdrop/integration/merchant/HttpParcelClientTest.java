@@ -120,6 +120,7 @@ class HttpParcelClientTest {
                 .andExpect(header("Authorization", "Bearer validated-merchant-token"))
                 .andRespond(withSuccess("""
                         {"parcelId":"%s","trackingNumber":"SD-20261110-0001","currentStatus":"FAILED",
+                         "assignedCourier":{"name":"Courier A","assignmentStatus":"ASSIGNED"},
                          "entries":[{"sequence":null,"fromStatus":"OUT_FOR_DELIVERY","toStatus":"FAILED",
                            "occurredAt":"2026-11-10T00:05:00Z","reason":"Recipient absent"}]}
                         """.formatted(parcelId), MediaType.APPLICATION_JSON));
@@ -127,10 +128,22 @@ class HttpParcelClientTest {
         var history = client.getHistory(parcelId);
 
         assertThat(history.currentStatus()).isEqualTo("FAILED");
+        assertThat(history.assignedCourier()).isEqualTo(new AssignedCourier("Courier A", AssignedCourier.AssignmentStatus.ASSIGNED));
         assertThat(history.entries()).singleElement().satisfies(entry -> {
             assertThat(entry.toStatus()).isEqualTo("FAILED");
             assertThat(entry.reason()).isEqualTo("Recipient absent");
         });
+        server.verify();
+    }
+
+    @Test
+    void historyFromOlderParcelServiceLeavesAssignmentUnknown() {
+        server.expect(requestTo("http://parcel-service:8082/api/v1/parcels/" + parcelId + "/history"))
+                .andRespond(withSuccess("""
+                        {"parcelId":"%s","trackingNumber":"SD-20261110-0001","currentStatus":"CREATED","entries":[]}
+                        """.formatted(parcelId), MediaType.APPLICATION_JSON));
+
+        assertThat(client.getHistory(parcelId).assignedCourier()).isNull();
         server.verify();
     }
 
