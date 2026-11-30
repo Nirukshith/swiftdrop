@@ -41,7 +41,7 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
         <!-- Main Pricing Grid -->
         <div id="pricing" class="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
           <!-- Existing Pricing Rules Card -->
-          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-6 sm:p-7 shadow-xs space-y-5">
+          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 lg:p-7 shadow-xs space-y-5">
             <div class="flex items-center justify-between border-b border-[#f4efe9] pb-3">
               <h3 class="text-base font-extrabold text-[#1d1b2c]">Configured Pricing Rules</h3>
               <span class="text-xs font-semibold text-[#6f6d85]">
@@ -62,8 +62,8 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
               @for (rule of filteredPricingRules(); track rule.key) {
                 <div class="rounded-2xl bg-[#faf8f6] p-4 border border-[#f0ebe5] hover:border-[#e8e2dc] transition-all">
                   <div class="flex items-center justify-between gap-3">
-                    <p class="font-bold text-sm text-[#1d1b2c]">{{ rule.key }}</p>
-                    <span class="text-xs font-extrabold text-[#a53a26]">LKR {{ rule.chargeLkr | number: '1.2-2' }}</span>
+                    <p class="font-bold text-sm text-[#1d1b2c] truncate">{{ rule.key }}</p>
+                    <span class="text-xs font-extrabold text-[#a53a26] shrink-0">LKR {{ rule.chargeLkr | number: '1.2-2' }}</span>
                   </div>
                   <p class="mt-1 text-xs text-[#6f6d85]">
                     {{ rule.kind === 'SIZE' ? 'Size charge' : (rule.minimumWeightKg + '–' + rule.maximumWeightKg + ' kg weight band') }}
@@ -86,7 +86,7 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
           </div>
 
           <!-- Add / Edit Pricing Rule Card -->
-          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-6 sm:p-7 shadow-xs space-y-5">
+          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 lg:p-7 shadow-xs space-y-5">
             <div class="border-b border-[#f4efe9] pb-3">
               <h3 class="text-base font-extrabold text-[#1d1b2c]">
                 {{ editingRuleId ? 'Edit pricing rule' : 'Add pricing rule' }}
@@ -126,7 +126,7 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
               </div>
 
               @if (pricingForm.get('kind')?.value === 'WEIGHT_BAND') {
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label class="block text-xs font-bold text-[#1d1b2c] mb-1">
                       Minimum kg
@@ -189,7 +189,7 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
         </div>
 
         <!-- Try a Quote Live Fee Calculator -->
-        <div id="quote-calculator" class="bg-white rounded-3xl border border-[#f0ebe5] p-6 sm:p-7 shadow-xs space-y-6">
+        <div id="quote-calculator" class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 lg:p-7 shadow-xs space-y-6">
           <div class="border-b border-[#f4efe9] pb-3">
             <h3 class="text-base font-extrabold text-[#1d1b2c]">Try a Quote calculator</h3>
             <p class="text-xs text-[#6f6d85] mt-1">
@@ -197,7 +197,7 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
             </p>
           </div>
 
-          <form [formGroup]="quoteForm" (ngSubmit)="calculateQuote()" class="grid gap-4 md:grid-cols-4 items-end">
+          <form [formGroup]="quoteForm" (ngSubmit)="calculateQuote()" class="grid gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
             <div>
               <label class="block text-xs font-bold text-[#1d1b2c] mb-1">
                 Pickup District
@@ -270,19 +270,19 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
               }
             </div>
 
-            <div class="md:col-span-4 flex items-center gap-3">
+            <div class="sm:col-span-2 md:col-span-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
               <button
                 id="quote-calculate-btn"
                 type="submit"
                 [disabled]="quoteForm.invalid || isCalculatingQuote()"
-                class="px-5 py-2.5 rounded-full bg-[#a53a26] hover:bg-[#8c2e1d] text-white font-bold text-xs shadow-sm shadow-[#a53a26]/20 transition-all disabled:opacity-50 cursor-pointer"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#a53a26] hover:bg-[#8c2e1d] text-white font-bold text-xs shadow-sm shadow-[#a53a26]/20 transition-all disabled:opacity-50 cursor-pointer text-center"
               >
                 {{ isCalculatingQuote() ? 'Calculating quote...' : 'Calculate Quote' }}
               </button>
               <button
                 type="button"
                 id="quote-clear-btn"
-                class="px-4 py-2 rounded-full border border-[#e8e2dc] text-[#6f6d85] hover:text-[#1d1b2c] hover:bg-[#faf8f6] text-xs font-bold transition-colors cursor-pointer"
+                class="w-full sm:w-auto px-4 py-2 rounded-full border border-[#e8e2dc] text-[#6f6d85] hover:text-[#1d1b2c] hover:bg-[#faf8f6] text-xs font-bold transition-colors cursor-pointer text-center"
                 (click)="clearQuote()"
               >
                 Clear
@@ -291,11 +291,11 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
           </form>
 
           @if (quoteResult(); as result) {
-            <div id="quote-result" class="rounded-2xl border border-[#f0ebe5] bg-[#faf8f6] p-5 space-y-4">
+            <div id="quote-result" class="rounded-2xl border border-[#f0ebe5] bg-[#faf8f6] p-4 sm:p-5 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f0ebe5] pb-3">
                 <div>
                   <p class="text-[10px] uppercase font-bold text-[#a53a26] tracking-wider">Estimated Delivery Quote</p>
-                  <div class="flex items-center gap-2 mt-1">
+                  <div class="flex flex-wrap items-center gap-2 mt-1">
                     <span id="quote-total-fee" class="text-2xl font-black text-[#1d1b2c]">
                       {{ result.currency || 'LKR' }} {{ result.totalFee | number: '1.2-2' }}
                     </span>
@@ -305,7 +305,7 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
                   </div>
                 </div>
                 @if (result.pickupZone || result.dropoffZone) {
-                  <div class="text-right">
+                  <div class="text-left sm:text-right">
                     <span class="text-xs text-[#6f6d85] font-medium">Route Coverage</span>
                     <p class="text-xs font-bold text-[#1d1b2c]">
                       {{ result.pickupZone || 'Zone' }} to {{ result.dropoffZone || 'Zone' }}
@@ -315,21 +315,21 @@ const weightBandBoundsValidator: ValidatorFn = (control: AbstractControl): Valid
               </div>
 
               <div class="grid gap-3 sm:grid-cols-3">
-                <div class="p-3.5 rounded-xl bg-white border border-[#f0ebe5] shadow-xs">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-white border border-[#f0ebe5] shadow-xs">
                   <span class="text-[11px] font-semibold text-[#6f6d85] block">Drop-off Base Fee</span>
                   <span id="quote-base-fee" class="text-sm font-bold text-[#1d1b2c] mt-1 block">
                     {{ result.currency || 'LKR' }} {{ result.breakdown.dropoffZoneBaseFee | number: '1.2-2' }}
                   </span>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-white border border-[#f0ebe5] shadow-xs">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-white border border-[#f0ebe5] shadow-xs">
                   <span class="text-[11px] font-semibold text-[#6f6d85] block">Weight Band Charge</span>
                   <span id="quote-weight-fee" class="text-sm font-bold text-[#1d1b2c] mt-1 block">
                     {{ result.currency || 'LKR' }} {{ result.breakdown.weightBandCharge | number: '1.2-2' }}
                   </span>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-white border border-[#f0ebe5] shadow-xs">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-white border border-[#f0ebe5] shadow-xs">
                   <span class="text-[11px] font-semibold text-[#6f6d85] block">Size Charge</span>
                   <span id="quote-size-fee" class="text-sm font-bold text-[#1d1b2c] mt-1 block">
                     {{ result.currency || 'LKR' }} {{ result.breakdown.sizeCharge | number: '1.2-2' }}
