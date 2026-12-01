@@ -1,0 +1,44 @@
+name: Azure CD
+
+on:
+  push:
+    branches:
+      - development
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: swiftdrop-azure-deployment
+  cancel-in-progress: false
+
+jobs:
+  verify-azure:
+    name: Azure OIDC Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure VM access
+        run: |
+          az vm show \
+            --resource-group swiftdrop-vm_group \
+            --name swiftdrop-vm \
+            --query name \
+            --output tsv
+
+      - name: Test Azure Run Command
+        run: |
+          az vm run-command invoke \
+            --resource-group swiftdrop-vm_group \
+            --name swiftdrop-vm \
+            --command-id RunShellScript \
+            --scripts 'echo OIDC_CONNECTION_SUCCESS; hostname'
