@@ -68,7 +68,7 @@ export type AuthShellActive = 'customer' | 'merchant' | 'signin';
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
     .auth-page {
-      position: relative; min-height: 100vh; box-sizing: border-box; padding: 2.5rem 2rem 4rem; overflow: clip; color: #fff;
+      position: relative; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 2.5rem 2rem 4rem; overflow-x: clip; color: #fff;
       background: radial-gradient(55% 65% at 75% 45%, #b8432f 0%, #98311e 65%, #882b1a 100%), #98311e;
     }
     .top-bar { max-width: 1200px; margin: 0 auto 3rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
@@ -102,14 +102,32 @@ export type AuthShellActive = 'customer' | 'merchant' | 'signin';
       .hero-copy { align-items: center; text-align: center; padding-top: 0; position: static; }
       .hero-steps { align-self: stretch; margin: 0 auto; }
       .hero-steps li { text-align: left; }
-      .hero-headline { font-size: 2.5rem; }
+      .hero-headline { font-size: 2.35rem; }
       .auth-card { padding: 2.25rem 1.75rem; }
     }
     @media (max-width: 560px) {
-      .top-bar { flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
-      .nav-links { justify-content: center; gap: 1rem; }
-      .hero-headline { font-size: 2.1rem; }
-      .auth-card { padding: 1.75rem 1.25rem; border-radius: 20px; }
+      .auth-page { padding: 1.15rem 0.9rem 2.25rem; }
+      .top-bar { flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 10px; }
+      .brand-text { font-size: 22px; }
+      .nav-links { justify-content: center; gap: 0.5rem 0.9rem; width: 100%; }
+      .nav-link { font-size: 0.85rem; white-space: nowrap; }
+      .nav-pill { height: 34px; padding: 0 0.95rem; font-size: 0.82rem; white-space: nowrap; }
+      .hero-grid { gap: 1.4rem; }
+      .hero-badge { margin-bottom: 0.85rem; font-size: 0.75rem; }
+      .hero-headline { font-size: 1.85rem; margin-bottom: 0.75rem; }
+      .hero-lede { font-size: 0.95rem; margin-bottom: 1rem; }
+      .hero-steps { gap: 0.55rem; }
+      .hero-steps li { font-size: 0.875rem; gap: 0.65rem; }
+      .step-num { width: 26px; height: 26px; font-size: 0.78rem; }
+      .auth-card { padding: 1.4rem 1rem; border-radius: 20px; }
+    }
+    @media (max-width: 380px) {
+      .auth-page { padding: 1rem 0.75rem 1.75rem; }
+      .nav-links { gap: 0.4rem 0.7rem; }
+      .nav-link { font-size: 0.8rem; }
+      .nav-pill { height: 32px; padding: 0 0.8rem; font-size: 0.78rem; }
+      .auth-card { padding: 1.25rem 0.9rem; }
     }
   `],
 })

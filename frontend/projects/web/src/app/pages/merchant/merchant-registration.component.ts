@@ -277,6 +277,15 @@ import { MerchantRegistrationResponse } from './merchant-registration.model';
       color: var(--terracotta);
       text-decoration: underline;
     }
+    @media (max-width: 560px) {
+      .card-header { margin-bottom: 1.35rem; }
+      .card-header h2 { font-size: 1.55rem; }
+      .form-stack { gap: 0.95rem; }
+      :host ::ng-deep ui-input input { font-size: 1rem !important; padding: 0.78rem 1rem !important; }
+      .submit-wrap { margin-top: 1.25rem; }
+      .success-box { padding: 1.25rem; border-radius: 16px; }
+      .success-title { font-size: 1.3rem; }
+    }
   `]
 })
 export class MerchantRegistrationComponent {
