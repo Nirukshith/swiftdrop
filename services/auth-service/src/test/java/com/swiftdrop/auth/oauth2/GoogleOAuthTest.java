@@ -370,5 +370,28 @@ class GoogleOAuthTest {
 
         verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
+
+    @Test
+    @DisplayName("Callback with requested CUSTOMER role rejects existing MERCHANT user")
+    void callback_customerPortal_existingMerchantUser_redirectsWithError() throws Exception {
+        String state = "R_CUSTOMER__state-cust-1." + System.currentTimeMillis();
+        String code = "code-cust-1";
+        GoogleUserInfo googleUser = new GoogleUserInfo("google-sub-merch", "merchant@store.lk", "Store Owner", null, true);
+        User merchantUser = new User("usr-merch-1", "merchant@store.lk", "hash", "Store Owner",
+                "+94771234567", Roles.MERCHANT, true, "m-123");
+
+        when(googleOAuthClient.exchangeCodeAndGetUserInfo(code)).thenReturn(googleUser);
+        when(userRepository.findByEmailIgnoreCase("merchant@store.lk")).thenReturn(Optional.of(merchantUser));
+
+        mockMvc.perform(get("/api/v1/auth/oauth2/callback/google")
+                        .param("code", code)
+                        .param("state", state)
+                        .cookie(new Cookie("oauth2_state", state)))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "http://localhost:4200/auth/callback?error=merchant_account_on_customer&role=CUSTOMER"))
+                .andExpect(header().string("Set-Cookie", containsString("oauth2_state=;")));
+
+        verify(refreshTokenRepository, never()).save(any());
+    }
 }
 

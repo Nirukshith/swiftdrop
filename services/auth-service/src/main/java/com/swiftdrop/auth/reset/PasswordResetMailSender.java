@@ -1,5 +1,6 @@
 package com.swiftdrop.auth.reset;
 
+import com.swiftdrop.common.mail.SwiftDropEmailTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.SimpleMailMessage;
@@ -26,25 +27,20 @@ public class PasswordResetMailSender {
 
     public void sendResetEmail(String recipientEmail, String resetCode) {
         try {
+            String emailBody = SwiftDropEmailTemplate.builder()
+                    .headerTitle("SWIFTDROP SECURITY")
+                    .headerTagline("Password Reset Verification")
+                    .intro("We received a request to reset the password for your SwiftDrop account.\nUse the verification code below to continue:")
+                    .highlightBox("Verification Code", resetCode)
+                    .advisory("This code expires in 10 minutes.\nFor your security, do not share this code with anyone.\nIf you did not request a password reset, you can safely ignore this email.")
+                    .signoffTeam("SwiftDrop Security Team")
+                    .build();
+
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom(senderEmail);
             message.setTo(recipientEmail);
             message.setSubject("Reset your SwiftDrop password");
-            message.setText("""
-                    Hello,
-
-                    We received a request to reset the password for your SwiftDrop account.
-                    Use the verification code below to continue:
-
-                    %s
-
-                    This code expires in 10 minutes.
-                    For your security, do not share this code with anyone.
-                    If you did not request a password reset, you can safely ignore this email.
-
-                    Regards,
-                    SwiftDrop Security Team
-                    """.formatted(resetCode));
+            message.setText(emailBody);
 
             mailSender.send(message);
             log.info("Password reset email successfully sent to recipient: {}", recipientEmail);

@@ -225,6 +225,35 @@ public class GoogleOAuthController {
             }
         }
 
+        // If signing in via CUSTOMER portal, reject existing accounts that belong to other roles (e.g. MERCHANT, DISPATCHER, COURIER, ADMIN)
+        if ("CUSTOMER".equalsIgnoreCase(requestedRole)) {
+            if (user != null && !Roles.CUSTOMER.equalsIgnoreCase(user.getRole())) {
+                String errorCode = "MERCHANT".equalsIgnoreCase(user.getRole())
+                        ? "merchant_account_on_customer"
+                        : "account_role_mismatch";
+
+                auditService.record(
+                        user.getId(),
+                        user.getRole(),
+                        "GOOGLE_OAUTH_ROLE_MISMATCH",
+                        "USER",
+                        user.getId(),
+                        Map.of("email", normalizedEmail, "requestedRole", "CUSTOMER", "actualRole", user.getRole())
+                );
+
+                String errorRedirect = UriComponentsBuilder.fromUriString(properties.getFrontendCallbackUrl())
+                        .queryParam("error", errorCode)
+                        .queryParam("role", "CUSTOMER")
+                        .build()
+                        .toUriString();
+
+                return ResponseEntity.status(HttpStatus.FOUND)
+                        .header(HttpHeaders.SET_COOKIE, clearStateCookie.toString())
+                        .header(HttpHeaders.LOCATION, errorRedirect)
+                        .build();
+            }
+        }
+
         if (user == null) {
             // First-time Google login: auto-provision CUSTOMER account
             String fullName = userInfo.name() != null && !userInfo.name().isBlank() ? userInfo.name() : "Google User";
