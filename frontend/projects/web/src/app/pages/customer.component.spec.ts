@@ -115,6 +115,21 @@ describe('CustomerComponent', () => {
     fixture.detectChanges();
   });
 
+  /** What a customer types into the booking wizard (it opens empty). */
+  function fillBookingForm(): void {
+    component.wizardData.pickupAddress = {
+      line1: '142 Havelock Road', line2: 'Apt 4B', city: 'Colombo 05', district: 'Colombo', postalCode: '00500',
+    };
+    component.wizardData.dropoffAddress = {
+      line1: '88 Kandy Road', line2: null, city: 'Kadugannawa', district: 'Kandy', postalCode: '20300',
+    };
+    component.wizardData.weightKg = 2.5;
+    component.wizardData.size = 'MEDIUM';
+    component.wizardData.recipientName = 'Kamal Silva';
+    component.wizardData.recipientPhone = '+94771234567';
+    component.wizardData.notes = 'Please ring bell';
+  }
+
   it('should create the customer component', () => {
     expect(component).toBeTruthy();
   });
@@ -384,6 +399,8 @@ describe('CustomerComponent', () => {
   it('should navigate through wizard steps with validation and real fee quote integration', fakeAsync(() => {
     component.startNewDelivery();
     expect(component.wizardStep()).toBe(1);
+    expect(component.isStep1Valid()).toBe(false);
+    fillBookingForm();
     expect(component.isStep1Valid()).toBe(true);
 
     component.goToStep(2);
@@ -415,6 +432,7 @@ describe('CustomerComponent', () => {
     jest.spyOn(customerService, 'getFeeQuote').mockReturnValue(
       throwError(() => ({ error: { message: 'Pickup district is not served' }, status: 422 }))
     );
+    fillBookingForm();
 
     component.updateFeePreview();
     tick(50);
@@ -438,6 +456,7 @@ describe('CustomerComponent', () => {
       throwError(() => ({ error: { code: 'DROPOFF_DISTRICT_NOT_SERVED', message: reason }, status: 422 }))
     );
     component.startNewDelivery();
+    fillBookingForm();
     component.goToStep(2);
     component.goToStep(3);
     tick(50);
@@ -459,6 +478,7 @@ describe('CustomerComponent', () => {
       throwError(() => ({ error: { message: "Delivery pricing isn't set up right now. Please try again later." }, status: 503 }))
     );
     component.startNewDelivery();
+    fillBookingForm();
     component.goToStep(2);
     component.goToStep(3);
     tick(50);
@@ -480,8 +500,109 @@ describe('CustomerComponent', () => {
     expect(component.wizardData.pickupAddress.district).toBe(firstAddr.district);
   }));
 
+  describe('booking form starts empty', () => {
+    function openWizard(): HTMLElement {
+      component.startNewDelivery();
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('opens with no addresses, parcel or recipient details filled in', () => {
+      component.startNewDelivery();
+      const form = component.wizardData;
+
+      for (const address of [form.pickupAddress, form.dropoffAddress]) {
+        expect(address.line1).toBe('');
+        expect(address.line2).toBeNull();
+        expect(address.city).toBe('');
+        expect(address.district).toBe('');
+        expect(address.postalCode).toBe('');
+      }
+      expect(form.weightKg).toBe(0);
+      expect(form.size).toBeNull();
+      expect(form.recipientName).toBe('');
+      expect(form.recipientPhone).toBe('');
+      expect(form.notes).toBeNull();
+    });
+
+    it('shows empty inputs and a "Select district" placeholder, and blocks Continue', async () => {
+      const el = openWizard();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(el.querySelector<HTMLInputElement>('#pickup-line1')!.value).toBe('');
+      expect(el.querySelector<HTMLInputElement>('#dropoff-line1')!.value).toBe('');
+      for (const id of ['#pickup-district', '#dropoff-district']) {
+        const select = el.querySelector<HTMLSelectElement>(id)!;
+        expect(select.options[select.selectedIndex].textContent!.trim()).toBe('Select district');
+      }
+      expect(el.querySelector<HTMLButtonElement>('#wizard-step1-next')!.disabled).toBe(true);
+      expect(el.textContent).not.toContain('Kamal Silva');
+    });
+
+    it('asks for a weight and blocks the review step until size, weight and recipient are given', async () => {
+      component.startNewDelivery();
+      component.goToStep(2);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+
+      expect(el.querySelector('#weight-label')!.textContent!.trim()).toBe('Choose weight');
+      expect(el.querySelector<HTMLInputElement>('#recipient-name')!.value).toBe('');
+      expect(el.querySelector<HTMLInputElement>('#recipient-phone')!.value).toBe('');
+      expect(el.querySelector<HTMLButtonElement>('#wizard-step2-next')!.disabled).toBe(true);
+      expect(component.isStep2Valid()).toBe(false);
+
+      fillBookingForm();
+      expect(component.isStep2Valid()).toBe(true);
+    });
+
+    it('does not ask for a fee quote before the customer has chosen anything', () => {
+      (customerService.getFeeQuote as jest.Mock).mockClear();
+      component.startNewDelivery();
+      expect(customerService.getFeeQuote).not.toHaveBeenCalled();
+      expect(component.feePreview()).toBeNull();
+    });
+
+    it('clears the previous parcel when the customer books another delivery', fakeAsync(() => {
+      component.startNewDelivery();
+      fillBookingForm();
+      component.goToStep(3);
+      component.goToStep(4);
+      tick(50);
+      component.submitDeliveryOrder();
+      tick(200);
+      expect(component.orderConfirmed()).toBe(true);
+
+      component.startNewDelivery();
+
+      expect(component.orderConfirmed()).toBe(false);
+      expect(component.wizardStep()).toBe(1);
+      expect(component.feePreview()).toBeNull();
+      expect(component.wizardData.pickupAddress.line1).toBe('');
+      expect(component.wizardData.dropoffAddress.district).toBe('');
+      expect(component.wizardData.recipientName).toBe('');
+      expect(component.wizardData.size).toBeNull();
+      expect(component.isStep1Valid()).toBe(false);
+    }));
+
+    it('still quick-fills an empty form from the address book', fakeAsync(() => {
+      tick(100);
+      component.startNewDelivery();
+      component.selectSavedAddress('dropoff', 'address-1');
+
+      expect(component.wizardData.dropoffAddress.line1).toBe('142 Havelock Road');
+      expect(component.wizardData.dropoffAddress.district).toBe('Colombo');
+      expect(component.wizardData.pickupAddress.line1).toBe('');
+    }));
+  });
+
   it('should submit delivery order and receive confirmed tracking number and id', fakeAsync(() => {
     component.startNewDelivery();
+    fillBookingForm();
+    // The review step (3) fetches the fee quote the order is booked with.
+    component.goToStep(3);
     component.goToStep(4);
     tick(50);
 
@@ -506,6 +627,9 @@ describe('CustomerComponent', () => {
     );
 
     component.startNewDelivery();
+    fillBookingForm();
+    // The review step (3) fetches the fee quote the order is booked with.
+    component.goToStep(3);
     component.goToStep(4);
     tick(50);
 
