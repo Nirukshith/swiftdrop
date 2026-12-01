@@ -33,6 +33,33 @@ const RECENT_DELIVERIES_PAGE_SIZE = 10;
 type CustomerTab = 'deliveries' | 'wizard' | 'addresses' | 'settings';
 type SettingsSection = 'profile' | 'addresses' | 'security';
 
+/** A booking address while the customer is still typing: the district may not be picked yet. */
+type WizardAddress = Omit<AddressDto, 'district'> & { district: District | '' };
+
+/** The booking wizard's form. Unlike the request, size and districts can be unset until chosen. */
+interface DeliveryWizardForm extends Omit<CreateCustomerParcelRequest, 'pickupAddress' | 'dropoffAddress' | 'size'> {
+  pickupAddress: WizardAddress;
+  dropoffAddress: WizardAddress;
+  size: ParcelSize | null;
+}
+
+function emptyWizardAddress(): WizardAddress {
+  return { line1: '', line2: null, city: '', district: '', postalCode: '' };
+}
+
+/** A blank booking form; weight 0 means "not chosen yet". */
+function emptyWizardForm(): DeliveryWizardForm {
+  return {
+    pickupAddress: emptyWizardAddress(),
+    dropoffAddress: emptyWizardAddress(),
+    weightKg: 0,
+    size: null,
+    recipientName: '',
+    recipientPhone: '',
+    notes: null,
+  };
+}
+
 @Component({
   selector: 'app-customer',
   standalone: true,
@@ -597,6 +624,7 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                         (change)="updateFeePreview()"
                         class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-bold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all cursor-pointer"
                       >
+                        <option value="" disabled>Select district</option>
                         @for (d of districts; track d) {
                         <option [value]="d">{{ d }}</option>
                         }
@@ -686,6 +714,7 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                         (change)="updateFeePreview()"
                         class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-bold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all cursor-pointer"
                       >
+                        <option value="" disabled>Select district</option>
                         @for (d of districts; track d) {
                         <option [value]="d">{{ d }}</option>
                         }
@@ -752,7 +781,9 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                   <div class="p-6 rounded-2xl bg-[#faf8f6] border border-[#eee7e0] space-y-4">
                     <div class="flex items-center justify-between text-sm font-bold text-[#1d1b2c]">
                       <span>Package Weight</span>
-                      <span class="text-[#a53a26] font-mono text-lg">{{ wizardData.weightKg }} kg</span>
+                      <span id="weight-label" class="text-[#a53a26] font-mono text-lg">
+                        {{ wizardData.weightKg > 0 ? wizardData.weightKg + ' kg' : 'Choose weight' }}
+                      </span>
                     </div>
                     <input
                       type="range"
@@ -1964,27 +1995,8 @@ export class CustomerComponent implements OnInit {
 
   // Wizard state
   wizardStep = signal<number>(1);
-  wizardData: CreateCustomerParcelRequest = {
-    pickupAddress: {
-      line1: '142 Havelock Road',
-      line2: 'Apt 4B',
-      city: 'Colombo 05',
-      district: 'Colombo',
-      postalCode: '00500',
-    },
-    dropoffAddress: {
-      line1: '88 Kandy Road',
-      line2: null,
-      city: 'Kadugannawa',
-      district: 'Kandy',
-      postalCode: '20300',
-    },
-    weightKg: 2.5,
-    size: 'MEDIUM',
-    recipientName: 'Kamal Silva',
-    recipientPhone: '+94771234567',
-    notes: 'Please ring bell',
-  };
+  /** Starts empty: the customer fills in every field (or quick-fills from the address book). */
+  wizardData: DeliveryWizardForm = emptyWizardForm();
 
   feePreview = signal<FeePreview | null>(null);
   isLoadingQuote = signal<boolean>(false);
@@ -2094,6 +2106,9 @@ export class CustomerComponent implements OnInit {
   }
 
   startNewDelivery(): void {
+    // A new booking never carries over the previous parcel's details.
+    this.wizardData = emptyWizardForm();
+    this.feePreview.set(null);
     this.wizardStep.set(1);
     this.orderConfirmed.set(false);
     this.confirmedParcel.set(null);
@@ -2197,7 +2212,8 @@ export class CustomerComponent implements OnInit {
   submitDeliveryOrder(): void {
     if (this.isSubmitting() || !this.feePreview()) return;
     this.isSubmitting.set(true);
-    this.customerService.createParcel(this.wizardData).subscribe({
+    // Steps 1 and 2 are validated before the review step, so every required field is set here.
+    this.customerService.createParcel(this.wizardData as CreateCustomerParcelRequest).subscribe({
       next: (created) => {
         this.isSubmitting.set(false);
         this.confirmedParcel.set(created);

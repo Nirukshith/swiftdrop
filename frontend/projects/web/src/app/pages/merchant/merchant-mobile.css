@@ -1,0 +1,31 @@
+/* Shared only by merchant feature components; the global UI kit is unchanged. */
+:host { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+pre, code { max-width: 100%; }
+pre, .merchant-code-scroll, .merchant-scroll-region {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.merchant-dialog {
+  min-width: 0;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 1023px) {
+  button, summary, a[role='button'] { min-height: 2.75rem; }
+  input:not([type='checkbox']):not([type='radio']), select, textarea {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 639px) {
+  .merchant-actions { display: flex; flex-direction: column; align-items: stretch; }
+  .merchant-actions > button, .merchant-actions > a { width: 100%; justify-content: center; white-space: normal; }
+  .merchant-form-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; width: 100%; min-width: 0; }
+  .merchant-form-row input, .merchant-form-row select { width: 100%; }
+}

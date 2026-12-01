@@ -18,6 +18,21 @@ describe('Merchant bulk upload', () => {
   afterEach(() => { http.verify(); jest.restoreAllMocks(); });
   const flushPortalNotifications = () => http.match('/api/v1/merchant/notifications').forEach((request) => request.flush({ items: [], totalElements: 0, unreadCount: 0 }));
 
+  it('keeps the wide CSV preview in a labelled keyboard-accessible scroll area without submitting', () => {
+    const fixture = TestBed.createComponent(MerchantBulkComponent);
+    fixture.componentInstance.preview(CSV_HEADER + '\n' + row('long-reference-'.repeat(6)));
+    fixture.detectChanges();
+    flushPortalNotifications();
+    const region: HTMLElement = fixture.nativeElement.querySelector('[role="region"][aria-label="CSV preview"]');
+    expect(region.getAttribute('tabindex')).toBe('0');
+    expect(region.textContent).toContain('long-reference-'.repeat(6));
+    expect(region.querySelectorAll('th[scope="col"]')).toHaveLength(6);
+    expect(region.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('a[aria-label="Back to merchant portal"]')).toBeTruthy();
+    http.expectNone('/api/v1/merchant/orders/bulk');
+    fixture.destroy();
+  });
+
   it('shows the CSV guide between the download and upload with a valid example matching the template', () => {
     const fixture = TestBed.createComponent(MerchantBulkComponent);
     fixture.detectChanges();

@@ -19,8 +19,8 @@ type SettingsSection = 'profile' | 'security' | 'notifications';
   template: `
     <div id="dispatch-settings-panel" class="grid grid-cols-1 md:grid-cols-[15rem_1fr] gap-6 lg:gap-10 items-start">
       <!-- Section menu -->
-      <aside class="rounded-3xl bg-[#faf8f6] border border-[#f0ebe5] p-4 md:p-5 md:sticky md:top-24">
-        <nav class="flex md:flex-col gap-1 overflow-x-auto" aria-label="Settings sections">
+      <aside class="rounded-3xl bg-[#faf8f6] border border-[#f0ebe5] p-3 sm:p-4 md:p-5 md:sticky md:top-24">
+        <nav class="flex md:flex-col gap-1.5 overflow-x-auto pb-1 md:pb-0" aria-label="Settings sections">
           @for (item of sections; track item.id) {
             <button
               type="button"
@@ -32,7 +32,7 @@ type SettingsSection = 'profile' | 'security' | 'notifications';
               [class.shadow-md]="section() === item.id"
               [class.text-[#1d1b2c]]="section() !== item.id"
               [class.hover:bg-white]="section() !== item.id"
-              class="flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-left"
+              class="flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-left shrink-0 md:shrink"
             >
               <span
                 class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
@@ -62,14 +62,14 @@ type SettingsSection = 'profile' | 'security' | 'notifications';
       <section class="min-w-0 max-w-3xl">
         @switch (section()) {
           @case ('profile') {
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
               <h2 class="text-xl font-black text-[#1d1b2c] tracking-tight">Personal information</h2>
               @if (!isEditing()) {
                 <button
                   type="button"
                   id="dispatch-edit-profile-btn"
                   (click)="startEditing()"
-                  class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#eee7e0] hover:border-[#a53a26] text-[#a53a26] text-xs font-bold rounded-full transition-colors cursor-pointer"
+                  class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white border border-[#eee7e0] hover:border-[#a53a26] text-[#a53a26] text-xs font-bold rounded-full transition-colors cursor-pointer w-full sm:w-auto"
                 >
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                   Edit profile
@@ -93,7 +93,7 @@ type SettingsSection = 'profile' | 'security' | 'notifications';
                 <app-profile-photo-control label="photo" />
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 mt-6">
-                  <div class="sm:col-span-2 sm:max-w-[calc(50%-0.75rem)]">
+                  <div class="sm:col-span-2 w-full sm:max-w-[calc(50%-0.75rem)]">
                     <label for="dispatch-profile-fullname" class="mb-1.5 block text-xs font-bold text-[#1d1b2c]">Full name</label>
                     <input type="text" id="dispatch-profile-fullname" name="fullName" [(ngModel)]="fullName" required [readonly]="!isEditing()" class="settings-input" />
                   </div>
@@ -124,15 +124,15 @@ type SettingsSection = 'profile' | 'security' | 'notifications';
               </div>
 
               @if (isEditing()) {
-                <div class="flex items-center justify-end gap-3 border-t border-[#f0ebe5] pt-6">
-                  <button type="button" id="dispatch-cancel-profile-btn" (click)="cancelEditing()" class="px-5 py-2.5 bg-white border border-[#eee7e0] hover:bg-[#faf8f6] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer">
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 border-t border-[#f0ebe5] pt-6">
+                  <button type="button" id="dispatch-cancel-profile-btn" (click)="cancelEditing()" class="w-full sm:w-auto px-5 py-2.5 bg-white border border-[#eee7e0] hover:bg-[#faf8f6] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer text-center">
                     Cancel
                   </button>
                   <button
                     type="submit"
                     id="dispatch-save-profile-btn"
                     [disabled]="!fullName.trim() || !email.trim() || isSaving()"
-                    class="px-5 py-2.5 bg-[#a53a26] hover:bg-[#7e2615] text-white text-xs font-bold rounded-full shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="w-full sm:w-auto px-5 py-2.5 bg-[#a53a26] hover:bg-[#7e2615] text-white text-xs font-bold rounded-full shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
                   >
                     {{ isSaving() ? 'Saving...' : 'Save' }}
                   </button>

@@ -7,6 +7,23 @@ import { MerchantCredentialClaim, MerchantNotification, MerchantNotificationsSer
   selector: 'app-merchant-notification-bell',
   standalone: true,
   imports: [CommonModule],
+  styleUrls: ['./merchant-mobile.css'],
+  styles: [`
+    @media (max-width: 639px) {
+      #merchant-notification-dropdown {
+        position: fixed; left: 1rem; right: 1rem; top: calc(4.75rem + env(safe-area-inset-top, 0px));
+        width: auto; max-height: calc(100dvh - 11rem); display: flex; flex-direction: column;
+      }
+      #merchant-notification-dropdown > div:first-child { flex-wrap: wrap; gap: .5rem; flex-shrink: 0; }
+      #merchant-notification-dropdown ul { min-height: 0; max-height: min(360px, calc(100dvh - 17rem)); overflow-y: auto; }
+      #merchant-action-toast { left: 1rem; right: 1rem; top: 8.5rem; max-width: none; }
+      #merchant-claim-error { left: 1rem; right: 1rem; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); max-width: none; }
+    }
+    @media (max-width: 639px) and (max-height: 480px) {
+      #merchant-notification-dropdown { top: .5rem; bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); max-height: none; }
+      #merchant-notification-dropdown ul { flex: 1; max-height: none; }
+    }
+  `],
   template: `
     <div class="relative" id="merchant-notifications">
       <button
@@ -32,6 +49,7 @@ import { MerchantCredentialClaim, MerchantNotification, MerchantNotificationsSer
               @if (notifications.unreadCount() > 0) { <span class="rounded-full bg-[#a53a26] px-2 py-0.5 text-[10px] font-bold text-white">{{ notifications.unreadCount() }} new</span> }
             </div>
             @if (notifications.unreadCount() > 0) { <button type="button" id="merchant-notification-mark-all" (click)="notifications.markAllRead()" class="rounded-full px-2.5 py-1 text-xs font-bold text-[#a53a26] transition-colors hover:bg-[#faf0ec] hover:text-[#7e2615] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40 cursor-pointer">Mark all read</button> }
+            <button type="button" aria-label="Close notifications" (click)="open.set(false)" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg text-[#6f6d85] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40">×</button>
           </div>
           @if (notifications.notifications().length === 0) {
             <div id="merchant-notification-empty" class="px-4 py-8 text-center"><p class="text-sm font-bold text-[#1d1b2c]">You're all caught up</p><p class="mt-1 text-xs text-[#6f6d85]">Merchant portal activity will appear here.</p></div>
@@ -59,13 +77,13 @@ import { MerchantCredentialClaim, MerchantNotification, MerchantNotificationsSer
       <div id="merchant-action-toast" role="status" class="fixed right-4 top-20 z-[80] flex max-w-sm items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg" [class.border-rose-200]="toast.kind === 'error'" [class.bg-rose-50]="toast.kind === 'error'" [class.text-rose-900]="toast.kind === 'error'" [class.border-[#a53a26]/20]="toast.kind !== 'error'" [class.bg-white]="toast.kind !== 'error'" [class.text-[#1d1b2c]]="toast.kind !== 'error'">
         <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#a53a26]/10 text-[#a53a26]" [class.bg-rose-100]="toast.kind === 'error'" [class.text-rose-700]="toast.kind === 'error'">{{ toast.kind === 'error' ? '!' : '✓' }}</span>
         <span class="min-w-0 flex-1"><span class="block text-xs font-bold">{{ toast.title }}</span><span class="mt-0.5 block text-xs">{{ toast.message }}</span></span>
-        <button type="button" (click)="notifications.dismissToast()" aria-label="Dismiss notification" class="text-sm font-bold opacity-70 hover:opacity-100">×</button>
+        <button type="button" (click)="notifications.dismissToast()" aria-label="Dismiss notification" class="grid h-11 w-11 shrink-0 place-items-center text-sm font-bold opacity-70 hover:opacity-100">×</button>
       </div>
     }
 
     @if (credentialClaim(); as credentials) {
       <div class="fixed inset-0 z-[90] grid place-items-center bg-black/40 p-4" role="presentation">
-        <section role="dialog" aria-modal="true" aria-labelledby="merchant-secret-title" class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <section role="dialog" aria-modal="true" aria-labelledby="merchant-secret-title" class="merchant-dialog w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
           <h2 id="merchant-secret-title" class="text-lg font-black text-[#1d1b2c]">Replacement API credentials</h2>
           <p class="mt-2 text-sm text-[#6f6d85]">This secret is shown once. Store it securely before closing.</p>
           <label class="mt-4 block text-xs font-bold text-[#6f6d85]">Client ID</label>
@@ -77,7 +95,7 @@ import { MerchantCredentialClaim, MerchantNotification, MerchantNotificationsSer
       </div>
     }
     @if (claimError()) {
-      <div role="alert" class="fixed bottom-4 right-4 z-[90] max-w-sm rounded-xl border border-rose-200 bg-white p-4 text-sm text-rose-800 shadow-lg">
+      <div id="merchant-claim-error" role="alert" class="fixed bottom-4 right-4 z-[90] max-w-sm rounded-xl border border-rose-200 bg-white p-4 text-sm text-rose-800 shadow-lg">
         {{ claimError() }} <button type="button" class="ml-2 font-bold" (click)="claimError.set('')" aria-label="Dismiss">×</button>
       </div>
     }
@@ -127,6 +145,9 @@ export class MerchantNotificationBellComponent implements OnInit, OnDestroy {
   }
 
   dismissCredentials(): void { this.revealedCredentials.set(null); }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void { this.open.set(false); }
 
   @HostListener('document:click', ['$event'])
   closeOnOutsideClick(event: MouseEvent): void {

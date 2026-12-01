@@ -203,6 +203,42 @@ describe('MerchantComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Recipient absent');
   });
 
+  it('keeps one labelled order row and the same details action across responsive layouts', () => {
+    const table: HTMLTableElement = fixture.nativeElement.querySelector('table[aria-label="Merchant orders"]');
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(mockOrderPage.content.length);
+    const row = table.querySelector('tbody tr')!;
+    expect(Array.from(row.querySelectorAll('td')).map(cell => cell.getAttribute('data-label')))
+      .toEqual(['Delivery date', 'Recipient / Destination', 'Carrier', 'Parcel Number', 'Fee', 'Status', 'Actions']);
+    expect(table.querySelectorAll('th[scope="col"]')).toHaveLength(7);
+    row.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(merchantService.getOrderDetails).toHaveBeenCalledTimes(1);
+    expect(component.selectedOrder()?.orderId).toBe('ord-101');
+    expect(fixture.nativeElement.querySelector('[aria-labelledby="merchant-order-details-title"]')?.getAttribute('aria-modal')).toBe('true');
+    fixture.nativeElement.querySelector('[aria-label="Close order details"]').click();
+    fixture.detectChanges();
+    expect(component.selectedOrder()).toBeNull();
+  });
+
+  it('makes mobile navigation labels and current-page state follow the existing tab actions', () => {
+    const navigation: HTMLElement = fixture.nativeElement.querySelector('[aria-label="Merchant navigation (mobile)"]');
+    const orders = navigation.querySelector<HTMLButtonElement>('[aria-label="Orders Dashboard"]')!;
+    expect(orders.textContent).toContain('Orders');
+    expect(orders.getAttribute('aria-current')).toBe('page');
+    navigation.querySelector<HTMLButtonElement>('[aria-label="Integrations"]')!.click();
+    fixture.detectChanges();
+    const links = navigation.querySelectorAll<HTMLButtonElement>('#merchant-mobile-integrations-menu button');
+    expect(links).toHaveLength(3);
+    links[0].click();
+    fixture.detectChanges();
+    expect(component.activeTab()).toBe('settings');
+    expect(navigation.querySelector('#merchant-mobile-integrations-menu')).toBeNull();
+    expect(orders.getAttribute('aria-current')).toBeNull();
+    navigation.querySelector<HTMLButtonElement>('[aria-label="Settings"]')!.click();
+    fixture.detectChanges();
+    expect(navigation.querySelector('[aria-label="Settings"]')?.getAttribute('aria-current')).toBe('page');
+  });
+
   it('shows cancellation reason and recorded timestamp in the timeline', () => {
     const cancelled = {
       ...mockOrderDetails,
@@ -219,6 +255,66 @@ describe('MerchantComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('CANCELLED');
     expect(fixture.nativeElement.textContent).toContain('Duplicate order');
     expect(fixture.nativeElement.textContent).toContain('Oct 28, 2026');
+  });
+
+  describe('current assigned courier', () => {
+    const courierSection = () => fixture.nativeElement.querySelector('[aria-label="Assigned Courier"]') as HTMLElement;
+
+    it('shows the unassigned empty state for a new parcel', () => {
+      merchantService.getOrderDetails.mockReturnValueOnce(of({
+        ...mockOrderDetails, status: 'CREATED', assignedCourier: { name: null, assignmentStatus: 'UNASSIGNED' },
+      }));
+      component.viewOrderDetails(mockOrderPage.content[0]);
+      fixture.detectChanges();
+
+      expect(courierSection().textContent).toContain('Not assigned yet');
+      expect(courierSection().textContent).toContain('Unassigned');
+    });
+
+    it.each(['CREATED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const)(
+      'keeps the courier name and assignment separate from delivery status %s', (status) => {
+        merchantService.getOrderDetails.mockReturnValueOnce(of({
+          ...mockOrderDetails, status, assignedCourier: { name: 'Courier A', assignmentStatus: 'ASSIGNED' },
+        }));
+        component.viewOrderDetails(mockOrderPage.content[0]);
+        fixture.detectChanges();
+
+        expect(courierSection().textContent).toContain('Courier A');
+        expect(courierSection().querySelector('ui-status-badge')?.textContent).toContain('Assigned');
+        expect(courierSection().textContent).not.toContain('Unassigned');
+        expect(courierSection().textContent).not.toContain(status);
+      });
+
+    it.each([null, '', '   '])('preserves Assigned when the name is unavailable (%s)', (name) => {
+      merchantService.getOrderDetails.mockReturnValueOnce(of({
+        ...mockOrderDetails, assignedCourier: { name, assignmentStatus: 'ASSIGNED' },
+      }));
+      component.viewOrderDetails(mockOrderPage.content[0]);
+      fixture.detectChanges();
+
+      expect(courierSection().textContent).toContain('Courier details unavailable');
+      expect(courierSection().querySelector('ui-status-badge')?.textContent).toContain('Assigned');
+      expect(courierSection().textContent).not.toContain('Unassigned');
+    });
+
+    it('does not infer Unassigned while loading, on error, or with an older backend', () => {
+      const pending = new Subject<MerchantOrderDetails>();
+      merchantService.getOrderDetails.mockReturnValueOnce(pending);
+      component.viewOrderDetails(mockOrderPage.content[0]);
+      fixture.detectChanges();
+      expect(courierSection().textContent).toContain('Loading courier details');
+      expect(courierSection().textContent).not.toContain('Unassigned');
+
+      pending.error(new HttpErrorResponse({ status: 503 }));
+      fixture.detectChanges();
+      expect(courierSection().textContent).toContain('Courier details unavailable');
+      expect(courierSection().textContent).not.toContain('Unassigned');
+
+      component.retryOrderDetails();
+      fixture.detectChanges();
+      expect(courierSection().textContent).toContain('Unavailable');
+      expect(courierSection().textContent).not.toContain('Unassigned');
+    });
   });
 
   it('does not retain old details when switching orders and closing the modal', () => {
@@ -944,6 +1040,104 @@ describe('MerchantComponent', () => {
       const editBtn = fixture.nativeElement.querySelector('#toggle-webhook-edit-btn');
       expect(editBtn).toBeTruthy();
       expect(editBtn.textContent).toContain('Edit Configuration');
+    });
+
+    const subscriptions = () => fixture.nativeElement.querySelector('#webhook-subscribed-events') as HTMLElement | null;
+
+    it.each([null, '', '   ', 'not a URL', 'https://'])('hides default event badges without a valid saved destination (%s)', (url) => {
+      const saved = { ...component.settings()!, url, subscribedEvents: ['PARCEL_CREATED', 'PARCEL_STATUS_CHANGED'] };
+      merchantService.getWebhookSettings.mockReturnValue(of(saved));
+      component.loadSettings();
+      fixture.detectChanges();
+
+      expect(subscriptions()?.textContent).toContain('No events subscribed');
+      expect(subscriptions()?.textContent).not.toContain('Order Creation');
+      expect(subscriptions()?.textContent).not.toContain('Parcel Status Changes');
+      expect(component.webhookStatusLabel()).toBe('Not Configured');
+      component.startEditingWebhook();
+      expect(component.settingsForm.subscribedEvents).toEqual(['PARCEL_CREATED', 'PARCEL_STATUS_CHANGED']);
+      expect(saved.subscribedEvents).toEqual(['PARCEL_CREATED', 'PARCEL_STATUS_CHANGED']);
+      expect(merchantService.updateWebhookSettings).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['PARCEL_CREATED', 'PARCEL_STATUS_CHANGED'], ['PARCEL_CREATED'], ['PARCEL_STATUS_CHANGED'], [],
+    ])('renders only persisted events %j and ignores unsaved edits', (...events) => {
+      component.settings.set({ ...component.settings()!, subscribedEvents: events });
+      component.startEditingWebhook();
+      component.toggleEvent('PARCEL_CREATED');
+      fixture.detectChanges();
+
+      expect(subscriptions()?.textContent?.includes('Order Creation')).toBe(events.includes('PARCEL_CREATED'));
+      expect(subscriptions()?.textContent?.includes('Parcel Status Changes')).toBe(events.includes('PARCEL_STATUS_CHANGED'));
+      expect(subscriptions()?.textContent?.includes('No events subscribed')).toBe(events.length === 0);
+      expect(merchantService.updateWebhookSettings).not.toHaveBeenCalled();
+    });
+
+    it('keeps saved subscriptions visible when disabled and after saving re-enablement and reloading', () => {
+      const disabled = { ...component.settings()!, active: false, subscribedEvents: ['PARCEL_CREATED'] };
+      merchantService.getWebhookSettings.mockReturnValue(of(disabled));
+      component.loadSettings();
+      fixture.detectChanges();
+      expect(component.webhookStatusLabel()).toBe('Disabled');
+      expect(subscriptions()?.textContent).toContain('Order Creation');
+      expect(subscriptions()?.textContent).toContain('Webhook delivery is disabled');
+
+      const enabled = { ...disabled, active: true };
+      merchantService.updateWebhookSettings.mockReturnValueOnce(of(enabled));
+      component.startEditingWebhook();
+      component.settingsForm.active = true;
+      component.saveSettings();
+      expect(merchantService.updateWebhookSettings).toHaveBeenCalledWith(disabled.url, true, ['PARCEL_CREATED'], false);
+      merchantService.getWebhookSettings.mockReturnValue(of(enabled));
+      component.loadSettings();
+      fixture.detectChanges();
+      expect(component.webhookStatusLabel()).toBe('Enabled');
+      expect(subscriptions()?.textContent).toContain('Order Creation');
+      expect(subscriptions()?.textContent).not.toContain('Parcel Status Changes');
+      expect(subscriptions()?.textContent).not.toContain('Webhook delivery is disabled');
+    });
+
+    it('distinguishes loading and failed retrieval from an unconfigured webhook, and retries', () => {
+      const saved = component.settings()!;
+      const pending = new Subject<WebhookSettings>();
+      merchantService.getWebhookSettings.mockReturnValueOnce(pending);
+      component.loadSettings();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Loading webhook settings');
+      expect(subscriptions()).toBeNull();
+      expect(fixture.nativeElement.textContent).not.toContain('No events subscribed');
+
+      pending.error(new HttpErrorResponse({ status: 503 }));
+      fixture.detectChanges();
+      expect(component.settingsError()).toBeTruthy();
+      expect(subscriptions()).toBeNull();
+      expect(fixture.nativeElement.textContent).not.toContain('No events subscribed');
+
+      merchantService.getWebhookSettings.mockReturnValueOnce(of(saved));
+      component.loadSettings();
+      fixture.detectChanges();
+      expect(component.settingsError()).toBeNull();
+      expect(subscriptions()?.textContent).toContain('Parcel Status Changes');
+      expect(merchantService.updateWebhookSettings).not.toHaveBeenCalled();
+    });
+
+    it('reconstructs the summary from persisted configuration when the component is recreated', () => {
+      const saved = { ...component.settings()!, subscribedEvents: ['PARCEL_CREATED'] };
+      merchantService.getWebhookSettings.mockReturnValue(of(saved));
+      component.startEditingWebhook();
+      component.toggleEvent('PARCEL_CREATED');
+      fixture.destroy();
+
+      fixture = TestBed.createComponent(MerchantComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.selectTab('settings');
+      fixture.detectChanges();
+
+      expect(subscriptions()?.textContent).toContain('Order Creation');
+      expect(subscriptions()?.textContent).not.toContain('Parcel Status Changes');
+      expect(merchantService.updateWebhookSettings).not.toHaveBeenCalled();
     });
 
     it('displays Disabled status when active is false, and Not Configured when URL is missing', () => {
@@ -1689,6 +1883,49 @@ describe('MerchantComponent', () => {
         expect(poll.isLoadingOrderDetails()).toBe(false);
         expect(poll.orderDetails()?.status).toBe('DELIVERED');
         expect(poll.selectedOrder()?.orderId).toBe('ord-101');
+      });
+
+      it('refreshes assignment and reassignment in the mounted modal without changing filters, page or scroll', () => {
+        merchantService.getOrderDetails.mockReturnValueOnce(of({
+          ...mockOrderDetails, assignedCourier: { name: null, assignmentStatus: 'UNASSIGNED' },
+        }));
+        poll.viewOrderDetails(mockOrderPage.content[0]);
+        poll.selectedStatusFilter.set('CREATED');
+        poll.searchQuery = 'SD-2026';
+        poll.fromDate = '2026-10-01';
+        poll.toDate = '2026-11-30';
+        poll.currentPage.set(2);
+        pollFixture.detectChanges();
+        const section = pollFixture.nativeElement.querySelector('[aria-label="Assigned Courier"]') as HTMLElement;
+        const modal = section.parentElement!.parentElement!;
+        modal.scrollTop = 150;
+
+        for (const name of ['Courier A', 'Courier B']) {
+          const pending = new Subject<MerchantOrderDetails>();
+          merchantService.getOrderDetails.mockReturnValueOnce(pending);
+          jest.advanceTimersByTime(MERCHANT_DASHBOARD_REFRESH_MS);
+          pollFixture.detectChanges();
+          expect(poll.isLoadingOrderDetails()).toBe(false);
+          expect(section.textContent).not.toContain('Loading');
+          pending.next({ ...mockOrderDetails, assignedCourier: { name, assignmentStatus: 'ASSIGNED' } });
+          pending.complete();
+          pollFixture.detectChanges();
+          expect(pollFixture.nativeElement.querySelector('[aria-label="Assigned Courier"]')).toBe(section);
+          expect(section.textContent).toContain(name);
+          expect(poll.selectedOrder()?.orderId).toBe('ord-101');
+          expect(poll.selectedStatusFilter()).toBe('CREATED');
+          expect(poll.searchQuery).toBe('SD-2026');
+          expect(poll.currentPage()).toBe(2);
+          expect(poll.fromDate).toBe('2026-10-01');
+          expect(poll.toDate).toBe('2026-11-30');
+          expect(modal.scrollTop).toBe(150);
+        }
+        expect(section.textContent).not.toContain('Courier A');
+        merchantService.getOrderDetails.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 503 })));
+        jest.advanceTimersByTime(MERCHANT_DASHBOARD_REFRESH_MS);
+        pollFixture.detectChanges();
+        expect(section.textContent).toContain('Courier B');
+        expect(poll.orderDetailsError()).toBeNull();
       });
 
       it('only polls on the orders dashboard', () => {

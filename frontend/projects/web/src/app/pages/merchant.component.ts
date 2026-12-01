@@ -83,6 +83,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
     EmptyStateComponent,
     ErrorStateComponent,
   ],
+  styleUrls: ['./merchant/merchant-mobile.css', './merchant/merchant-responsive.css'],
   template: `
     <!-- Full-Screen Merchant Portal Shell Matching Customer Portal Template -->
     <div class="merchant-shell w-full min-h-screen flex flex-col md:flex-row bg-white">
@@ -151,29 +152,29 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
         </div>
       </aside>
 
-      <nav class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[#ece9e4] bg-white px-2 py-2 shadow-[0_-8px_24px_rgba(42,32,25,0.06)] lg:hidden" aria-label="Merchant navigation (mobile)">
-        <button type="button" (click)="openLogoutConfirm()" aria-label="Log out" class="grid h-11 w-11 place-items-center rounded-xl text-[#6f6d85] hover:bg-[#faf0ec] hover:text-[#9b432f]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
-        <button type="button" (click)="selectTab('orders')" aria-label="Orders Dashboard" class="grid h-11 w-11 place-items-center rounded-xl text-[#6f6d85] hover:bg-[#faf0ec] hover:text-[#9b432f]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></button>
+      <nav class="merchant-mobile-nav fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[#ece9e4] bg-white px-2 py-2 shadow-[0_-8px_24px_rgba(42,32,25,0.06)] lg:hidden" aria-label="Merchant navigation (mobile)" (keydown.escape)="integrationsMenuOpen.set(false)">
+        <button type="button" (click)="openLogoutConfirm()" aria-label="Log out" class="grid h-11 w-11 place-items-center rounded-xl text-[#6f6d85] hover:bg-[#faf0ec] hover:text-[#9b432f]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="merchant-nav-label">Log out</span></button>
+        <button type="button" (click)="selectTab('orders')" aria-label="Orders Dashboard" [attr.aria-current]="!bulkPageActive() && activeTab() === 'orders' ? 'page' : null" class="grid h-11 w-11 place-items-center rounded-xl text-[#6f6d85] hover:bg-[#faf0ec] hover:text-[#9b432f]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="merchant-nav-label">Orders</span></button>
         <div class="relative">
           <button type="button" (click)="toggleIntegrationsMenu()" aria-label="Integrations"
-            aria-controls="merchant-mobile-integrations-menu" [attr.aria-expanded]="integrationsMenuOpen()"
+            [class.bg-[#faf0ec]]="isIntegrationTab()" [class.text-[#9b432f]]="isIntegrationTab()" aria-controls="merchant-mobile-integrations-menu" [attr.aria-expanded]="integrationsMenuOpen()"
             class="grid h-11 w-11 place-items-center rounded-xl text-[#6f6d85] hover:bg-[#faf0ec] hover:text-[#9b432f]">
-            <ng-container *ngTemplateOutlet="integrationsIcon" />
+            <ng-container *ngTemplateOutlet="integrationsIcon" /><span class="merchant-nav-label">Integrations</span>
           </button>
           @if (integrationsMenuOpen()) {
             <div id="merchant-mobile-integrations-menu" class="absolute bottom-full left-1/2 mb-2 w-56 -translate-x-1/2 rounded-2xl border border-[#e8e4df] bg-white p-2 shadow-[0_12px_32px_rgba(33,31,50,0.12)]">
-              <ng-container *ngTemplateOutlet="integrationLinks" />
+              <ng-container *ngTemplateOutlet="integrationLinks; context: { closeOnSelect: true }" />
             </div>
           }
         </div>
         <button type="button" (click)="navigateToBulk()" aria-label="Bulk CSV Orders" [attr.aria-current]="bulkPageActive() ? 'page' : null" class="grid h-11 w-11 place-items-center rounded-xl text-[#6f6d85] hover:bg-[#faf0ec] hover:text-[#9b432f]">
-          <ng-container *ngTemplateOutlet="bulkPlusIcon" />
+          <ng-container *ngTemplateOutlet="bulkPlusIcon" /><span class="merchant-nav-label">Bulk</span>
         </button>
         <button type="button" id="merchant-mobile-settings-btn" (click)="selectTab('account')" aria-label="Settings"
           [attr.aria-current]="!bulkPageActive() && activeTab() === 'account' ? 'page' : null"
           [ngClass]="!bulkPageActive() && activeTab() === 'account' ? 'bg-[#faf0ec] text-[#9b432f]' : 'text-[#6f6d85]'"
           class="grid h-11 w-11 place-items-center rounded-xl hover:bg-[#faf0ec] hover:text-[#9b432f]">
-          <ng-container *ngTemplateOutlet="settingsIcon" />
+          <ng-container *ngTemplateOutlet="settingsIcon" /><span class="merchant-nav-label">Settings</span>
         </button>
       </nav>
 
@@ -200,9 +201,9 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
         </span>
       </ng-template>
 
-      <ng-template #integrationLinks>
+      <ng-template #integrationLinks let-closeOnSelect="closeOnSelect">
         @for (link of integrationTabs; track link.tab) {
-          <button type="button" (click)="selectTab(link.tab)"
+          <button type="button" (click)="selectTab(link.tab); closeOnSelect && integrationsMenuOpen.set(false)"
             [attr.aria-current]="activeTab() === link.tab ? 'page' : null"
             [class.bg-[#fff5ef]]="activeTab() === link.tab"
             [class.text-[#9b432f]]="activeTab() === link.tab"
@@ -226,10 +227,11 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
         <router-outlet [routerOutletData]="headerName()" (activate)="onBulkOpened()" (deactivate)="onBulkClosed()" />
         @if (!bulkPageActive()) {
         <!-- Top Header: Search Bar & Merchant Profile. 80px tall so it centres on the sidebar logo. -->
-        <header id="merchant-top-bar" class="sticky top-0 z-30 flex min-h-20 items-center justify-between gap-3 border-b border-[#f0ebe5] bg-white/95 px-6 py-3 backdrop-blur sm:px-8 lg:h-20 lg:px-10 lg:py-0">
+        <header id="merchant-top-bar" class="sticky top-0 z-30 flex min-h-20 items-center justify-between gap-3 border-b border-[#f0ebe5] bg-white px-4 py-3 sm:px-6 lg:h-20 lg:px-10 lg:py-0">
+          <span class="min-w-0 text-sm font-black text-[#9b432f] sm:hidden">SwiftDrop <span class="block text-[10px] font-semibold text-[#6f6d85]">Merchant portal</span></span>
           <!-- Search Input: it only filters the orders list, so it is shown on the Orders Dashboard only. -->
           @if (activeTab() === 'orders') {
-          <div class="relative min-w-0 flex-1 max-w-lg">
+          <div class="merchant-header-search relative min-w-0 flex-1 max-w-lg">
             <svg
               class="w-4 h-4 text-[#a09eaf] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
               viewBox="0 0 24 24"
@@ -253,10 +255,10 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
           </div>
           } @else {
             <!-- Keeps the bell and profile chip pinned to the right. -->
-            <div class="flex-1" aria-hidden="true"></div>
+            <div class="hidden sm:block flex-1" aria-hidden="true"></div>
           }
 
-          <div class="flex shrink-0 items-center gap-3">
+          <div class="merchant-header-profile flex shrink-0 items-center gap-2 sm:gap-3">
             <app-merchant-notification-bell />
             <div id="merchant-profile-chip" class="h-11 flex min-w-0 max-w-[14rem] items-center gap-2 rounded-full bg-[#faf8f6] border border-[#e8e2dc] pl-1.5 pr-1.5 sm:pr-4 select-none" [attr.title]="headerName()">
               <ui-avatar class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#a53a26] text-[10px] font-black text-white" [src]="merchantAvatarUrl()" [initials]="merchantInitials()" />
@@ -265,7 +267,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
           </div>
         </header>
 
-        <div class="space-y-7 px-6 pt-7 pb-8 sm:px-8 lg:px-10 lg:pb-10">
+        <div class="space-y-6 px-4 pt-5 pb-6 sm:space-y-7 sm:px-6 sm:pt-7 lg:px-10 lg:pb-10">
 
         <!-- Toast Feedback -->
         <!-- ========================================================================= -->
@@ -286,15 +288,15 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             <!-- Hero Card 1: Active In-Fulfillment Card with 3D Isometric Parcels -->
             <div
-              class="hero-summary-card bg-white rounded-3xl p-6 sm:p-7 border border-[#eee7e0] shadow-sm flex flex-col justify-between relative overflow-hidden"
+              class="hero-summary-card bg-white rounded-3xl p-4 sm:p-6 xl:p-7 border border-[#eee7e0] shadow-sm flex flex-col justify-between relative overflow-hidden"
             >
-              <div class="flex items-start justify-between relative z-10">
+              <div class="flex items-start justify-between gap-3 relative z-10">
                 <div>
-                  <div class="flex items-baseline">
+                  <div class="flex flex-wrap items-baseline gap-x-2">
                     <span id="merchant-active-delivery-count" class="text-5xl font-black text-[#1d1b2c] tracking-tight">
                       {{ activeDeliveryCount() }}
                     </span>
-                    <span class="text-sm font-bold text-[#6f6d85] ml-2">{{ activeDeliveryCount() === 1 ? 'parcel' : 'parcels' }} currently in delivery</span>
+                    <span class="text-sm font-bold text-[#6f6d85]">{{ activeDeliveryCount() === 1 ? 'parcel' : 'parcels' }} currently in delivery</span>
                   </div>
                   <p class="text-xs text-[#6f6d85] font-medium mt-3 max-w-xs leading-relaxed">
                     Picked up, in transit or out for delivery, out of <strong class="text-[#1d1b2c]">{{ counts().total }}</strong> orders in total.
@@ -302,7 +304,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                 </div>
 
                 <!-- 3D Isometric Parcels Graphic (Terracotta & Sand Cubes) -->
-                <div class="relative w-28 h-28 flex-shrink-0 -mt-2 -mr-1">
+                <div class="relative w-16 h-16 sm:w-28 sm:h-28 flex-shrink-0 -mt-2 -mr-1">
                   <svg class="w-full h-full drop-shadow-md" viewBox="0 0 160 140" fill="none">
                     <!-- Terracotta Isometric Cube (Back/Higher) -->
                     <g transform="translate(68, 15)">
@@ -321,7 +323,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               </div>
 
               <!-- Action Buttons Row -->
-              <div class="flex flex-wrap items-center gap-3 pt-5 relative z-10">
+              <div class="merchant-actions flex flex-wrap items-center gap-3 pt-5 relative z-10">
                 <button
                   type="button"
                   (click)="navigateToBulk()"
@@ -345,7 +347,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
 
             <!-- Hero Card 2: Direct Search Card (Terracotta #a53a26) -->
             <div
-              class="hero-track-card bg-[#a53a26] rounded-3xl p-6 sm:p-7 text-white shadow-md shadow-[#a53a26]/20 flex flex-col justify-between space-y-4"
+              class="hero-track-card bg-[#a53a26] rounded-3xl p-4 sm:p-6 xl:p-7 text-white shadow-md shadow-[#a53a26]/20 flex flex-col justify-between space-y-4"
             >
               <div>
                 <span class="text-[10px] font-black uppercase tracking-widest text-white/70 block mb-1">
@@ -395,36 +397,36 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
             <span>{{ countsError() }}</span>
             <button type="button" (click)="loadOrderCounts()" class="ml-3 rounded-full px-3 py-1.5 font-bold text-[#be123c] transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 cursor-pointer">Retry</button>
           </div>
-          <div *ngIf="countsLoaded() && !countsError()" id="merchant-summary-cards" class="grid grid-cols-2 lg:grid-cols-5 gap-4" [attr.aria-busy]="isLoadingCounts()">
-            <div class="bg-white rounded-2xl border border-[#eee7e0] p-5 shadow-sm">
+          <div *ngIf="countsLoaded() && !countsError()" id="merchant-summary-cards" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" [attr.aria-busy]="isLoadingCounts()">
+            <div class="bg-white rounded-2xl border border-[#eee7e0] p-4 sm:p-5 shadow-sm">
               <span class="text-xs font-bold uppercase tracking-wider text-[#6f6d85]">Total Orders</span>
-              <div class="text-3xl font-black text-[#1d1b2c] mt-2">{{ counts().total }}</div>
+              <div class="merchant-summary-value text-3xl font-black text-[#1d1b2c] mt-2">{{ counts().total }}</div>
               <span class="text-[11px] text-[#a09eaf] mt-1 block">All orders you have created</span>
             </div>
-            <div class="bg-white rounded-2xl border border-[#eee7e0] p-5 shadow-sm">
+            <div class="bg-white rounded-2xl border border-[#eee7e0] p-4 sm:p-5 shadow-sm">
               <span class="text-xs font-bold uppercase tracking-wider text-[#a53a26]">In Delivery</span>
-              <div class="text-3xl font-black text-[#a53a26] mt-2">{{ activeDeliveryCount() }}</div>
+              <div class="merchant-summary-value text-3xl font-black text-[#a53a26] mt-2">{{ activeDeliveryCount() }}</div>
               <span class="text-[11px] text-[#a09eaf] mt-1 block">Picked up, in transit or out for delivery</span>
             </div>
-            <div class="bg-white rounded-2xl border border-[#eee7e0] p-5 shadow-sm">
+            <div class="bg-white rounded-2xl border border-[#eee7e0] p-4 sm:p-5 shadow-sm">
               <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Delivered</span>
-              <div class="text-3xl font-black text-emerald-700 mt-2">{{ counts().delivered }}</div>
+              <div class="merchant-summary-value text-3xl font-black text-emerald-700 mt-2">{{ counts().delivered }}</div>
               <span class="text-[11px] text-[#a09eaf] mt-1 block">Handed to the recipient</span>
             </div>
-            <div id="merchant-failed-count-card" class="bg-white rounded-2xl border border-[#eee7e0] p-5 shadow-sm">
+            <div id="merchant-failed-count-card" class="bg-white rounded-2xl border border-[#eee7e0] p-4 sm:p-5 shadow-sm">
               <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Delivery Failed</span>
-              <div class="text-3xl font-black text-rose-700 mt-2">{{ counts().failed }}</div>
+              <div class="merchant-summary-value text-3xl font-black text-rose-700 mt-2">{{ counts().failed }}</div>
               <span class="text-[11px] text-[#a09eaf] mt-1 block">Parcel could not be delivered</span>
             </div>
-            <div id="merchant-cancelled-count-card" class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-[#eee7e0] p-5 shadow-sm">
+            <div id="merchant-cancelled-count-card" class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-[#eee7e0] p-4 sm:p-5 shadow-sm">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Cancelled</span>
-              <div class="text-3xl font-black text-slate-600 mt-2">{{ counts().cancelled }}</div>
+              <div class="merchant-summary-value text-3xl font-black text-slate-600 mt-2">{{ counts().cancelled }}</div>
               <span class="text-[11px] text-[#a09eaf] mt-1 block">Cancelled before delivery</span>
             </div>
           </div>
 
           <!-- Recent Deliveries Section Card (Matching Customer Portal Screenshot) -->
-          <div class="recent-deliveries-card bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-7 shadow-sm space-y-5">
+          <div class="recent-deliveries-card bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-7 shadow-sm space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 class="text-lg font-black text-[#1d1b2c] tracking-tight">Your recent deliveries</h2>
 
@@ -444,8 +446,8 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
 
             <!-- Date Range & Active Filter Bar -->
             <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#f4efe9] text-xs">
-              <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-1.5 text-[#6f6d85] font-semibold">
+              <div class="merchant-filter-dates flex flex-wrap items-center gap-3">
+                <div class="merchant-form-row flex items-center gap-1.5 text-[#6f6d85] font-semibold">
                   <label for="fromDate">From:</label>
                   <input
                     id="fromDate"
@@ -455,7 +457,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                     class="px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20"
                   />
                 </div>
-                <div class="flex items-center gap-1.5 text-[#6f6d85] font-semibold">
+                <div class="merchant-form-row flex items-center gap-1.5 text-[#6f6d85] font-semibold">
                   <label for="toDate">To:</label>
                   <input
                     id="toDate"
@@ -507,41 +509,41 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               </div>
 
               <div *ngIf="!orderError() && orders().length > 0" class="overflow-x-auto transition-opacity duration-200" [class.opacity-60]="isLoadingOrders()">
-                <table class="w-full text-left text-xs text-[#6f6d85]">
-                  <thead>
-                    <tr class="bg-[#faf8f6] border-b border-[#eee7e0] text-[11px] font-black uppercase tracking-wider text-[#a09eaf]">
-                      <th class="py-3.5 px-5">Delivery date</th>
-                      <th class="py-3.5 px-5">Recipient / Destination</th>
-                      <th class="py-3.5 px-5">Carrier</th>
-                      <th class="py-3.5 px-5">Parcel Number</th>
-                      <th class="py-3.5 px-5">Fee</th>
-                      <th class="py-3.5 px-5">Status</th>
-                      <th class="py-3.5 px-5 text-right">Actions</th>
+                <table class="merchant-data-table w-full text-left text-xs text-[#6f6d85]" role="table" aria-label="Merchant orders">
+                  <thead role="rowgroup">
+                    <tr role="row" class="bg-[#faf8f6] border-b border-[#eee7e0] text-[11px] font-black uppercase tracking-wider text-[#a09eaf]">
+                      <th scope="col" role="columnheader" class="py-3.5 px-5">Delivery date</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-5">Recipient / Destination</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-5">Carrier</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-5">Parcel Number</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-5">Fee</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-5">Status</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-[#f4efe9]">
-                    <tr *ngFor="let o of orders(); trackBy: trackOrder" class="hover:bg-[#faf8f6]/80 transition-colors">
-                      <td class="py-4 px-5 font-medium text-[#6f6d85] whitespace-nowrap">
+                  <tbody role="rowgroup" class="divide-y divide-[#f4efe9]">
+                    <tr role="row" *ngFor="let o of orders(); trackBy: trackOrder" class="hover:bg-[#faf8f6]/80 transition-colors">
+                      <td role="cell" data-label="Delivery date" class="py-4 px-5 font-medium text-[#6f6d85] whitespace-nowrap">
                         {{ o.createdAt | date: 'dd.MM.yyyy' }}
                       </td>
-                      <td class="py-4 px-5">
+                      <td role="cell" data-label="Recipient / Destination" class="py-4 px-5">
                         <div class="font-bold text-[#1d1b2c]">{{ o.recipientName || '—' }}</div>
                         <div *ngIf="o.recipientAddress" class="text-[11px] text-[#a09eaf] truncate max-w-xs mt-0.5">
                           {{ o.recipientAddress }}
                         </div>
                       </td>
-                      <td class="py-4 px-5 font-semibold text-[#1d1b2c] whitespace-nowrap">
+                      <td role="cell" data-label="Carrier" class="py-4 px-5 font-semibold text-[#1d1b2c] whitespace-nowrap">
                         SwiftDrop Express
                       </td>
-                      <td class="py-4 px-5">
+                      <td role="cell" data-label="Parcel Number" class="py-4 px-5">
                         <span class="inline-block px-2.5 py-1 rounded-md bg-[#faf8f6] border border-[#e8e2dc] font-mono font-bold text-xs text-[#a53a26]">
                           {{ o.trackingNumber }}
                         </span>
                       </td>
-                      <td class="py-4 px-5 font-mono font-bold text-[#1d1b2c] whitespace-nowrap">
+                      <td role="cell" data-label="Fee" class="py-4 px-5 font-mono font-bold text-[#1d1b2c] whitespace-nowrap">
                         {{ o.fee != null ? 'LKR ' + (o.fee | number:'1.2-2') : '—' }}
                       </td>
-                      <td class="py-4 px-5 whitespace-nowrap">
+                      <td role="cell" data-label="Status" class="py-4 px-5 whitespace-nowrap">
                         <span
                           [ngClass]="getStatusBadgeClass(o.status)"
                           class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider"
@@ -549,7 +551,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                           {{ o.status === 'IN_TRANSIT' ? 'IN DELIVERY' : o.status }}
                         </span>
                       </td>
-                      <td class="py-4 px-5 text-right whitespace-nowrap">
+                      <td role="cell" data-label="Actions" class="py-4 px-5 text-right whitespace-nowrap">
                         <button
                           type="button"
                           (click)="viewOrderDetails(o)"
@@ -568,6 +570,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               <!-- Pagination Toolbar -->
               <div *ngIf="!orderError() && totalElements() > 0" class="p-4 border-t border-[#f0ebe5] bg-[#faf8f6]">
                 <ui-pagination
+                  [window]="3"
                   [page]="currentPage()"
                   [size]="pageSize()"
                   [totalElements]="totalElements()"
@@ -675,9 +678,9 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
             <button *ngIf="!settings()" type="button" (click)="loadSettings()" class="ml-3 rounded-full px-3 py-1.5 font-bold text-[#be123c] transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 cursor-pointer">Retry</button>
           </div>
 
-          <div *ngIf="settings()" class="space-y-6">
+          <div *ngIf="settings() && !isLoadingSettings()" class="space-y-6">
             <!-- Section B: Current Configuration Summary Card -->
-            <div class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-7 shadow-sm space-y-5">
+            <div class="bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-7 shadow-sm space-y-5">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#f4efe9] pb-4">
                 <div class="flex items-center gap-3">
                   <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#faf8f6] text-[#a53a26]">
@@ -705,7 +708,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                     *ngIf="!isEditingWebhook()"
                     class="px-4 py-2 bg-[#a53a26] hover:bg-[#7e2615] text-white text-xs font-bold rounded-full transition-all shadow-xs cursor-pointer"
                   >
-                    {{ settings()?.url ? 'Edit Configuration' : 'Configure Webhook' }}
+                    {{ hasSavedWebhookDestination() ? 'Edit Configuration' : 'Configure Webhook' }}
                   </button>
                 </div>
               </div>
@@ -714,33 +717,36 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div class="p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-1">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-[#6f6d85] block">Destination Endpoint</span>
-                  @if (settings()?.url) {
+                  @if (hasSavedWebhookDestination()) {
                     <code class="block font-mono font-bold text-[#1d1b2c] text-xs break-all">{{ settings()?.url }}</code>
                   } @else {
                     <span class="text-[#6f6d85] italic font-medium">No destination URL configured</span>
                   }
                 </div>
 
-                <div class="p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-1">
+                <div id="webhook-subscribed-events" class="p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-1">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-[#6f6d85] block">Subscribed Events</span>
-                  @if (settings()?.subscribedEvents?.length) {
+                  @if (savedWebhookEvents().length) {
                     <div class="flex flex-wrap gap-1.5 pt-0.5">
-                      @for (ev of settings()?.subscribedEvents; track ev) {
+                      @for (ev of savedWebhookEvents(); track ev) {
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white border border-[#e8e2dc] text-[#1d1b2c]">
                           {{ humanReadableEvent(ev) }}
                         </span>
                       }
                     </div>
                   } @else {
-                    <span class="text-[#6f6d85] italic font-medium">No event subscriptions configured</span>
+                    <span class="text-[#6f6d85] italic font-medium">No events subscribed</span>
+                  }
+                  @if (hasSavedWebhookDestination() && !settings()?.active) {
+                    <p class="pt-1 text-[#6f6d85]">Webhook delivery is disabled. Saved events will be used when re-enabled.</p>
                   }
                 </div>
               </div>
             </div>
 
             <!-- Section C: Configuration Form (Shown when editing or unconfigured) -->
-            <div *ngIf="isEditingWebhook()" class="bg-white rounded-3xl border border-[#a53a26]/30 p-6 sm:p-7 shadow-md space-y-6">
-              <div class="flex items-center justify-between border-b border-[#f4efe9] pb-4">
+            <div *ngIf="isEditingWebhook()" class="bg-white rounded-3xl border border-[#a53a26]/30 p-4 sm:p-6 xl:p-7 shadow-md space-y-6">
+              <div class="flex items-start justify-between gap-3 border-b border-[#f4efe9] pb-4">
                 <div>
                   <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26]">Setup</span>
                   <h2 class="text-xl font-black text-[#1d1b2c] tracking-tight mt-0.5">Webhook Configuration</h2>
@@ -828,7 +834,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               </div>
 
               <!-- Form Action Buttons -->
-              <div class="pt-4 border-t border-[#f4efe9] flex items-center justify-end gap-3">
+              <div class="merchant-actions pt-4 border-t border-[#f4efe9] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   id="cancel-webhook-edit-btn"
@@ -853,7 +859,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
             <!-- Grid for Section D & Section E -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               <!-- Section D: Webhook Signing Secret Card -->
-              <div class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-7 shadow-sm space-y-4">
+              <div class="bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-7 shadow-sm space-y-4">
                 <div class="border-b border-[#f4efe9] pb-3">
                   <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26]">Security & Signatures</span>
                   <h2 class="text-lg font-black text-[#1d1b2c] tracking-tight mt-0.5">Webhook Signing Secret</h2>
@@ -864,7 +870,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
 
                 <!-- One-time Secret Alert -->
                 <div *ngIf="settings()?.rawSecret" class="p-5 rounded-2xl bg-[#faf6f0] border border-[#a53a26]/30 text-[#1d1b2c] text-xs space-y-3">
-                  <div class="font-bold flex items-center justify-between text-[#a53a26]">
+                  <div class="merchant-actions font-bold flex items-center justify-between gap-3 text-[#a53a26]">
                     <span class="flex items-center gap-1.5">
                       <svg class="w-4 h-4 text-[#a53a26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -914,7 +920,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               </div>
 
               <!-- Section E: Send Test Event Card -->
-              <div class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-7 shadow-sm space-y-4">
+              <div class="bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-7 shadow-sm space-y-4">
                 <div class="border-b border-[#f4efe9] pb-3">
                   <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26]">Diagnostics</span>
                   <h2 class="text-lg font-black text-[#1d1b2c] tracking-tight mt-0.5">Send Test Event</h2>
@@ -1092,7 +1098,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
           </div>
 
           <!-- Log Card -->
-          <div *ngIf="!deliveryError()" class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-7 shadow-sm space-y-5">
+          <div *ngIf="!deliveryError()" class="bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-7 shadow-sm space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26]">Audit Trail</span>
@@ -1136,8 +1142,8 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
             </div>
 
             <!-- Event & Date Filter Row -->
-            <div class="flex flex-wrap items-center gap-3 text-xs pt-2">
-              <div class="flex items-center gap-1.5">
+            <div class="merchant-filter-dates flex flex-wrap items-center gap-3 text-xs pt-2">
+              <div class="merchant-form-row flex items-center gap-1.5">
                 <label for="deliveryEventFilter" class="font-bold text-[#6f6d85]">Event:</label>
                 <select
                   id="deliveryEventFilter"
@@ -1148,7 +1154,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                   <option *ngFor="let event of deliveryEventFilterOptions" [value]="event.value">{{ event.label }}</option>
                 </select>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="merchant-form-row flex items-center gap-1.5">
                 <label for="deliveryFromDate" class="font-bold text-[#6f6d85]">From:</label>
                 <input
                   id="deliveryFromDate"
@@ -1158,7 +1164,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                   class="rounded-full bg-[#faf8f6] border border-[#e8e2dc] px-3.5 py-1.5 text-xs font-semibold text-[#1d1b2c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/30"
                 />
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="merchant-form-row flex items-center gap-1.5">
                 <label for="deliveryToDate" class="font-bold text-[#6f6d85]">To:</label>
                 <input
                   id="deliveryToDate"
@@ -1185,21 +1191,21 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
             <!-- Deliveries Table Container -->
             <div class="min-h-[14rem] overflow-hidden rounded-2xl border border-[#f0ebe5]" [attr.aria-busy]="isLoadingDeliveries()">
               <div class="overflow-x-auto transition-opacity duration-200" *ngIf="deliveries().length > 0" [class.opacity-60]="isLoadingDeliveries()">
-                <table class="w-full text-left text-xs text-[#6f6d85]">
-                  <thead>
-                    <tr class="bg-[#faf8f6] border-b border-[#eee7e0] text-[11px] font-black uppercase tracking-wider text-[#a09eaf]">
-                      <th class="py-3.5 px-4">Parcel Update</th>
-                      <th class="py-3.5 px-4">Tracking #</th>
-                      <th class="py-3.5 px-4">Notification</th>
-                      <th class="py-3.5 px-4">Store Response</th>
-                      <th class="py-3.5 px-4">Attempts</th>
-                      <th class="py-3.5 px-4">Sent</th>
-                      <th class="py-3.5 px-4 text-right">Actions</th>
+                <table class="merchant-data-table w-full text-left text-xs text-[#6f6d85]" role="table" aria-label="Webhook delivery logs">
+                  <thead role="rowgroup">
+                    <tr role="row" class="bg-[#faf8f6] border-b border-[#eee7e0] text-[11px] font-black uppercase tracking-wider text-[#a09eaf]">
+                      <th scope="col" role="columnheader" class="py-3.5 px-4">Parcel Update</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-4">Tracking #</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-4">Notification</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-4">Store Response</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-4">Attempts</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-4">Sent</th>
+                      <th scope="col" role="columnheader" class="py-3.5 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-[#f4efe9]">
-                    <tr *ngFor="let d of deliveries(); trackBy: trackDelivery" class="hover:bg-[#faf8f6]/80 transition-colors">
-                      <td class="py-3.5 px-4">
+                  <tbody role="rowgroup" class="divide-y divide-[#f4efe9]">
+                    <tr role="row" *ngFor="let d of deliveries(); trackBy: trackDelivery" class="hover:bg-[#faf8f6]/80 transition-colors">
+                      <td role="cell" data-label="Parcel Update" class="py-3.5 px-4">
                         <span class="delivery-event-label font-semibold text-xs text-[#1d1b2c] block whitespace-nowrap">
                           {{ deliveryEventLabel(d) }}
                         </span>
@@ -1207,17 +1213,17 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                           {{ d.eventType }}
                         </span>
                       </td>
-                      <td class="py-3.5 px-4">
+                      <td role="cell" data-label="Tracking number" class="py-3.5 px-4">
                         <span class="font-mono text-xs font-semibold text-[#1d1b2c] break-all">
                           {{ d.trackingNumber }}
                         </span>
                       </td>
-                      <td class="py-3.5 px-4 whitespace-nowrap">
+                      <td role="cell" data-label="Notification" class="py-3.5 px-4 whitespace-nowrap">
                         <span [ngClass]="getDeliveryBadgeClass(d.status)" [attr.title]="notificationStatusSummary(d.status)" class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
                           {{ getDeliveryStatusLabel(d.status) }}
                         </span>
                       </td>
-                      <td class="py-3.5 px-4 text-xs">
+                      <td role="cell" data-label="Store Response" class="py-3.5 px-4 text-xs">
                         <div class="flex flex-col gap-1">
                           <span class="font-semibold text-[#1d1b2c] whitespace-nowrap">{{ storeResponseSummary(d.httpStatusCode) }}</span>
                           <span
@@ -1228,7 +1234,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                           </span>
                         </div>
                       </td>
-                      <td class="py-3.5 px-4 text-xs whitespace-nowrap">
+                      <td role="cell" data-label="Attempts" class="py-3.5 px-4 text-xs whitespace-nowrap">
                         @if (d.manualRetryCount) {
                           <span class="delivery-attempts block font-bold text-[#1d1b2c]" [attr.title]="(d.totalAttempts ?? d.attempts) + ' attempts in total'">{{ automaticAttemptCount(d) }} of 5 automatic</span>
                           <span class="delivery-manual-retries block text-[11px] font-semibold text-[#a53a26]">+ {{ d.manualRetryCount }} manual {{ d.manualRetryCount === 1 ? 'retry' : 'retries' }}</span>
@@ -1236,10 +1242,10 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                           <span class="delivery-attempts font-bold text-[#1d1b2c]">{{ d.attempts }} of 5</span>
                         }
                       </td>
-                      <td class="py-3.5 px-4 text-xs text-[#6f6d85] whitespace-nowrap">
+                      <td role="cell" data-label="Sent" class="py-3.5 px-4 text-xs text-[#6f6d85] whitespace-nowrap">
                         {{ d.createdAt | date: 'MMM d, y, h:mm:ss a' }}
                       </td>
-                      <td class="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
+                      <td role="cell" data-label="Actions" class="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
                         <button
                           type="button"
                           (click)="inspectDelivery(d)"
@@ -1338,6 +1344,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               <!-- Pagination Toolbar -->
               <div *ngIf="deliveryTotalElements() > 0" class="p-4 border-t border-[#f0ebe5] bg-[#faf8f6]">
                 <ui-pagination
+                  [window]="3"
                   [page]="deliveryPage()"
                   [size]="deliveryPageSize()"
                   [totalElements]="deliveryTotalElements()"
@@ -1357,7 +1364,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               id="webhook-diagnostics-dialog"
               (click)="$event.stopPropagation()"
               (keydown.escape)="closeDiagnostics()"
-              class="bg-white rounded-t-3xl sm:rounded-3xl shadow-xl max-w-2xl w-full max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden border border-[#eee7e0] focus:outline-none"
+              class="merchant-dialog merchant-scroll-dialog bg-white rounded-t-3xl sm:rounded-3xl shadow-xl max-w-2xl w-full max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden border border-[#eee7e0] focus:outline-none"
             >
               <!-- Modal Header: merchant-facing summary -->
               <div class="shrink-0 p-5 sm:p-6 border-b border-[#f4efe9] flex justify-between items-start gap-4 bg-[#faf8f6]">
@@ -1574,7 +1581,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
           (click)="cancelLogout()">
           <div role="alertdialog" aria-modal="true" aria-labelledby="merchant-logout-title"
             aria-describedby="merchant-logout-description"
-            class="w-full max-w-sm rounded-3xl bg-white border border-[#eee7e0] shadow-xl p-6 space-y-5"
+            class="merchant-dialog w-full max-w-sm rounded-3xl bg-white border border-[#eee7e0] shadow-xl p-6 space-y-5"
             (click)="$event.stopPropagation()">
             <div class="w-12 h-12 rounded-2xl bg-[#faf6f0] text-[#a53a26] flex items-center justify-center">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1600,22 +1607,23 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
       <!-- Order Detail Modal for Dashboard -->
       @if (selectedOrder()) {
         <div class="fixed inset-0 !mt-0 bg-[#1d1b2c]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div class="bg-white rounded-3xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#eee7e0]">
-            <div class="p-6 border-b border-[#f4efe9] flex justify-between items-center bg-[#faf8f6]">
-              <div>
+          <div class="merchant-dialog merchant-scroll-dialog bg-white rounded-3xl shadow-xl max-w-2xl w-full border border-[#eee7e0]" role="dialog" aria-modal="true" aria-labelledby="merchant-order-details-title" (keydown.escape)="closeOrderDetails(); $event.stopPropagation()">
+            <div class="shrink-0 p-4 sm:p-6 border-b border-[#f4efe9] flex justify-between items-start gap-3 bg-[#faf8f6]">
+              <div class="merchant-dialog-heading">
                 <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26]">Parcel Order Details</span>
-                <h3 class="text-lg font-black text-[#1d1b2c] font-mono mt-0.5">{{ selectedOrder()?.trackingNumber }}</h3>
+                <h3 id="merchant-order-details-title" class="text-lg font-black text-[#1d1b2c] font-mono mt-0.5">{{ selectedOrder()?.trackingNumber }}</h3>
               </div>
               <button
                 type="button"
                 (click)="closeOrderDetails()"
-                class="w-8 h-8 rounded-full bg-white border border-[#eee7e0] text-[#6f6d85] hover:text-[#1d1b2c] flex items-center justify-center font-bold text-sm cursor-pointer transition-colors"
+                aria-label="Close order details"
+                class="shrink-0 w-11 h-11 rounded-full bg-white border border-[#eee7e0] text-[#6f6d85] hover:text-[#1d1b2c] flex items-center justify-center font-bold text-sm cursor-pointer transition-colors"
               >
                 &times;
               </button>
             </div>
 
-            <div class="p-6 space-y-4 text-xs">
+            <div class="merchant-dialog-body p-4 sm:p-6 space-y-4 text-xs">
               @if (isLoadingOrderDetails()) {
                 <div role="status" aria-live="polite" class="rounded-xl bg-[#faf8f6] p-4 text-sm text-[#6f6d85]">Loading current delivery details and history…</div>
               }
@@ -1625,7 +1633,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                   <button type="button" class="mt-2 rounded-full border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-800 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400" (click)="retryOrderDetails()">Retry</button>
                 </div>
               }
-              <div class="grid grid-cols-2 gap-4 p-4 bg-[#faf8f6] rounded-2xl border border-[#e8e2dc]">
+              <div class="merchant-order-fields grid grid-cols-2 gap-4 p-4 bg-[#faf8f6] rounded-2xl border border-[#e8e2dc]">
                 <div>
                   <span class="text-[10px] uppercase font-bold text-[#a09eaf] block">Status</span>
                   <span [ngClass]="getStatusBadgeClass(orderDetails()?.status || selectedOrder()!.status)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider mt-1">
@@ -1652,6 +1660,40 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
                   <p class="font-mono text-[#1d1b2c] mt-0.5">{{ selectedOrder()?.createdAt | date: 'medium' }}</p>
                 </div>
               </div>
+
+              <section aria-label="Assigned Courier" class="rounded-2xl border border-[#eee7e0] p-4">
+                <h4 class="font-bold text-sm text-[#1d1b2c]">Assigned Courier</h4>
+                @if (isLoadingOrderDetails()) {
+                  <p role="status" class="mt-3 text-[#6f6d85]">Loading courier details…</p>
+                } @else {
+                  <dl class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="min-w-0">
+                      <dt class="text-[10px] uppercase font-bold text-[#a09eaf]">Courier Name</dt>
+                      <dd class="mt-1 font-bold text-[#1d1b2c] break-words">
+                        @if (orderDetails()?.assignedCourier; as courier) {
+                          {{ courier.assignmentStatus === 'UNASSIGNED' ? 'Not assigned yet' : (courier.name?.trim() || 'Courier details unavailable') }}
+                        } @else {
+                          Courier details unavailable
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="text-[10px] uppercase font-bold text-[#a09eaf]">Assignment Status</dt>
+                      <dd class="mt-1">
+                        @if (orderDetails()?.assignedCourier; as courier) {
+                          <ui-status-badge
+                            [status]="courier.assignmentStatus"
+                            [tone]="courier.assignmentStatus === 'ASSIGNED' ? 'success' : 'neutral'"
+                            [label]="courier.assignmentStatus === 'ASSIGNED' ? 'Assigned' : 'Unassigned'"
+                          />
+                        } @else {
+                          <span class="text-[#6f6d85]">Unavailable</span>
+                        }
+                      </dd>
+                    </div>
+                  </dl>
+                }
+              </section>
 
               @if (orderDetails(); as details) {
                 <section aria-label="Delivery status timeline" class="rounded-2xl border border-[#eee7e0] p-4">
@@ -1684,7 +1726,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
               }
             </div>
 
-            <div class="p-4 border-t border-[#f4efe9] bg-[#faf8f6] flex justify-end">
+            <div class="shrink-0 p-4 border-t border-[#f4efe9] bg-[#faf8f6] flex justify-end">
               <button
                 type="button"
                 (click)="closeOrderDetails()"
@@ -1709,7 +1751,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
             aria-describedby="regenerate-secret-description"
             (click)="$event.stopPropagation()"
             (keydown)="onRegenerateDialogKeydown($event)"
-            class="w-full max-w-md space-y-5 rounded-[1.5rem] border border-[#e9e3dd] bg-[#fbfaf8] p-6 sm:p-7 shadow-2xl"
+            class="merchant-dialog w-full max-w-md space-y-5 rounded-[1.5rem] border border-[#e9e3dd] bg-[#fbfaf8] p-4 sm:p-6 xl:p-7 shadow-2xl"
           >
             <div class="flex items-start gap-3">
               <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#fff1f2] text-[#be123c]" aria-hidden="true">
@@ -2086,6 +2128,10 @@ export class MerchantComponent implements OnInit, OnDestroy {
 
   // Settings State
   settings = signal<WebhookSettings | null>(null);
+  readonly hasSavedWebhookDestination = computed(() => this.isHttpsUrl(this.settings()?.url?.trim() || ''));
+  // The API supplies creation defaults even when no endpoint exists. They belong only in the form.
+  readonly savedWebhookEvents = computed(() => this.hasSavedWebhookDestination()
+    ? this.settings()?.subscribedEvents ?? [] : []);
   isLoadingSettings = signal(false);
   isSavingSettings = signal(false);
   isRegenerateConfirmOpen = signal(false);
@@ -2554,7 +2600,7 @@ export class MerchantComponent implements OnInit, OnDestroy {
 
   webhookStatusLabel(): 'Enabled' | 'Disabled' | 'Not Configured' {
     const s = this.settings();
-    if (!s || !s.url) {
+    if (!s || !this.hasSavedWebhookDestination()) {
       return 'Not Configured';
     }
     return s.active ? 'Enabled' : 'Disabled';
@@ -2562,7 +2608,7 @@ export class MerchantComponent implements OnInit, OnDestroy {
 
   webhookStatusTone(): 'success' | 'warning' | 'neutral' {
     const s = this.settings();
-    if (!s || !s.url) {
+    if (!s || !this.hasSavedWebhookDestination()) {
       return 'neutral';
     }
     return s.active ? 'success' : 'warning';
