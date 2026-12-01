@@ -1,9 +1,7 @@
 name: Azure CD
 
 on:
-  push:
-    branches:
-      - development
+  workflow_call:
 
 permissions:
   contents: read
@@ -14,10 +12,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-azure:
-    name: Azure OIDC Verification
+  deploy-azure:
+    name: Deploy SwiftDrop to Azure
+    if: github.event_name == 'push' && github.ref == 'refs/heads/development'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
 
     steps:
       - name: Azure Login
@@ -27,18 +26,162 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Verify Azure VM access
+      - name: Deploy tested commit to Azure VM
+        shell: bash
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
         run: |
-          az vm show \
-            --resource-group swiftdrop-vm_group \
-            --name swiftdrop-vm \
-            --query name \
-            --output tsv
+          set -euo pipefail
 
-      - name: Test Azure Run Command
-        run: |
+          [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]
+
+          cat > deploy-script.sh <<'SCRIPT'
+          #!/bin/bash
+          set -euo pipefail
+
+          TARGET_SHA="__DEPLOY_SHA__"
+          REPO="/home/azureuser/swiftdrop"
+
+          cd "$REPO"
+
+          exec 9>/var/lock/swiftdrop-deploy.lock
+          flock -n 9
+
+          git_user() {
+            sudo -H -u azureuser git "$@"
+          }
+
+          echo "=== Checking deployment files ==="
+
+          test -f deploy/.env
+          test -f deploy/docker-compose.azure.yml
+          test -f deploy/nginx/nginx.azure.conf
+
+          test "$(git_user branch --show-current)" = "development"
+
+          git_user diff --quiet
+          git_user diff --cached --quiet
+
+          echo "=== Fetching tested commit ==="
+
+          git_user fetch origin development
+
+          if [ "$(git_user rev-parse origin/development)" != "$TARGET_SHA" ]; then
+            echo "Deployment skipped: newer development commit exists"
+            echo "SWIFTDROP_DEPLOY_SKIPPED"
+            exit 0
+          fi
+
+          echo "=== Protecting local configuration ==="
+
+          for file in \
+            deploy/.env \
+            deploy/docker-compose.azure.yml \
+            deploy/nginx/nginx.azure.conf
+          do
+            if git_user cat-file -e "$TARGET_SHA:$file" 2>/dev/null; then
+              echo "Deployment blocked: local configuration conflict"
+              exit 1
+            fi
+          done
+
+          BACKUP=$(mktemp -d /root/swiftdrop-backup.XXXXXXXX)
+          chmod 700 "$BACKUP"
+
+          cp -p deploy/.env "$BACKUP/"
+          cp -p deploy/docker-compose.azure.yml "$BACKUP/"
+          cp -p deploy/nginx/nginx.azure.conf "$BACKUP/"
+
+          git_user rev-parse HEAD > "$BACKUP/previous-commit"
+
+          echo "=== Updating repository ==="
+
+          git_user merge --ff-only "$TARGET_SHA"
+
+          cd "$REPO/deploy"
+
+          compose() {
+            docker compose \
+              --env-file .env \
+              -p deploy \
+              -f docker-compose.azure.yml \
+              --profile core \
+              --profile full \
+              --profile infra \
+              "$@"
+          }
+
+          services=(
+            auth-service
+            parcel-service
+            operations-service
+            integration-service
+          )
+
+          echo "=== Validating Docker Compose ==="
+
+          compose config --quiet
+
+          configured_services=$(compose config --services)
+
+          for service in "${services[@]}"; do
+            grep -Fxq "$service" <<< "$configured_services"
+          done
+
+          echo "=== Building backend images ==="
+
+          compose build "${services[@]}"
+
+          echo "=== Deploying backend services ==="
+
+          compose up -d \
+            --no-deps \
+            --no-build \
+            --wait \
+            --wait-timeout 300 \
+            "${services[@]}"
+
+          echo "=== Container health verification ==="
+
+          for service in "${services[@]}" gateway postgres kafka mailpit; do
+            container=$(compose ps -q "$service")
+            test -n "$container"
+
+            health=$(docker inspect \
+              --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+              "$container")
+
+            echo "$service: $health"
+
+            test "$health" = "healthy"
+          done
+
+          echo "=== Deployed commit ==="
+
+          git_user rev-parse HEAD
+
+          echo "SWIFTDROP_DEPLOY_SUCCESS"
+          SCRIPT
+
+          sed -i "s/__DEPLOY_SHA__/$DEPLOY_SHA/g" deploy-script.sh
+
+          bash -n deploy-script.sh
+
           az vm run-command invoke \
             --resource-group swiftdrop-vm_group \
             --name swiftdrop-vm \
             --command-id RunShellScript \
-            --scripts 'echo OIDC_CONNECTION_SUCCESS; hostname'
+            --scripts @deploy-script.sh \
+            --query 'value[].message' \
+            --output tsv > deployment-result.txt
+
+          cat deployment-result.txt
+
+          if grep -Fxq "SWIFTDROP_DEPLOY_SUCCESS" deployment-result.txt; then
+            echo "SwiftDrop deployment successful"
+          elif grep -Fxq "SWIFTDROP_DEPLOY_SKIPPED" deployment-result.txt; then
+            echo "::notice::Deployment skipped because a newer commit exists"
+          else
+            echo "::error::SwiftDrop deployment failed"
+            exit 1
+          fi
