@@ -18,6 +18,7 @@ describe('Merchant notification panel', () => {
     toast: ReturnType<typeof signal<MerchantNotification | null>>;
     hasLocalActivity: jest.Mock; markAllRead: jest.Mock; clearAll: jest.Mock;
     dismissToast: jest.Mock; markRead: jest.Mock; claimCredential: jest.Mock;
+    holdCredentialClaim: jest.Mock; clearCredentialClaim: jest.Mock;
   };
 
   beforeEach(async () => {
@@ -25,6 +26,7 @@ describe('Merchant notification panel', () => {
       refresh: jest.fn(), notifications: signal([message]), unreadCount: signal(1), owner: signal('merchant-a'),
       toast: signal(null), hasLocalActivity: jest.fn().mockReturnValue(true), markAllRead: jest.fn(),
       clearAll: jest.fn(), dismissToast: jest.fn(), markRead: jest.fn(),
+      holdCredentialClaim: jest.fn(), clearCredentialClaim: jest.fn(),
       claimCredential: jest.fn().mockReturnValue(of({ clientId: 'test-client', clientSecret: 'test-one-time-secret' })),
     };
     await TestBed.configureTestingModule({
@@ -58,7 +60,11 @@ describe('Merchant notification panel', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     expect(component.open()).toBe(false);
-    expect(fixture.nativeElement.querySelector('[aria-labelledby="merchant-secret-title"]')?.textContent).toContain('test-one-time-secret');
+    const dialog = fixture.nativeElement.querySelector('[aria-labelledby="merchant-secret-title"]') as HTMLElement;
+    expect(dialog.textContent).not.toContain('test-one-time-secret');
+    dialog.querySelector<HTMLButtonElement>('[aria-label="Show client secret"]')!.click();
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('test-one-time-secret');
     expect(notifications.markRead).not.toHaveBeenCalled();
     component.dismissCredentials();
     fixture.detectChanges();

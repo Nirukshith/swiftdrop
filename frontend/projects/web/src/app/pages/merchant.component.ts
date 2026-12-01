@@ -259,7 +259,7 @@ const PARCEL_STATUS_LOOKUP_CONCURRENCY = 3;
           }
 
           <div class="merchant-header-profile flex shrink-0 items-center gap-2 sm:gap-3">
-            <app-merchant-notification-bell />
+            <app-merchant-notification-bell (openCredentials)="selectTab('credentials')" />
             <div id="merchant-profile-chip" class="h-11 flex min-w-0 max-w-[14rem] items-center gap-2 rounded-full bg-[#faf8f6] border border-[#e8e2dc] pl-1.5 pr-1.5 sm:pr-4 select-none" [attr.title]="headerName()">
               <ui-avatar class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#a53a26] text-[10px] font-black text-white" [src]="merchantAvatarUrl()" [initials]="merchantInitials()" />
               <span class="hidden truncate text-xs font-bold text-[#1d1b2c] sm:inline">{{ headerName() }}</span>

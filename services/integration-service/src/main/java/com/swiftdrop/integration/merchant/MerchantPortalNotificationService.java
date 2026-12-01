@@ -38,14 +38,26 @@ public class MerchantPortalNotificationService {
 
     @Transactional
     public UUID credentialReplaced(Merchant merchant, String clientId, String clientSecret) {
+        return credentialHandoff(merchant, clientId, clientSecret, MerchantPortalNotificationType.CREDENTIALS_REPLACED,
+                "Replacement API credentials ready",
+                "An administrator replaced your API credentials. Open this notification to reveal the new client secret once within 24 hours.");
+    }
+
+    @Transactional
+    public UUID credentialsIssued(Merchant merchant, String clientId, String clientSecret) {
+        return credentialHandoff(merchant, clientId, clientSecret, MerchantPortalNotificationType.CREDENTIALS_ISSUED,
+                "API credentials ready",
+                "Your merchant account is approved. Open this notification to view your client ID and secret once within 24 hours.");
+    }
+
+    private UUID credentialHandoff(Merchant merchant, String clientId, String clientSecret,
+            MerchantPortalNotificationType type, String title, String message) {
         crypto.assertConfigured();
         UUID id = UUID.randomUUID();
         Instant now = Instant.now();
         handoffs.deleteForMerchant(merchant.getId());
         MerchantPortalNotificationEntity notification = notifications.save(new MerchantPortalNotificationEntity(
-                id, merchant.getId(), MerchantPortalNotificationType.CREDENTIALS_REPLACED,
-                "Replacement API credentials ready",
-                "An administrator replaced your API credentials. Open this notification to reveal the new client secret once within 24 hours.", now));
+                id, merchant.getId(), type, title, message, now));
         String encrypted = crypto.encrypt(merchant.getId(), id, clientId, clientSecret);
         handoffs.save(new MerchantCredentialHandoffEntity(id, merchant.getId(), clientId, encrypted,
                 now, now.plus(HANDOFF_HOURS, ChronoUnit.HOURS)));

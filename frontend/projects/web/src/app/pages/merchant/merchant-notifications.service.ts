@@ -12,7 +12,7 @@ export interface MerchantNotification {
   kind: MerchantNotificationKind;
   createdAt: Date;
   read: boolean;
-  type?: 'MERCHANT_APPROVED' | 'CREDENTIALS_REPLACED';
+  type?: 'MERCHANT_APPROVED' | 'CREDENTIALS_ISSUED' | 'CREDENTIALS_REPLACED';
   credentialAvailable?: boolean;
 }
 
@@ -33,7 +33,12 @@ export class MerchantNotificationsService {
   private nextId = 0;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly remoteInbox = signal<{ owner: string | null; items: MerchantNotification[] } | null>(null);
+  private readonly credentialHandoff = signal<{ owner: string | null; claim: MerchantCredentialClaim } | null>(null);
   readonly owner = computed(() => this.auth.currentUser?.()?.id ?? null);
+  readonly claimedCredentials = computed(() => {
+    const handoff = this.credentialHandoff();
+    return handoff && handoff.owner === this.owner() ? handoff.claim : null;
+  });
   private readonly remoteItems = computed(() => {
     const inbox = this.remoteInbox();
     return inbox && inbox.owner === this.owner() ? inbox.items : [];
@@ -51,7 +56,7 @@ export class MerchantNotificationsService {
         if (owner !== this.owner()) return;
         this.remoteInbox.set({ owner, items: page.items.map((item) => ({
           id: item.id, type: item.type, title: item.title, message: item.message,
-          kind: item.type === 'CREDENTIALS_REPLACED' ? 'info' : 'success',
+          kind: item.type === 'CREDENTIALS_REPLACED' || item.type === 'CREDENTIALS_ISSUED' ? 'info' : 'success',
           createdAt: new Date(item.createdAt), read: item.read, credentialAvailable: item.credentialAvailable,
         })) });
       },
@@ -66,6 +71,14 @@ export class MerchantNotificationsService {
       filter(() => owner === this.owner()),
       tap(() => this.updateRemoteItem(id, { read: true, credentialAvailable: false })),
     );
+  }
+
+  holdCredentialClaim(claim: MerchantCredentialClaim): void {
+    this.credentialHandoff.set({ owner: this.owner(), claim });
+  }
+
+  clearCredentialClaim(): void {
+    this.credentialHandoff.set(null);
   }
 
   add(title: string, message: string, kind: MerchantNotificationKind = 'success'): void {

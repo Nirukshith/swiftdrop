@@ -23,7 +23,7 @@ export type ConnectionStatusType =
           API Credentials
         </h1>
         <p class="text-xs sm:text-sm text-[#6f6d85] font-medium leading-relaxed max-w-2xl">
-          Connect your online store to SwiftDrop to create and manage deliveries automatically.
+          Connect your shop once. New orders can then be sent to SwiftDrop automatically.
         </p>
       </header>
 
@@ -78,93 +78,13 @@ export type ConnectionStatusType =
         </div>
       </section>
 
-      <!-- Section C: Getting Started Guide -->
-      <section aria-labelledby="getting-started-heading" class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="getting-started-heading" class="text-base font-black text-[#1d1b2c] tracking-tight">
-              Getting Started Guide
-            </h2>
-            <p class="text-xs text-[#6f6d85] mt-0.5">
-              Follow these three simple steps to integrate your online storefront with SwiftDrop.
-            </p>
-          </div>
-          <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#a53a26]/10 text-[#a53a26]">
-            3-Step Integration
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Step 1 -->
-          <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 shadow-xs flex flex-col justify-between space-y-3 hover:border-[#a53a26]/30 transition-colors">
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#a53a26]/10 text-xs font-black text-[#a53a26]">
-                  1
-                </span>
-                <span class="grid h-8 w-8 place-items-center rounded-xl bg-[#faf8f6] text-[#a53a26]" aria-hidden="true">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5L10 10.5 12 12.5l-2 2-2-2-5 5a2.12 2.12 0 0 0 3 3l5-5-2-2 2-2 1.5 1.5L19 7l1.5-1.5L22 4l-1-2z"/>
-                  </svg>
-                </span>
-              </div>
-              <h3 class="text-xs font-black text-[#1d1b2c] tracking-tight">
-                Step 1 — Get Your Credentials
-              </h3>
-              <p class="text-xs text-[#6f6d85] leading-relaxed">
-                After merchant approval, receive the OAuth Client ID and one-time Client Secret through the approved secure handoff.
-              </p>
-            </div>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 shadow-xs flex flex-col justify-between space-y-3 hover:border-[#a53a26]/30 transition-colors">
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#a53a26]/10 text-xs font-black text-[#a53a26]">
-                  2
-                </span>
-                <span class="grid h-8 w-8 place-items-center rounded-xl bg-[#faf8f6] text-[#a53a26]" aria-hidden="true">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                    <line x1="8" y1="21" x2="16" y2="21"/>
-                    <line x1="12" y1="17" x2="12" y2="21"/>
-                  </svg>
-                </span>
-              </div>
-              <h3 class="text-xs font-black text-[#1d1b2c] tracking-tight">
-                Step 2 — Connect Your Store
-              </h3>
-              <p class="text-xs text-[#6f6d85] leading-relaxed">
-                Configure the credentials in your online store's backend application.
-              </p>
-            </div>
-          </div>
-
-          <!-- Step 3 -->
-          <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 shadow-xs flex flex-col justify-between space-y-3 hover:border-[#a53a26]/30 transition-colors">
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#a53a26]/10 text-xs font-black text-[#a53a26]">
-                  3
-                </span>
-                <span class="grid h-8 w-8 place-items-center rounded-xl bg-[#faf8f6] text-[#a53a26]" aria-hidden="true">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                    <line x1="12" y1="22.08" x2="12" y2="12"/>
-                  </svg>
-                </span>
-              </div>
-              <h3 class="text-xs font-black text-[#1d1b2c] tracking-tight">
-                Step 3 — Start Creating Deliveries
-              </h3>
-              <p class="text-xs text-[#6f6d85] leading-relaxed">
-                Use SwiftDrop's authenticated Order API to create delivery requests automatically.
-              </p>
-            </div>
-          </div>
-        </div>
+      <!-- Simple connection flow -->
+      <section aria-label="How the shop connection works" class="flex flex-wrap items-center gap-2 rounded-2xl border border-[#eee7e0] bg-white p-4 text-xs font-semibold text-[#6f6d85]">
+        <span><strong class="text-[#a53a26]">1.</strong> Copy your credentials</span>
+        <span aria-hidden="true">→</span>
+        <span><strong class="text-[#a53a26]">2.</strong> Add them to your shop integration</span>
+        <span aria-hidden="true">→</span>
+        <span><strong class="text-[#a53a26]">3.</strong> Orders arrive in SwiftDrop</span>
       </section>
 
       <!-- Section D: Credential Management -->
@@ -238,9 +158,18 @@ export type ConnectionStatusType =
                           {{ copiedField() === 'Client Secret' ? '✓ Copied' : 'Copy Secret' }}
                         </button>
                       </div>
-                      <code id="clientSecret" class="block break-all rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-xs font-mono font-bold text-slate-900 select-all shadow-xs">
-                        {{ item.clientSecret }}
-                      </code>
+                      <div class="flex items-center gap-2">
+                        <code id="clientSecret" class="min-w-0 flex-1 break-all rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-xs font-mono font-bold text-slate-900 select-all shadow-xs">
+                          {{ secretVisible() ? item.clientSecret : '••••••••••••••••••••••••' }}
+                        </code>
+                        <button type="button" (click)="toggleSecretVisibility()" [attr.aria-label]="secretVisible() ? 'Hide client secret' : 'Show client secret'" [attr.aria-pressed]="secretVisible()" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#6f6d85] hover:bg-white hover:text-[#a53a26]">
+                          @if (secretVisible()) {
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.1-2.3 3.2M6.2 6.2C3.9 7.6 2.5 9.6 2 12c.6 1.5 2.3 3.6 5.1 5.1A10.6 10.6 0 0 0 12 18c1 0 2-.2 2.9-.5"/></svg>
+                          } @else {
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          }
+                        </button>
+                      </div>
                       <p class="text-[11px] text-slate-600 leading-normal">
                         Copy and store this secret securely. It will not be shown again after you hide it or leave this page.
                       </p>
@@ -267,23 +196,43 @@ export type ConnectionStatusType =
           }
         } @else {
           <!-- Merchant Portal View (Credentials not loaded in memory) -->
-          <div class="space-y-4 pt-2">
-            <div class="rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] p-5 text-xs text-[#6f6d85] leading-relaxed space-y-2" role="status">
-              <p class="font-semibold text-[#1d1b2c]">OAuth 2.0 Integration Information</p>
-              <p>
-                After your registration is approved, an administrator will securely hand over your client ID and one-time client secret.
-                Use your saved credentials to request an access token. This page does not retrieve or redisplay your secret.
-              </p>
+          @if (notifications.claimedCredentials(); as claim) {
+            <div class="space-y-4 pt-2" aria-label="Claimed API credentials">
+              <p class="text-xs text-[#6f6d85]">Add these to your shop integration. This replacement secret stays available only until you finish or sign out.</p>
+              <div class="rounded-2xl border border-[#eee7e0] bg-[#faf8f6] p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label for="claimed-client-id" class="text-xs font-bold text-[#1d1b2c]">Client ID</label>
+                  <button type="button" (click)="copyText(claim.clientId, 'Client ID')" class="text-xs font-bold text-[#a53a26]">{{ copiedField() === 'Client ID' ? 'Copied' : 'Copy ID' }}</button>
+                </div>
+                <code id="claimed-client-id" class="mt-2 block break-all rounded-lg bg-white p-3 text-xs">{{ claim.clientId }}</code>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                  <label for="claimed-client-secret" class="text-xs font-bold text-[#1d1b2c]">Client Secret</label>
+                  <button type="button" (click)="copyText(claim.clientSecret, 'Client Secret')" class="text-xs font-bold text-[#a53a26]">{{ copiedField() === 'Client Secret' ? 'Copied' : 'Copy Secret' }}</button>
+                </div>
+                <div class="mt-2 flex items-center gap-2 rounded-lg bg-white p-2">
+                  <code id="claimed-client-secret" class="min-w-0 flex-1 break-all p-1 text-xs">{{ secretVisible() ? claim.clientSecret : '••••••••••••••••••••••••' }}</code>
+                  <button type="button" (click)="toggleSecretVisibility()" [attr.aria-label]="secretVisible() ? 'Hide client secret' : 'Show client secret'" [attr.aria-pressed]="secretVisible()" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#6f6d85] hover:bg-[#faf8f6] hover:text-[#a53a26]">
+                    @if (secretVisible()) {
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.1-2.3 3.2M6.2 6.2C3.9 7.6 2.5 9.6 2 12c.6 1.5 2.3 3.6 5.1 5.1A10.6 10.6 0 0 0 12 18c1 0 2-.2 2.9-.5"/></svg>
+                    } @else {
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                  </button>
+                </div>
+              </div>
+              <button type="button" id="hide-secret-btn" (click)="hideSecret()" class="w-full rounded-xl bg-[#a53a26] px-4 py-3 text-sm font-bold text-white">Done — hide credentials</button>
             </div>
-
-            <!-- Security & Rotation Guidance Note -->
-            <div class="rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] p-4 text-xs text-[#6f6d85] space-y-1">
-              <span class="font-bold text-[#1d1b2c] block">Credential Lifecycle & Governance</span>
-              <p class="leading-relaxed">
-                SwiftDrop uses standard OAuth 2.0 client credentials. To rotate or recover credentials, an administrator must authorize a new one-time handoff through the secure recovery protocol. SwiftDrop never issues static API keys.
-              </p>
+          } @else {
+            <div class="rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] p-4 text-xs text-[#6f6d85] leading-relaxed" role="status">
+              @if (hasAvailableCredential()) {
+                <p class="font-semibold text-[#1d1b2c]">A replacement secret is ready</p>
+                <p class="mt-1">Claim it from the notification bell to view it here.</p>
+              } @else {
+                <p class="font-semibold text-[#1d1b2c]">Credentials are not available to view</p>
+                <p class="mt-1">Use the credentials saved during handoff. If the secret is lost, ask an administrator to replace it.</p>
+              }
             </div>
-          </div>
+          }
         }
       </ui-card>
 
@@ -486,7 +435,8 @@ export class MerchantCredentialsComponent {
   readonly secretSaved = output<void>();
   readonly copiedField = signal<string | null>(null);
   readonly isDevGuideOpen = signal<boolean>(false);
-  private readonly notifications = inject(MerchantNotificationsService);
+  readonly secretVisible = signal<boolean>(false);
+  readonly notifications = inject(MerchantNotificationsService);
 
   readonly tokenEndpoint = 'POST /api/v1/auth/token';
   readonly orderEndpoint = 'POST /api/v1/merchant/orders';
@@ -601,6 +551,16 @@ export class MerchantCredentialsComponent {
       };
     }
 
+    if (this.notifications.claimedCredentials()) {
+      return {
+        status: 'Credentials available through secure handoff',
+        badgeStatus: 'APPROVED',
+        tone: 'info',
+        title: 'Replacement credentials ready',
+        message: 'View or copy these credentials here before you finish or sign out.',
+      };
+    }
+
     const pendingClaim = this.notifications.notifications().find((item) => item.credentialAvailable);
     if (pendingClaim) {
       return {
@@ -616,8 +576,8 @@ export class MerchantCredentialsComponent {
       status: 'Credentials revoked or unavailable',
       badgeStatus: 'UNAVAILABLE',
       tone: 'neutral',
-      title: 'OAuth 2.0 Integration Information',
-      message: 'After your registration is approved, an administrator will securely hand over your client ID and one-time client secret. Use your saved credentials to request an access token. This page does not retrieve or redisplay your secret.',
+      title: 'Credentials are not available to view',
+      message: 'Use the credentials saved during handoff. If the secret is lost, ask an administrator to replace it.',
     };
   });
 
@@ -649,8 +609,18 @@ export class MerchantCredentialsComponent {
   }
 
   hideSecret(): void {
+    this.notifications.clearCredentialClaim();
+    this.secretVisible.set(false);
     this.secretSaved.emit();
     this.notifications.add('Client secret hidden', 'The one-time client secret was removed from this view.', 'info');
+  }
+
+  toggleSecretVisibility(): void {
+    this.secretVisible.update((visible) => !visible);
+  }
+
+  hasAvailableCredential(): boolean {
+    return this.notifications.notifications().some((item) => item.credentialAvailable);
   }
 
   copyText(text: string | null | undefined, label: string): void {

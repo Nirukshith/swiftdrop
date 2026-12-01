@@ -30,7 +30,7 @@ describe('MerchantCredentialsComponent', () => {
       expect(title).toBeTruthy();
       expect(title.textContent.trim()).toBe('API Credentials');
       expect(fixture.nativeElement.textContent).toContain(
-        'Connect your online store to SwiftDrop to create and manage deliveries automatically.'
+        'Connect your shop once. New orders can then be sent to SwiftDrop automatically.'
       );
       // Avoids complex technical terminology in main description
       expect(title.nextElementSibling?.textContent).not.toContain('RS256');
@@ -76,25 +76,13 @@ describe('MerchantCredentialsComponent', () => {
     });
   });
 
-  describe('Section C: Getting Started Guide', () => {
-    it('renders the complete 3-step numbered onboarding explanation with icons', () => {
+  describe('Section C: Shop connection steps', () => {
+    it('shows the short shop-to-SwiftDrop flow', () => {
       fixture.detectChanges();
-
-      expect(fixture.nativeElement.textContent).toContain('Getting Started Guide');
-      expect(fixture.nativeElement.textContent).toContain('Step 1 — Get Your Credentials');
-      expect(fixture.nativeElement.textContent).toContain(
-        'After merchant approval, receive the OAuth Client ID and one-time Client Secret through the approved secure handoff.'
-      );
-
-      expect(fixture.nativeElement.textContent).toContain('Step 2 — Connect Your Store');
-      expect(fixture.nativeElement.textContent).toContain(
-        "Configure the credentials in your online store's backend application."
-      );
-
-      expect(fixture.nativeElement.textContent).toContain('Step 3 — Start Creating Deliveries');
-      expect(fixture.nativeElement.textContent).toContain(
-        "Use SwiftDrop's authenticated Order API to create delivery requests automatically."
-      );
+      const flow = fixture.nativeElement.querySelector('[aria-label="How the shop connection works"]');
+      expect(flow.textContent).toContain('Copy your credentials');
+      expect(flow.textContent).toContain('Add them to your shop integration');
+      expect(flow.textContent).toContain('Orders arrive in SwiftDrop');
     });
   });
 
@@ -106,6 +94,9 @@ describe('MerchantCredentialsComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain('client-1');
+      expect(fixture.nativeElement.textContent).not.toContain('one-time-test-secret');
+      fixture.nativeElement.querySelector('[aria-label="Show client secret"]').click();
+      fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain('one-time-test-secret');
 
       const hideBtn = fixture.nativeElement.querySelector('#hide-secret-btn') as HTMLElement;
@@ -129,7 +120,7 @@ describe('MerchantCredentialsComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).not.toContain('one-time-test-secret');
-      expect(fixture.nativeElement.textContent).toContain('administrator will securely hand over');
+      expect(fixture.nativeElement.textContent).toContain('Use the credentials saved during handoff');
     });
 
     it('renders the public UI kit components with the approved status', () => {
@@ -194,10 +185,9 @@ describe('MerchantCredentialsComponent', () => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('one-time-test-secret');
     });
 
-    it('clarifies OAuth 2.0 lifecycle and absence of independent API key generator', () => {
+    it('shows OAuth documentation without an API key generator', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain('OAuth 2.0');
-      expect(fixture.nativeElement.textContent).toContain('SwiftDrop never issues static API keys');
       expect(fixture.nativeElement.querySelector('#generate-api-key-btn')).toBeNull();
     });
   });
