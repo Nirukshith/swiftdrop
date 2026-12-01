@@ -46,7 +46,9 @@ public class CourierProfileOperations {
     public CourierProfileResponse getProfile(String courierId) {
         CourierSummary profile = profiles.findCourierById(courierId)
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Courier profile not found"));
-        return new CourierProfileResponse(profile.courierId(), profile.name(), profile.phoneNumber(), profile.zone(), profile.available(), profile.vehicleType());
+        String publicId = profiles.findPublicIdById(profile.courierId())
+            .orElseThrow(() -> new ResponseStatusException(INTERNAL_SERVER_ERROR, "Courier public ID is unavailable"));
+        return new CourierProfileResponse(profile.courierId(), profile.name(), profile.phoneNumber(), profile.zone(), profile.available(), profile.vehicleType(), publicId);
     }
 
     @Transactional

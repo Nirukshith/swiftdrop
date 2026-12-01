@@ -49,4 +49,25 @@ describe('TrackingMapComponent', () => {
 
     expect(component.hasMapPoints).toBe(false);
   });
+
+  it('only reports a route when validated road geometry and metadata are present', () => {
+    const component = new TrackingMapComponent();
+
+    expect(component.hasRoadRoute).toBe(false);
+    component.route = {
+      geometry: [[6.9271, 79.8612], [6.9284, 79.8587], [6.9147, 79.8737]],
+      distanceMeters: 2400,
+      durationSeconds: 420,
+    };
+
+    expect(component.hasRoadRoute).toBe(true);
+  });
+
+  it('does not treat a straight endpoint pair as a road route without route metadata', () => {
+    const component = new TrackingMapComponent();
+    component.pickup = [6.9271, 79.8612];
+    component.destination = [6.9147, 79.8737];
+
+    expect(component.hasRoadRoute).toBe(false);
+  });
 });

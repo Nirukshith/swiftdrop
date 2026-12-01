@@ -35,6 +35,8 @@ export function isValidFailedDeliveryRequest(request: FailedDeliveryRequest): bo
 
 export interface CourierProfile {
   userId: string;
+  /** Stable human-readable courier identifier; userId remains the internal UUID. */
+  courierId?: string;
   name: string;
   phone: string | null;
   zone: string | null;

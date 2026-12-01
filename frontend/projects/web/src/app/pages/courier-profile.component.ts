@@ -34,7 +34,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
               <line x1="12" y1="22.08" x2="12" y2="12"/>
             </svg>
           </div>
-          <span class="text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
+          <span class="hidden min-[375px]:inline text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
         </a>
         <div class="flex items-center gap-1">
           <a
@@ -235,7 +235,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
       </aside>
 
       <!-- Main Content Area (Edge-to-Edge Full Screen with md:ml-20 to clear fixed sidebar) -->
-      <main class="flex-1 md:ml-20 min-h-screen p-6 sm:p-8 lg:p-10 space-y-7 min-w-0 bg-white">
+      <main class="w-auto min-w-0 max-w-screen-2xl mx-auto flex-1 md:ml-20 min-h-screen p-4 sm:p-6 lg:p-10 space-y-7 bg-white">
         <!-- Top Header: Search Bar & User Profile (Vertically Aligned Matching Customer Portal) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#f4efe9]">
           <!-- Quick search / back link -->
@@ -264,10 +264,10 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
 
             <div
               id="profile-badge"
-              class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
+              class="flex min-w-0 items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
             >
               <ui-avatar class="w-8 h-8 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm" [src]="courierAvatarUrl()" [initials]="courierInitials()" />
-              <span class="text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
+              <span class="min-w-0 max-w-[10rem] truncate text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
             </div>
           </div>
         </div>
@@ -407,6 +407,9 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
                           <p id="settings-name" class="text-sm font-bold text-[#1d1b2c] truncate">{{ courierDisplayName() }}</p>
                           <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                             <p class="text-xs text-[#6f6d85] font-medium">Courier account • SwiftDrop Logistics</p>
+                            @if (profile()?.courierId) {
+                              <span class="inline-flex items-center rounded-full bg-[#faf0ec] px-2 py-0.5 text-[10px] font-black tracking-wide text-[#9b432f]">ID {{ profile()?.courierId }}</span>
+                            }
                             @if (profile()?.zone) {
                               <span class="text-xs text-[#6f6d85] font-medium">• {{ profile()?.zone }}</span>
                             }
@@ -578,7 +581,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
                         </div>
                         <div class="rounded-2xl border border-[#eee7e0] bg-white p-4">
                           <p class="text-[11px] font-bold text-[#6f6d85] uppercase tracking-wider">Courier ID</p>
-                          <p class="text-sm font-black text-[#1d1b2c] mt-1 truncate" [title]="courier.userId">{{ courier.userId }}</p>
+                          <p class="text-sm font-black text-[#1d1b2c] mt-1 truncate" [title]="courier.courierId || 'Pending'">{{ courier.courierId || 'Pending' }}</p>
                         </div>
                       </div>
                     </div>

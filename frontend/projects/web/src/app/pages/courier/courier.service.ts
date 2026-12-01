@@ -40,6 +40,7 @@ export class CourierService {
   // populated by GET /api/v1/courier/me before the M9 profile screen displays it.
   private readonly profileSignal = signal<CourierProfile>({
     userId: '',
+    courierId: '',
     name: '',
     phone: null,
     zone: null,

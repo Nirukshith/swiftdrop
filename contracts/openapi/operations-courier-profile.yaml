@@ -200,12 +200,18 @@ components:
       type: object
       required:
         - userId
+        - courierId
         - name
         - availability
       properties:
         userId:
           type: string
           description: User identifier from the COURIER account.
+        courierId:
+          type: string
+          pattern: '^CR-[0-9]{6,}$'
+          readOnly: true
+          description: Immutable human-readable courier identifier. The userId remains the internal UUID identity.
         name:
           type: string
           description: Display name copied from user.registered.v1.

@@ -22,6 +22,9 @@ public class CourierProfileEntity {
     @Column(name = "user_id", length = 128)
     private String userId;
 
+    @Column(name = "public_id", nullable = false, unique = true, insertable = false, updatable = false, length = 32)
+    private String publicId;
+
     @Column(nullable = false, length = 160)
     private String name;
 
