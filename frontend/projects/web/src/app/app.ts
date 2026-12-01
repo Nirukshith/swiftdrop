@@ -37,6 +37,7 @@ export class App {
     () => this.pendingMerchantCount() + this.activeSecurityAlerts().length
   );
   readonly isNotificationOpen = signal(false);
+  readonly isMobileAdminMenuOpen = signal(false);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -54,6 +55,7 @@ export class App {
       )
       .subscribe(() => {
         this.closeAdminNotifications();
+        this.closeMobileAdminMenu();
         if (!this.isAdminPage()) {
           this.adminSearchService.clear();
         }
@@ -61,6 +63,17 @@ export class App {
           this.refreshAdminNotifications();
         }
       });
+  }
+
+  toggleMobileAdminMenu(): void {
+    this.isMobileAdminMenuOpen.update((open) => !open);
+    if (this.isMobileAdminMenuOpen()) {
+      this.closeAdminNotifications();
+    }
+  }
+
+  closeMobileAdminMenu(): void {
+    this.isMobileAdminMenuOpen.set(false);
   }
 
   toggleAdminNotifications(): void {
@@ -182,6 +195,7 @@ export class App {
   readonly logoutConfirmOpen = signal(false);
 
   openLogoutConfirm(): void {
+    this.closeMobileAdminMenu();
     this.logoutConfirmOpen.set(true);
   }
 
@@ -198,6 +212,8 @@ export class App {
   closeOnEscape(): void {
     if (this.logoutConfirmOpen()) {
       this.cancelLogout();
+    } else if (this.isMobileAdminMenuOpen()) {
+      this.closeMobileAdminMenu();
     }
   }
 

@@ -50,10 +50,10 @@ type CopyField = 'clientId' | 'clientSecret';
 
         <dl class="mt-5 grid gap-4 lg:grid-cols-2">
           <div class="min-w-0 rounded-2xl border border-[#e8e2dc] bg-[#faf8f6] p-4">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <dt class="text-xs font-bold text-[#211f32]">OAuth Client ID</dt>
               <button id="handoff-copy-client-id" type="button"
-                class="rounded-full px-2 py-1 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]"
+                class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]"
                 (click)="copy('clientId', item.clientId)">
                 {{ copied() === 'clientId' ? 'Copied' : 'Copy Client ID' }}
               </button>
@@ -62,16 +62,16 @@ type CopyField = 'clientId' | 'clientSecret';
           </div>
 
           <div class="min-w-0 rounded-2xl border border-[#e8e2dc] bg-[#faf8f6] p-4">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <dt class="text-xs font-bold text-[#211f32]">
                 Client Secret
                 @if (item.clientSecret) {
-                  <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-800">Shown once</span>
+                  <span class="ml-1 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-800">Shown once</span>
                 }
               </dt>
               @if (item.clientSecret) {
                 <button id="handoff-copy-client-secret" type="button"
-                  class="rounded-full px-2 py-1 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]"
+                  class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]"
                   (click)="copy('clientSecret', item.clientSecret)">
                   {{ copied() === 'clientSecret' ? 'Copied' : 'Copy Client Secret' }}
                 </button>
@@ -104,7 +104,7 @@ type CopyField = 'clientId' | 'clientSecret';
 
         <div class="mt-5 flex justify-end">
           <button id="handoff-done" type="button"
-            class="rounded-full bg-[#9b432f] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#833724] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7] focus-visible:ring-offset-2"
+            class="inline-flex w-full sm:w-auto items-center justify-center rounded-full bg-[#9b432f] px-5 py-2.5 text-center text-xs sm:text-sm font-bold leading-snug text-white hover:bg-[#833724] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7] focus-visible:ring-offset-2"
             (click)="finish()">
             {{ item.clientSecret ? 'Done — I have handed over the credentials' : 'Done' }}
           </button>
