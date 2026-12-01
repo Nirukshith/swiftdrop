@@ -203,6 +203,8 @@ import {
       font-weight: 700;
     }
     .form-group input {
+      width: 100%;
+      box-sizing: border-box;
       padding: 0.85rem 1.1rem;
       border-radius: 14px;
       border: 1.5px solid #e2e8f0;
@@ -274,6 +276,13 @@ import {
     }
     .auth-footer a:hover { text-decoration: underline; }
     .merchant-note { font-size: 0.8125rem; }
+    @media (max-width: 560px) {
+      .card-header { margin-bottom: 1.35rem; }
+      .card-header h2 { font-size: 1.55rem; }
+      .auth-form { gap: 1rem; }
+      .form-group input { font-size: 1rem; padding: 0.78rem 1rem; }
+      .auth-footer { margin-top: 1.5rem; }
+    }
   `]
 })
 export class RegisterComponent {

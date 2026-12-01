@@ -174,6 +174,7 @@ import { AuthService } from '../../services/auth.service';
       color: var(--ink);
     }
     .form-group input {
+      width: 100%;
       height: 48px;
       padding: 0 1.15rem;
       border-radius: 14px;
@@ -265,6 +266,7 @@ import { AuthService } from '../../services/auth.service';
     }
     @media (max-width: 640px) {
       .card-header h2 { font-size: 1.5rem; }
+      .form-group input { font-size: 1rem; }
     }
   `]
 })

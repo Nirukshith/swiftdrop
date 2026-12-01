@@ -522,6 +522,7 @@ export const passwordMatchValidator: ValidatorFn = (
     }
     @media (max-width: 640px) {
       .card-header h2 { font-size: 1.5rem; }
+      .form-group input, .password-input-wrapper input { font-size: 1rem; }
     }
   `]
 })

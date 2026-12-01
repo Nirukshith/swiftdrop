@@ -287,6 +287,8 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
     }
     .forgot-password-link:hover, .auth-footer a:hover { text-decoration: underline; }
     .form-group input {
+      width: 100%;
+      box-sizing: border-box;
       padding: 0.85rem 1.1rem;
       border-radius: 14px;
       border: 1.5px solid #e2e8f0;
@@ -410,8 +412,12 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
       text-decoration: none;
       font-weight: 700;
     }
-    @media (max-width: 480px) {
-      .role-tab { font-size: 0.72rem; gap: 0.15rem; }
+    @media (max-width: 560px) {
+      .card-header h2 { font-size: 1.55rem; }
+      .role-selector { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; border-radius: 16px; padding: 0.3rem; }
+      .role-tab { flex: 1 1 30%; min-width: max-content; font-size: 0.8rem; padding: 0.55rem 0.6rem; }
+      .form-group input { font-size: 1rem; padding: 0.78rem 1rem; }
+      .password-input-wrap input { padding-right: 3rem; }
     }
   `]
 })
