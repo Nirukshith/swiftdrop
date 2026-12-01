@@ -176,7 +176,7 @@ jobs:
       - backend
       - docker-images
       - frontend
-    if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+    if: github.repository == 'Nirukshith/swiftdrop' && github.event_name == 'push' && github.ref == 'refs/heads/development'
     permissions:
       contents: read
       id-token: write
