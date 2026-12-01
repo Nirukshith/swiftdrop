@@ -414,10 +414,9 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
     }
     @media (max-width: 560px) {
       .card-header h2 { font-size: 1.55rem; }
-      .role-selector { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; border-radius: 16px; padding: 0.3rem; }
-      .role-tab { flex: 1 1 30%; min-width: max-content; font-size: 0.8rem; padding: 0.55rem 0.6rem; }
       .form-group input { font-size: 1rem; padding: 0.78rem 1rem; }
       .password-input-wrap input { padding-right: 3rem; }
+    }
     /* When the card is narrow (phones, and the two-column layout on small laptops) five role
        names don't fit in one row, so the tabs wrap onto two rows (3 + 2) instead of crowding
        together or pushing the card wider than the screen. Based on the card's width, not the screen's. */
