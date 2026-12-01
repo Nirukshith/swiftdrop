@@ -53,6 +53,9 @@ class CourierProfileIntegrationTest extends OperationsKafkaIntegrationTest {
         service.onUserRegistered(payload);
 
         assertThat(profiles.count()).isEqualTo(1);
+        CourierProfileEntity profile = profiles.findById("courier-1").orElseThrow();
+        assertThat(profile.getPublicId()).matches("CR-\\d{6,}");
+        assertThat(service.findPublicIdById("courier-1")).contains(profile.getPublicId());
         assertThat(processedEvents.existsByEventId(eventId)).isTrue();
         assertThat(service.listCouriersByZone(null, true)).extracting(CourierSummary::courierId)
             .containsExactly("courier-1");
@@ -109,6 +112,7 @@ class CourierProfileIntegrationTest extends OperationsKafkaIntegrationTest {
         String secondEventId = UUID.randomUUID().toString();
         service.onUserRegistered(registrationPayload(firstEventId, "Saman Perera", "+94770000000"));
         service.updateAvailability("courier-reconcile", false);
+        String originalPublicId = profiles.findById("courier-reconcile").orElseThrow().getPublicId();
 
         service.onUserRegistered(registrationPayload(secondEventId, "Saman Updated", "+94771111111"));
 
@@ -116,6 +120,21 @@ class CourierProfileIntegrationTest extends OperationsKafkaIntegrationTest {
         assertThat(profile.getName()).isEqualTo("Saman Updated");
         assertThat(profile.getPhone()).isEqualTo("+94771111111");
         assertThat(profile.isAvailability()).isFalse();
+        assertThat(profile.getPublicId()).isEqualTo(originalPublicId);
+    }
+
+    @Test
+    void concurrentSafeSequenceProducesUniqueImmutablePublicIds() {
+        service.onUserRegistered(registrationPayload(UUID.randomUUID().toString(), "First Courier", "+94770000001")
+            .replace("courier-reconcile", "courier-first"));
+        service.onUserRegistered(registrationPayload(UUID.randomUUID().toString(), "Second Courier", "+94770000002")
+            .replace("courier-reconcile", "courier-second"));
+
+        String firstId = profiles.findById("courier-first").orElseThrow().getPublicId();
+        String secondId = profiles.findById("courier-second").orElseThrow().getPublicId();
+        assertThat(firstId).matches("CR-\\d{6,}");
+        assertThat(secondId).matches("CR-\\d{6,}");
+        assertThat(firstId).isNotEqualTo(secondId);
     }
 
     private String registrationPayload(String eventId, String name, String phone) {

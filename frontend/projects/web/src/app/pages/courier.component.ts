@@ -45,7 +45,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
               <line x1="12" y1="22.08" x2="12" y2="12"/>
             </svg>
           </div>
-          <span class="text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
+          <span class="hidden min-[375px]:inline text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
         </a>
         <div class="flex items-center gap-1">
           <button
@@ -256,7 +256,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
       </aside>
 
       <!-- Main Content Area (Edge-to-Edge Full Screen with md:ml-20 to clear fixed sidebar) -->
-      <main class="flex-1 lg:ml-20 min-h-screen p-6 sm:p-8 lg:p-10 space-y-7 min-w-0 bg-white">
+      <main class="w-auto min-w-0 max-w-screen-2xl mx-auto flex-1 lg:ml-20 min-h-screen p-4 sm:p-6 lg:p-10 space-y-7 bg-white">
         <!-- Top Header: Search Bar & User Profile (Vertically Aligned Matching Customer Portal) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#f4efe9]">
           <!-- Search Input -->
@@ -298,10 +298,10 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
 
             <div
               id="profile-badge"
-              class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
+              class="flex min-w-0 items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
             >
               <ui-avatar class="w-8 h-8 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm" [src]="courierAvatarUrl()" [initials]="courierInitials()" />
-              <span class="text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
+              <span class="min-w-0 max-w-[10rem] truncate text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
             </div>
           </div>
         </div>
@@ -310,15 +310,15 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
         <div
           *ngIf="toastMessage()"
           id="toast-notification"
-          class="fixed !mt-0 top-6 right-6 z-50 max-w-md bg-white border border-[#e8e2dc] shadow-xl rounded-2xl p-4 flex items-center justify-between gap-3 animate-fade-in"
+          class="fixed !mt-0 top-6 right-4 sm:right-6 z-50 w-[calc(100%-2rem)] max-w-md bg-white border border-[#e8e2dc] shadow-xl rounded-2xl p-4 flex items-center justify-between gap-3 animate-fade-in"
         >
-          <div class="flex items-center gap-3 font-semibold text-xs text-[#1d1b2c]">
+          <div class="min-w-0 flex items-start gap-3 font-semibold text-xs text-[#1d1b2c]">
             <div class="w-7 h-7 rounded-full bg-[#a53a26]/10 text-[#a53a26] flex items-center justify-center flex-shrink-0">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <span>{{ toastMessage() }}</span>
+            <span class="min-w-0 break-words">{{ toastMessage() }}</span>
           </div>
           <button
             type="button"
@@ -470,7 +470,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
               </h1>
               <p class="text-xs font-semibold text-[#6f6d85] mt-1">
                 <ng-container *ngIf="profileLoaded()">
-                  (ID: {{ profile().userId }}) • {{ profile().zone || 'Assigned Zone' }} •
+                  (ID: {{ profile().courierId || 'Pending' }}) • {{ profile().zone || 'Assigned Zone' }} •
                 </ng-container>
                 {{ stats().outForDelivery + stats().created + stats().inTransit }} active deliveries in progress
               </p>
@@ -690,15 +690,15 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
           <div
             *ngIf="errorMessage() || profileError()"
             id="courier-error-banner"
-            class="rounded-2xl p-4 bg-rose-50 border border-rose-200 text-rose-900 text-sm flex items-center justify-between shadow-sm"
+            class="rounded-2xl p-4 bg-rose-50 border border-rose-200 text-rose-900 text-sm flex flex-wrap items-center justify-between gap-3 shadow-sm"
           >
-            <div class="flex items-center gap-2.5">
+            <div class="min-w-0 flex items-start gap-2.5">
               <svg class="w-5 h-5 text-rose-600 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
                 <line x1="12" y1="9" x2="12" y2="13"/>
                 <line x1="12" y1="17" x2="12.01" y2="17"/>
               </svg>
-              <span class="font-semibold">{{ errorMessage() || profileError() }}</span>
+              <span class="min-w-0 break-words font-semibold">{{ errorMessage() || profileError() }}</span>
             </div>
             <button
               type="button"
@@ -741,11 +741,11 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
               <div
                 class="px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#f4efe9] bg-[#faf8f6]/60"
               >
-                <div class="flex items-center gap-3">
+                <div class="min-w-0 flex flex-wrap items-center gap-3">
                   <span
                     class="text-xs font-mono font-black px-3 py-1 bg-white border border-[#e8e2dc] rounded-full text-[#1d1b2c] shadow-2xs"
                   >
-                    {{ delivery.trackingNumber }}
+                    <span class="break-all">{{ delivery.trackingNumber }}</span>
                   </span>
                   <span
                     [ngClass]="getStatusBadgeClass(delivery.status)"
@@ -764,7 +764,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
                   </span>
                 </div>
 
-                <div class="flex items-center gap-2 text-xs text-[#6f6d85]">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-[#6f6d85]">
                   <span
                     *ngIf="delivery.attemptCount !== undefined"
                     class="font-bold bg-white border border-[#e8e2dc] px-2.5 py-0.5 rounded-full"
@@ -790,9 +790,9 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
               <!-- Card Body -->
               <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5">
                 <!-- Recipient & Destination -->
-                <div class="md:col-span-7 space-y-3">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <h3 class="text-base font-black text-[#1d1b2c] flex items-center gap-2">
+                <div class="min-w-0 md:col-span-7 space-y-3">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="min-w-0 break-words text-base font-black text-[#1d1b2c] flex items-center gap-2">
                       <span
                         class="w-6 h-6 rounded-full bg-[#faf6f0] text-[#a53a26] flex items-center justify-center text-xs"
                       >
@@ -816,13 +816,13 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
                   </div>
 
                   <!-- Address -->
-                  <div class="text-xs sm:text-sm text-[#6f6d85] flex items-start gap-2">
+                  <div class="min-w-0 text-xs sm:text-sm text-[#6f6d85] flex items-start gap-2">
                     <svg class="w-4 h-4 text-[#a53a26] mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
                       <circle cx="12" cy="10" r="3"/>
                     </svg>
-                    <div>
-                      <p class="font-semibold text-[#1d1b2c]">
+                    <div class="min-w-0">
+                      <p class="break-words font-semibold text-[#1d1b2c]">
                         {{ delivery.dropoffAddress || (delivery.recipientAddress?.line1) }}
                         <span *ngIf="delivery.recipientAddress?.city">, {{ delivery.recipientAddress?.city }}</span>
                       </p>
@@ -855,7 +855,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
                       <line x1="16" y1="17" x2="8" y2="17"/>
                       <polyline points="10 9 9 9 8 9"/>
                     </svg>
-                    <p><span class="font-bold">Instructions:</span> {{ delivery.specialInstructions }}</p>
+                    <p class="min-w-0 break-words"><span class="font-bold">Instructions:</span> {{ delivery.specialInstructions }}</p>
                   </div>
 
                   <!-- Failure Reason if any -->
@@ -1328,7 +1328,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
                         </div>
                         <div class="rounded-2xl border border-[#eee7e0] bg-white p-4">
                           <p class="text-[11px] font-bold text-[#6f6d85] uppercase tracking-wider">Courier ID</p>
-                          <p class="text-sm font-black text-[#1d1b2c] mt-1 truncate" [title]="profile().userId">{{ profile().userId }}</p>
+                          <p class="text-sm font-black text-[#1d1b2c] mt-1 truncate" [title]="profile().courierId || 'Pending'">{{ profile().courierId || 'Pending' }}</p>
                         </div>
                       </div>
                     </div>
@@ -1567,9 +1567,9 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
 
             <!-- Delivery Journey & Stepper Timeline Card -->
             <div class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-8 shadow-sm space-y-6">
-              <div class="flex items-center justify-between border-b border-[#f4efe9] pb-4">
-                <div>
-                  <h3 class="text-lg font-black text-[#1d1b2c] tracking-tight">Delivery Journey & Progress</h3>
+              <div class="flex flex-col items-start gap-3 border-b border-[#f4efe9] pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                  <h3 class="break-words text-lg font-black text-[#1d1b2c] tracking-tight">Delivery Journey & Progress</h3>
                   <p class="text-xs text-[#6f6d85] font-medium mt-0.5">Real-time status milestones recorded for this delivery.</p>
                 </div>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#faf6f0] text-[#a53a26] text-xs font-bold border border-[#a53a26]/10">
@@ -1679,13 +1679,15 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
           </div>
 
           <section *ngIf="selectedMapDelivery(); let mapDelivery" class="space-y-3" data-testid="courier-selected-map">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <h3 class="text-lg font-black text-[#1d1b2c]">{{ mapDelivery.trackingNumber }} route map</h3>
+            <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <h3 class="break-words text-lg font-black text-[#1d1b2c]">{{ mapDelivery.trackingNumber }} route map</h3>
                 <p class="text-xs text-[#6f6d85]">Verified endpoints and genuine courier GPS only.</p>
               </div>
-              <button type="button" (click)="closeDeliveryMap()" class="rounded-full border border-[#e8e2dc] px-4 py-2 text-xs font-bold text-[#6f6d85] hover:bg-[#faf8f6] cursor-pointer">Close map</button>
-              <button type="button" *ngIf="!navigationActive()" (click)="startNavigation()" class="rounded-full bg-[#2563eb] px-4 py-2 text-xs font-bold text-white hover:bg-[#1d4ed8]">Start Navigation</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" (click)="closeDeliveryMap()" class="rounded-full border border-[#e8e2dc] px-4 py-2 text-xs font-bold text-[#6f6d85] hover:bg-[#faf8f6] cursor-pointer">Close map</button>
+                <button type="button" *ngIf="!navigationActive()" (click)="startNavigation()" class="rounded-full bg-[#2563eb] px-4 py-2 text-xs font-bold text-white hover:bg-[#1d4ed8]">Start Navigation</button>
+              </div>
             </div>
             <app-tracking-map
               [pickup]="mapPickup()"
@@ -1701,7 +1703,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
               [locationLabel]="mapLocationLabel()"
             />
             <div *ngIf="navigationActive()" class="flex flex-wrap items-center gap-2 rounded-2xl bg-[#f4f7ff] p-3 text-xs font-bold text-[#1d1b2c]">
-              <span>{{ navigationMessage() }}</span>
+              <span class="min-w-0 break-words">{{ navigationMessage() }}</span>
               <span *ngIf="navigationRoute()">{{ (navigationRoute()!.distanceMeters / 1000) | number:'1.1-1' }} km route</span>
               <button type="button" (click)="recenterNavigation()" class="rounded-full border border-[#cbd5ff] px-3 py-1.5">Recenter</button>
               <button type="button" (click)="followLocation.set(!followLocation())" class="rounded-full border border-[#cbd5ff] px-3 py-1.5">{{ followLocation() ? 'Following location' : 'Follow my location' }}</button>

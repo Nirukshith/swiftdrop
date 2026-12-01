@@ -65,6 +65,7 @@ describe('CourierComponent', () => {
 
   const mockProfile = {
     userId: 'courier-1',
+    courierId: 'CR-000001',
     name: 'Kamal Perera',
     phone: '+94771234567',
     zone: 'Colombo',
@@ -167,6 +168,9 @@ describe('CourierComponent', () => {
     expect(sidebar.className).toContain('hover:w-[272px]');
     expect(sidebar.className).toContain('lg:flex');
     expect(main.className).toContain('lg:ml-20');
+    expect(main.className).toContain('w-auto');
+    expect(main.className).not.toContain('overflow-x-clip');
+    expect(main.className).toContain('p-4');
     expect(sidebar.textContent).toContain('Live Tracking');
   });
 
@@ -174,7 +178,7 @@ describe('CourierComponent', () => {
     expect(component.profileLoaded()).toBe(true);
     expect(component.profileLoading()).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Kamal Perera');
-    expect(fixture.nativeElement.textContent).toContain('courier-1');
+    expect(fixture.nativeElement.textContent).toContain('CR-000001');
     expect(fixture.nativeElement.textContent).toContain('Colombo');
   });
 
@@ -190,7 +194,7 @@ describe('CourierComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('session has expired');
     const headerText = fixture.nativeElement.querySelector('h1').parentElement.textContent;
     expect(headerText).not.toContain('Kamal Perera');
-    expect(fixture.nativeElement.textContent).not.toContain('courier-1');
+    expect(fixture.nativeElement.textContent).not.toContain('CR-000001');
   });
 
   it('reports a missing courier profile without fabricating dashboard identity', () => {
@@ -204,7 +208,7 @@ describe('CourierComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('No courier profile is available');
     const headerText = fixture.nativeElement.querySelector('h1').parentElement.textContent;
     expect(headerText).not.toContain('Kamal Perera');
-    expect(fixture.nativeElement.textContent).not.toContain('courier-1');
+    expect(fixture.nativeElement.textContent).not.toContain('CR-000001');
   });
 
   it('should filter deliveries when changing filter tab', () => {

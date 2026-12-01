@@ -29,7 +29,7 @@ import { CourierService } from './courier/courier.service';
               <line x1="12" y1="22.08" x2="12" y2="12"/>
             </svg>
           </div>
-          <span class="text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
+          <span class="hidden min-[375px]:inline text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
         </a>
         <div class="flex items-center gap-1">
           <a
@@ -232,7 +232,7 @@ import { CourierService } from './courier/courier.service';
       </aside>
 
       <!-- Main Content Area (Edge-to-Edge Full Screen with md:ml-20 to clear fixed sidebar) -->
-      <main class="flex-1 md:ml-20 min-h-screen p-6 sm:p-8 lg:p-10 space-y-7 min-w-0 bg-white">
+      <main class="w-auto min-w-0 max-w-screen-2xl mx-auto flex-1 md:ml-20 min-h-screen p-4 sm:p-6 lg:p-10 space-y-7 bg-white">
         <!-- Top Header: Search Bar & User Profile (Vertically Aligned Matching Customer Portal) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#f4efe9]">
           <!-- Quick search / back link -->
@@ -261,10 +261,10 @@ import { CourierService } from './courier/courier.service';
 
             <div
               id="profile-badge"
-              class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
+              class="flex min-w-0 items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
             >
               <ui-avatar class="w-8 h-8 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm" [src]="courierAvatarUrl()" [initials]="courierInitials()" />
-              <span class="text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
+              <span class="min-w-0 max-w-[10rem] truncate text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
             </div>
           </div>
         </div>
@@ -414,7 +414,7 @@ import { CourierService } from './courier/courier.service';
               </div>
               <div
                 *ngFor="let delivery of daily.deliveries"
-                class="grid gap-3 border-b border-[#f4efe9] px-6 py-4.5 last:border-0 sm:grid-cols-5 sm:items-center hover:bg-[#faf8f6]/40 transition-colors"
+                class="grid min-w-0 gap-3 border-b border-[#f4efe9] p-4 sm:px-6 sm:py-4.5 last:border-0 sm:grid-cols-5 sm:items-center hover:bg-[#faf8f6]/40 transition-colors"
               >
                 <div>
                   <p class="font-mono text-xs font-black text-[#1d1b2c]">{{ delivery.trackingNumber }}</p>

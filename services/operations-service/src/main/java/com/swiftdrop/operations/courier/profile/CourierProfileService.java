@@ -107,6 +107,11 @@ public class CourierProfileService implements CourierDirectory {
         return repository.findById(courierId).map(this::toSummary);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<String> findPublicIdById(String courierId) {
+        return repository.findById(courierId).map(CourierProfileEntity::getPublicId);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public List<CourierSummary> listCouriersByZone(String zone, boolean availableOnly) {
