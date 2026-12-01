@@ -142,6 +142,11 @@ jobs:
             --wait-timeout 300 \
             "${services[@]}"
 
+          echo "=== Refreshing gateway upstream addresses ==="
+
+          compose exec -T gateway nginx -t
+          compose exec -T gateway nginx -s reload
+
           echo "=== Container health verification ==="
 
           for service in "${services[@]}" gateway postgres kafka mailpit; do
