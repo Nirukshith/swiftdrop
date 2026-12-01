@@ -32,6 +32,11 @@ export interface MerchantOrder {
 export interface MerchantOrderDetails extends MerchantOrder {
   externalReference: string;
   history: MerchantOrderStatusEntry[];
+  /** Absent only with an older backend; absence does not establish an unassigned parcel. */
+  assignedCourier?: {
+    name: string | null;
+    assignmentStatus: 'ASSIGNED' | 'UNASSIGNED';
+  } | null;
 }
 
 export interface MerchantOrderStatusEntry {

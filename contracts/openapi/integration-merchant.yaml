@@ -282,7 +282,7 @@ paths:
   /api/v1/merchant/orders/{orderId}:
     get:
       summary: Get merchant-owned order details and parcel status history
-      description: Uses the authenticated merchant identity to scope the order. Parcel history is fetched from parcel-service, which independently verifies that the JWT merchantId owns the parcel.
+      description: Uses the authenticated merchant identity to scope the order. Parcel history and the current assigned courier are fetched from parcel-service, which independently verifies that the JWT merchantId owns the parcel. Courier details contain only the display name and assignment status.
       operationId: getMerchantOrderDetails
       tags: [Merchant Orders]
       security:
@@ -773,11 +773,29 @@ components:
           type: string
           format: date-time
           nullable: true
+        assignedCourier:
+          allOf:
+            - $ref: '#/components/schemas/MerchantAssignedCourier'
+          nullable: true
+          description: Current authoritative assignment. Null only when an older parcel-service does not supply assignment information; this must not be interpreted as unassigned.
         history:
           type: array
           description: Actual status changes in chronological order; includes failure/requeue cycles and reasons when recorded.
           items:
             $ref: '#/components/schemas/MerchantParcelStatusEntry'
+    MerchantAssignedCourier:
+      type: object
+      required: [name, assignmentStatus]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          nullable: true
+          description: Courier display name; null for an unassigned parcel or when the assigned courier profile is unavailable.
+        assignmentStatus:
+          type: string
+          enum: [ASSIGNED, UNASSIGNED]
+          description: Determined from the current parcel assignment, independently of delivery status or profile availability.
     MerchantParcelStatusEntry:
       type: object
       required: [toStatus, occurredAt]

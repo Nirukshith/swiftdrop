@@ -39,14 +39,15 @@ export const MERCHANT_STATUS_LABELS: Record<MerchantProfile['status'], string> =
   standalone: true,
   imports: [FormsModule, CustomerChangePasswordComponent, AvatarComponent, ProfilePhotoControlComponent],
   providers: [{ provide: CustomerToastService, useClass: MerchantSettingsToastService }],
+  styleUrls: ['./merchant-mobile.css'],
   template: `
     <div id="merchant-settings-panel" class="mx-auto w-full max-w-7xl">
       <h1 class="text-2xl sm:text-3xl font-black text-[#1d1b2c] tracking-tight">Settings</h1>
 
-      <div class="mt-6 grid grid-cols-1 md:grid-cols-[15rem_1fr] gap-6 lg:gap-10 items-start">
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)] gap-6 lg:gap-10 items-start">
         <!-- Section menu -->
-        <aside class="rounded-3xl bg-[#faf8f6] border border-[#f0ebe5] p-4 md:p-5 md:sticky md:top-24">
-          <nav class="flex md:flex-col gap-1 overflow-x-auto" aria-label="Settings sections">
+        <aside class="rounded-3xl bg-[#faf8f6] border border-[#f0ebe5] p-4 lg:p-5 lg:sticky lg:top-24">
+          <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1" aria-label="Settings sections">
             @for (item of sections; track item.id) {
               <button
                 type="button"
@@ -81,7 +82,7 @@ export const MERCHANT_STATUS_LABELS: Record<MerchantProfile['status'], string> =
         <!-- Selected section -->
         <section class="min-w-0 max-w-3xl">
           @if (section() === 'profile') {
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <h2 class="text-xl font-black text-[#1d1b2c] tracking-tight">Personal information</h2>
               @if (!isEditing()) {
                 <button
@@ -102,7 +103,7 @@ export const MERCHANT_STATUS_LABELS: Record<MerchantProfile['status'], string> =
                 <h3 class="text-sm font-black text-[#1d1b2c]">Business</h3>
                 <p class="text-xs text-[#6f6d85] font-medium mt-0.5">Shown to customers on tracking pages and to the SwiftDrop operations team.</p>
 
-                <div class="flex items-center gap-4 mt-5">
+                <div class="flex min-w-0 items-center gap-3 sm:gap-4 mt-5">
                   <ui-avatar class="w-14 h-14 flex-shrink-0 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-base uppercase shadow-sm" [src]="avatarUrl()" [initials]="initials()" />
                   <div class="min-w-0">
                     <p id="merchant-settings-business-name" class="text-sm font-bold text-[#1d1b2c] truncate">{{ businessName() || 'Business name unavailable' }}</p>
@@ -142,7 +143,7 @@ export const MERCHANT_STATUS_LABELS: Record<MerchantProfile['status'], string> =
               }
 
               @if (isEditing()) {
-                <div class="flex items-center justify-end gap-3 border-t border-[#f0ebe5] pt-6">
+                <div class="merchant-actions flex items-center justify-end gap-3 border-t border-[#f0ebe5] pt-6">
                   <button type="button" id="merchant-settings-cancel-btn" (click)="cancelEditing()" class="px-5 py-2.5 bg-white border border-[#eee7e0] hover:bg-[#faf8f6] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer">
                     Cancel
                   </button>
@@ -168,6 +169,11 @@ export const MERCHANT_STATUS_LABELS: Record<MerchantProfile['status'], string> =
   `,
   styles: [
     `
+      @media (max-width: 1023px) {
+        :host ::ng-deep app-customer-change-password input { font-size: 1rem; min-height: 2.75rem; min-width: 0; max-width: 100%; }
+        :host ::ng-deep app-customer-change-password button { min-height: 2.75rem; }
+        :host ::ng-deep app-customer-change-password ol { flex-wrap: wrap; }
+      }
       .settings-input {
         width: 100%;
         border-radius: 0.75rem;

@@ -14,6 +14,7 @@ export type ConnectionStatusType =
   selector: 'app-merchant-credentials',
   standalone: true,
   imports: [CommonModule, CardComponent, ButtonComponent, StatusBadgeComponent],
+  styleUrls: ['./merchant-mobile.css'],
   template: `
     <section class="mx-auto w-full max-w-7xl min-w-0 space-y-6" aria-labelledby="merchant-api-credentials-title">
       <!-- Section A: Page Header -->
@@ -34,7 +35,7 @@ export type ConnectionStatusType =
           role="status"
         >
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
+            <div class="flex min-w-0 items-center gap-3">
               <span
                 class="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
                 [ngClass]="statusIconContainerClasses()"
@@ -79,7 +80,7 @@ export type ConnectionStatusType =
 
       <!-- Section C: Getting Started Guide -->
       <section aria-labelledby="getting-started-heading" class="space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="getting-started-heading" class="text-base font-black text-[#1d1b2c] tracking-tight">
               Getting Started Guide
@@ -97,7 +98,7 @@ export type ConnectionStatusType =
           <!-- Step 1 -->
           <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 shadow-xs flex flex-col justify-between space-y-3 hover:border-[#a53a26]/30 transition-colors">
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#a53a26]/10 text-xs font-black text-[#a53a26]">
                   1
                 </span>
@@ -119,7 +120,7 @@ export type ConnectionStatusType =
           <!-- Step 2 -->
           <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 shadow-xs flex flex-col justify-between space-y-3 hover:border-[#a53a26]/30 transition-colors">
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#a53a26]/10 text-xs font-black text-[#a53a26]">
                   2
                 </span>
@@ -143,7 +144,7 @@ export type ConnectionStatusType =
           <!-- Step 3 -->
           <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 shadow-xs flex flex-col justify-between space-y-3 hover:border-[#a53a26]/30 transition-colors">
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#a53a26]/10 text-xs font-black text-[#a53a26]">
                   3
                 </span>
@@ -188,10 +189,10 @@ export type ConnectionStatusType =
             </div>
           } @else {
             <div class="space-y-4 pt-2">
-              <div class="grid grid-cols-1 xl:grid-cols-2 items-start gap-4">
+              <div class="grid grid-cols-1 xl:grid-cols-2 items-start min-w-0 gap-4">
                 <!-- Client ID Row -->
-                <div class="p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
-                  <div class="flex items-center justify-between">
+                <div class="min-w-0 p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <label for="clientId" class="block text-xs font-bold text-[#1d1b2c]">Client ID</label>
                     <button
                       *ngIf="item.clientId"
@@ -209,8 +210,8 @@ export type ConnectionStatusType =
                 </div>
 
                 <!-- Client Secret Row -->
-                <div class="p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
-                  <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
                     <label for="clientSecret" class="block text-xs font-bold text-[#1d1b2c]">Client secret</label>
                     @if (item.secretAvailableOnce) {
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800">
@@ -220,7 +221,7 @@ export type ConnectionStatusType =
                   </div>
                   @if (item.clientSecret) {
                     <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/80 space-y-3">
-                      <div class="flex items-center justify-between">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
                           <svg class="w-3.5 h-3.5 text-amber-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -297,7 +298,7 @@ export type ConnectionStatusType =
               class="flex items-center justify-between p-5 sm:p-6 cursor-pointer select-none bg-white hover:bg-[#faf8f6] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]"
               (click)="toggleDevGuide($event)"
             >
-              <div class="flex items-center gap-3">
+              <div class="flex min-w-0 items-center gap-3">
                 <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#faf8f6] text-[#a53a26]" aria-hidden="true">
                   <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
@@ -312,7 +313,7 @@ export type ConnectionStatusType =
                   </p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 pl-3">
+              <div class="flex shrink-0 items-center gap-2 pl-1 sm:pl-3">
                 <span class="text-xs font-bold text-[#a53a26] hidden sm:inline">
                   {{ isDevGuideOpen() ? 'Hide Technical Docs' : 'Show Technical Docs' }}
                 </span>
@@ -354,14 +355,14 @@ export type ConnectionStatusType =
 
                 <div class="space-y-1">
                   <span class="text-[10px] uppercase font-bold text-[#a09eaf] block">Endpoint</span>
-                  <code class="block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-2.5 text-xs font-mono font-bold text-[#faf8f6]">
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-2.5 text-xs font-mono font-bold text-[#faf8f6]">
                     {{ tokenEndpoint }}
                   </code>
                 </div>
 
                 <!-- Token Request Snippets -->
                 <div class="space-y-2 pt-2">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Token Request Example (cURL)</span>
                     <button
                       type="button"
@@ -376,7 +377,7 @@ export type ConnectionStatusType =
 
                 <!-- Token JSON Request Body -->
                 <div class="space-y-2 pt-1">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Request JSON Body</span>
                     <button
                       type="button"
@@ -411,14 +412,14 @@ export type ConnectionStatusType =
 
                 <div class="space-y-1">
                   <span class="text-[10px] uppercase font-bold text-[#a09eaf] block">Endpoint</span>
-                  <code class="block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-2.5 text-xs font-mono font-bold text-[#faf8f6]">
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-2.5 text-xs font-mono font-bold text-[#faf8f6]">
                     {{ orderEndpoint }}
                   </code>
                 </div>
 
                 <!-- Authorization Header -->
                 <div class="space-y-2 pt-2">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Authorization Header Format</span>
                     <button
                       type="button"
@@ -428,14 +429,14 @@ export type ConnectionStatusType =
                       {{ copiedField() === 'Auth Header' ? '✓ Copied header' : 'Copy Header' }}
                     </button>
                   </div>
-                  <code class="block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-3 text-xs font-mono text-[#faf8f6]">
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-3 text-xs font-mono text-[#faf8f6]">
                     {{ authHeaderSnippet }}
                   </code>
                 </div>
 
                 <!-- Idempotency-Key Header & Guarantee -->
                 <div class="space-y-2 pt-2">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Idempotency-Key Header (Required)</span>
                     <button
                       type="button"
@@ -445,7 +446,7 @@ export type ConnectionStatusType =
                       {{ copiedField() === 'Idempotency Header' ? '✓ Copied header' : 'Copy Header' }}
                     </button>
                   </div>
-                  <code class="block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-3 text-xs font-mono text-[#faf8f6]">
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-3 text-xs font-mono text-[#faf8f6]">
                     {{ idempotencySnippet }}
                   </code>
                   <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 space-y-1">
@@ -458,7 +459,7 @@ export type ConnectionStatusType =
 
                 <!-- Order Payload Example -->
                 <div class="space-y-2 pt-2">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Create Order Request Payload</span>
                     <button
                       type="button"

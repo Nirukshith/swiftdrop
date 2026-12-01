@@ -17,7 +17,7 @@ import { CANONICAL_DISTRICTS, Zone } from './dispatch.model';
 
         <!-- Main Zone Grid -->
         <div class="grid gap-6 xl:grid-cols-2 items-start">
-          <div id="zones" class="bg-white rounded-3xl border border-[#f0ebe5] p-6 shadow-sm space-y-4">
+          <div id="zones" class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-[#f0ebe5] pb-3">
               <h3 class="text-base font-extrabold text-[#1d1b2c]">
                 Delivery Zones ({{ searchQuery() ? filteredZones().length + ' of ' + zones().length : zones().length }})
@@ -35,17 +35,19 @@ import { CANONICAL_DISTRICTS, Zone } from './dispatch.model';
                 <p id="zones-no-match" class="text-sm text-[#6f6d85]">No zones match "{{ searchQuery() }}".</p>
               }
               @for (zone of filteredZones(); track zone.name) {
-                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#faf8f6] p-4 border border-[#f0ebe5]">
-                  <div>
-                    <p class="font-extrabold text-[#1d1b2c]">{{ zone.name }}</p>
-                    <p class="text-xs text-[#6f6d85] mt-0.5">{{ zone.districts.join(', ') }}</p>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-[#faf8f6] p-4 border border-[#f0ebe5]">
+                  <div class="min-w-0">
+                    <p class="font-extrabold text-[#1d1b2c] truncate">{{ zone.name }}</p>
+                    <p class="text-xs text-[#6f6d85] mt-0.5 break-words">{{ zone.districts.join(', ') }}</p>
                   </div>
-                  <div class="text-right">
-                    <p class="font-bold text-[#1d1b2c]">LKR {{ zone.baseFeeLkr | number: '1.2-2' }}</p>
-                    <span class="text-xs font-semibold" [class]="zone.served ? 'text-emerald-700' : 'text-[#6f6d85]'">
-                      <span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" [class.bg-emerald-500]="zone.served" [class.bg-[#a09eaf]]="!zone.served"></span>{{ zone.served ? 'Served' : 'Paused' }}
-                    </span>
-                    <div class="mt-2 flex gap-3 justify-end">
+                  <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#f0ebe5] shrink-0">
+                    <div class="text-left sm:text-right">
+                      <p class="font-bold text-[#1d1b2c]">LKR {{ zone.baseFeeLkr | number: '1.2-2' }}</p>
+                      <span class="text-xs font-semibold" [class]="zone.served ? 'text-emerald-700' : 'text-[#6f6d85]'">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" [class.bg-emerald-500]="zone.served" [class.bg-[#a09eaf]]="!zone.served"></span>{{ zone.served ? 'Served' : 'Paused' }}
+                      </span>
+                    </div>
+                    <div class="flex gap-3 justify-end">
                       <button type="button" class="text-xs font-bold text-[#a53a26] hover:underline cursor-pointer" (click)="editZone(zone)">Edit</button>
                       <button type="button" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer" (click)="removeZone(zone)">Delete</button>
                     </div>
@@ -55,7 +57,7 @@ import { CANONICAL_DISTRICTS, Zone } from './dispatch.model';
             </div>
           </div>
 
-          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-6 shadow-sm space-y-4">
+          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 shadow-sm space-y-4">
             <div class="border-b border-[#f0ebe5] pb-3">
               <h3 class="text-base font-extrabold text-[#1d1b2c]">{{ editingZoneId ? 'Edit Delivery Zone' : 'Add Delivery Zone' }}</h3>
               <p class="text-xs text-[#6f6d85]">Configure district boundaries and base delivery fee</p>

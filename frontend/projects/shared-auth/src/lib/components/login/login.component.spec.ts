@@ -418,4 +418,14 @@ describe('LoginComponent', () => {
       expect(el().querySelector('.sample-link')).toBeNull();
     });
   });
+
+  describe('role tabs on small screens', () => {
+    // Layout itself is checked in a real browser: this Jest setup strips component CSS.
+    it('still shows all five roles with their full names', () => {
+      const names = Array.from(fixture.nativeElement.querySelectorAll('.role-tab .role-name')).map((name) =>
+        (name as HTMLElement).textContent?.trim()
+      );
+      expect(names).toEqual(['Customer', 'Merchant', 'Admin', 'Dispatcher', 'Courier']);
+    });
+  });
 });

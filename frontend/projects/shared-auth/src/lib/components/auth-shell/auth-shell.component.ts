@@ -90,12 +90,15 @@ export type AuthShellActive = 'customer' | 'merchant' | 'signin';
     .hero-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; max-width: 28rem; }
     .hero-steps li { display: flex; align-items: center; gap: .85rem; font-size: 1rem; font-weight: 600; color: rgba(255,255,255,.92); }
     .step-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); font-weight: 800; font-size: .85rem; }
-    .auth-card-wrap { display: flex; justify-content: center; width: 100%; }
-    .auth-card { width: 100%; max-width: 480px; box-sizing: border-box; padding: 2.75rem 2.25rem; background: #fff; color: var(--ink); border-radius: 28px; box-shadow: 0 24px 60px -15px rgba(29,27,44,.35), 0 8px 24px -6px rgba(0,0,0,.2); }
+    /* min-width: 0 lets the card column shrink to the screen instead of growing to fit wide content. */
+    .auth-card-wrap { display: flex; justify-content: center; width: 100%; min-width: 0; }
+    /* Named container: forms in the card can adapt to the card's width (e.g. the login role tabs). */
+    .auth-card { container: auth-card / inline-size; width: 100%; max-width: 480px; box-sizing: border-box; padding: 2.75rem 2.25rem; background: #fff; color: var(--ink); border-radius: 28px; box-shadow: 0 24px 60px -15px rgba(29,27,44,.35), 0 8px 24px -6px rgba(0,0,0,.2); }
     a:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
     @media (max-width: 960px) {
       .auth-page { padding: 1.75rem 1.25rem 3rem; }
-      .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+      /* minmax(0, 1fr): the single column never gets wider than the screen, so the card stays centred. */
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
       .hero-copy { align-items: center; text-align: center; padding-top: 0; position: static; }
       .hero-steps { align-self: stretch; margin: 0 auto; }
       .hero-steps li { text-align: left; }
