@@ -199,7 +199,7 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
     /* Role Segmented Selector */
     .role-selector {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0.25rem;
       background: #f1f5f9;
       padding: 0.25rem;
@@ -412,8 +412,21 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
       text-decoration: none;
       font-weight: 700;
     }
-    @media (max-width: 480px) {
-      .role-tab { font-size: 0.72rem; gap: 0.15rem; }
+    /* When the card is narrow (phones, and the two-column layout on small laptops) five role
+       names don't fit in one row, so the tabs wrap onto two rows (3 + 2) instead of crowding
+       together or pushing the card wider than the screen. Based on the card's width, not the screen's. */
+    @container auth-card (max-width: 400px) {
+      .role-selector {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 1.25rem;
+      }
+      .role-tab {
+        flex: 1 1 30%;
+        font-size: 0.8rem;
+        padding: 0.6rem 0.4rem;
+      }
     }
   `]
 })
