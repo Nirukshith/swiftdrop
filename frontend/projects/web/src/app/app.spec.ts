@@ -327,4 +327,29 @@ describe('App', () => {
     expect(headerProfileLink).toBeTruthy();
     expect(headerProfileLink?.getAttribute('href')).toContain('/admin/settings');
   });
+
+  it('should toggle admin mobile drawer and open logout confirm from drawer', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    jest.spyOn(app, 'isAdminPage').mockReturnValue(true);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('#admin-mobile-drawer')).toBeNull();
+
+    const menuBtn = compiled.querySelector('#admin-mobile-menu-btn') as HTMLButtonElement;
+    expect(menuBtn).toBeTruthy();
+    menuBtn.click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('#admin-mobile-drawer')).not.toBeNull();
+
+    const mobileLogoutBtn = compiled.querySelector('#admin-mobile-logout-btn') as HTMLButtonElement;
+    expect(mobileLogoutBtn).toBeTruthy();
+    mobileLogoutBtn.click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('#admin-mobile-drawer')).toBeNull();
+    expect(compiled.querySelector('#logout-confirm-modal')).not.toBeNull();
+  });
 });

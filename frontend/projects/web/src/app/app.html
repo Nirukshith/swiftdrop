@@ -200,6 +200,141 @@
       </div>
     </aside>
 
+    @if (isAdminPage() && isMobileAdminMenuOpen()) {
+      <div
+        id="admin-mobile-drawer"
+        class="fixed inset-0 z-50 flex lg:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Admin mobile navigation"
+      >
+        <div
+          class="fixed inset-0 bg-[#1d1b2c]/40 backdrop-blur-xs"
+          (click)="closeMobileAdminMenu()"
+          aria-hidden="true"
+        ></div>
+        <div class="relative z-10 flex h-full w-72 max-w-[82vw] flex-col justify-between overflow-y-auto border-r border-[#ece9e4] bg-white px-4 py-5 shadow-2xl">
+          <div>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <a routerLink="/admin" (click)="closeMobileAdminMenu()" class="flex min-w-0 items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#9b432f] text-white shadow-[0_8px_18px_rgba(155,67,47,0.25)]">
+                  <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                </div>
+                <span class="truncate text-base font-extrabold tracking-tight text-[#211f32]">SwiftDrop Admin</span>
+              </a>
+              <button
+                type="button"
+                (click)="closeMobileAdminMenu()"
+                aria-label="Close navigation menu"
+                class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[#6f6d85] transition hover:bg-[#faf0ec] hover:text-[#9b432f]"
+              >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m18 6-12 12M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <nav class="mt-7 flex flex-col gap-1.5" aria-label="Mobile admin navigation">
+              <a
+                routerLink="/admin"
+                (click)="closeMobileAdminMenu()"
+                [ngClass]="isAdminSection('/admin') ? 'bg-[#faf0ec] text-[#9b432f] font-bold shadow-xs ring-1 ring-[#f2ded8]' : 'text-[#6f6d85] hover:bg-[#fbf7f5] hover:text-[#9b432f]'"
+                class="flex min-h-[44px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-sm whitespace-nowrap transition-all duration-200"
+              >
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                <span>Dashboard</span>
+              </a>
+
+              <a
+                routerLink="/admin/users"
+                (click)="closeMobileAdminMenu()"
+                [ngClass]="isAdminSection('/admin/users') ? 'bg-[#faf0ec] text-[#9b432f] font-bold shadow-xs ring-1 ring-[#f2ded8]' : 'text-[#6f6d85] hover:bg-[#fbf7f5] hover:text-[#9b432f]'"
+                class="flex min-h-[44px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-sm whitespace-nowrap transition-all duration-200"
+              >
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Staff Management</span>
+              </a>
+
+              <a
+                routerLink="/admin/merchants"
+                (click)="closeMobileAdminMenu()"
+                [ngClass]="isAdminSection('/admin/merchants') ? 'bg-[#faf0ec] text-[#9b432f] font-bold shadow-xs ring-1 ring-[#f2ded8]' : 'text-[#6f6d85] hover:bg-[#fbf7f5] hover:text-[#9b432f]'"
+                class="flex min-h-[44px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-sm whitespace-nowrap transition-all duration-200"
+              >
+                <div class="relative grid h-5 w-5 shrink-0 place-items-center">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 10h16l-1-5H5l-1 5Z"/>
+                    <path d="M5 10v9h14v-9"/>
+                    <path d="M8 14h8"/>
+                  </svg>
+                  @if (pendingMerchantCount() > 0) {
+                    <span class="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#9b432f] ring-1.5 ring-white"></span>
+                  }
+                </div>
+                <span>Merchant Approval</span>
+              </a>
+
+              <a
+                routerLink="/admin/reports"
+                (click)="closeMobileAdminMenu()"
+                [ngClass]="isAdminSection('/admin/reports') ? 'bg-[#faf0ec] text-[#9b432f] font-bold shadow-xs ring-1 ring-[#f2ded8]' : 'text-[#6f6d85] hover:bg-[#fbf7f5] hover:text-[#9b432f]'"
+                class="flex min-h-[44px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-sm whitespace-nowrap transition-all duration-200"
+              >
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19V5"/>
+                  <path d="M4 19h16"/>
+                  <path d="m7 15 3-4 3 2 4-6"/>
+                </svg>
+                <span>Reports</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="border-t border-[#f0ece8] pt-3 flex flex-col gap-1.5">
+            <a
+              routerLink="/admin/settings"
+              (click)="closeMobileAdminMenu()"
+              [ngClass]="isAdminSection('/admin/settings') ? 'bg-[#faf0ec] text-[#9b432f] font-bold shadow-xs ring-1 ring-[#f2ded8]' : 'text-[#6f6d85] hover:bg-[#faf0ec] hover:text-[#9b432f]'"
+              class="flex min-h-[44px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-sm whitespace-nowrap transition-all duration-200"
+            >
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>Settings</span>
+            </a>
+            <button
+              type="button"
+              id="admin-mobile-logout-btn"
+              (click)="openLogoutConfirm()"
+              class="flex min-h-[44px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-[#6f6d85] transition-all duration-200 hover:bg-[#faf0ec] hover:text-[#9b432f]"
+            >
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              <span>Log out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
     @if (isAdminPage() && logoutConfirmOpen()) {
       <div
         id="logout-confirm-modal"
@@ -225,12 +360,12 @@
             <h3 id="logout-confirm-title" class="text-base font-black text-[#1d1b2c]">Log out of SwiftDrop?</h3>
             <p id="logout-confirm-desc" class="text-xs text-[#6f6d85] font-medium mt-1">You'll need to sign in again to access the administration portal.</p>
           </div>
-          <div class="flex justify-end gap-3">
+          <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end sm:gap-3">
             <button
               type="button"
               id="logout-cancel-btn"
               (click)="cancelLogout()"
-              class="px-5 py-2.5 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer"
+              class="inline-flex w-full items-center justify-center whitespace-nowrap rounded-full bg-[#f1f5f9] px-5 py-2.5 text-xs font-bold text-[#1d1b2c] transition-all hover:bg-[#e2e8f0] cursor-pointer sm:w-auto"
             >
               Cancel
             </button>
@@ -238,7 +373,7 @@
               type="button"
               id="logout-confirm-btn"
               (click)="confirmLogout()"
-              class="px-5 py-2.5 bg-[#9b432f] hover:bg-[#833724] text-white text-xs font-bold rounded-full transition-all cursor-pointer"
+              class="inline-flex w-full items-center justify-center whitespace-nowrap rounded-full bg-[#9b432f] px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#833724] cursor-pointer sm:w-auto"
             >
               Log out
             </button>
@@ -249,32 +384,48 @@
   }
   <div [class.lg:ml-20]="isAdminPage()">
     @if (isAdminPage()) {
-      <header class="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-4 border-b border-[#ece9e4] px-4 py-3 sm:px-6 lg:px-8">
-        <div class="relative flex flex-1 items-center gap-2.5 rounded-full border border-[#e4e0db] bg-white px-4 py-2 text-sm shadow-sm transition-all focus-within:border-[#9b432f] focus-within:ring-2 focus-within:ring-[#f2e4de] sm:max-w-[480px]">
-          <span aria-hidden="true" class="text-base text-[#9a97a8]">⌕</span>
-          <span class="sr-only">Search staff, merchants, reports</span>
-          <input
-            type="text"
-            id="admin-global-search-input"
-            [ngModel]="adminSearchService.query()"
-            (ngModelChange)="adminSearchService.setQuery($event)"
-            placeholder="Search staff, merchants, reports ..."
-            class="w-full bg-transparent text-sm font-medium text-[#211f32] outline-none placeholder:text-[#9a97a8]"
-          />
-          @if (adminSearchService.query()) {
-            <button
-              type="button"
-              (click)="adminSearchService.clear()"
-              aria-label="Clear search"
-              class="grid h-5 w-5 place-items-center rounded-full text-xs text-[#9a97a8] transition hover:bg-[#f2e4de] hover:text-[#9b432f]"
-            >
-              ✕
-            </button>
-          }
+      <header class="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-2 border-b border-[#ece9e4] px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8">
+        <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            id="admin-mobile-menu-btn"
+            (click)="toggleMobileAdminMenu()"
+            aria-label="Open navigation menu"
+            [attr.aria-expanded]="isMobileAdminMenuOpen()"
+            class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#e8e4df] bg-white text-[#6f6d85] shadow-sm transition hover:border-[#d7b4a7] hover:text-[#9b432f] lg:hidden"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+          </button>
+          <div class="relative flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[#e4e0db] bg-white px-3 py-2 text-sm shadow-sm transition-all focus-within:border-[#9b432f] focus-within:ring-2 focus-within:ring-[#f2e4de] sm:max-w-[480px] sm:gap-2.5 sm:px-4">
+            <span aria-hidden="true" class="shrink-0 text-base text-[#9a97a8]">⌕</span>
+            <span class="sr-only">Search staff, merchants, reports</span>
+            <input
+              type="text"
+              id="admin-global-search-input"
+              [ngModel]="adminSearchService.query()"
+              (ngModelChange)="adminSearchService.setQuery($event)"
+              placeholder="Search staff, merchants, reports ..."
+              class="min-w-0 w-full bg-transparent text-xs font-medium text-[#211f32] outline-none placeholder:text-[#9a97a8] sm:text-sm"
+            />
+            @if (adminSearchService.query()) {
+              <button
+                type="button"
+                (click)="adminSearchService.clear()"
+                aria-label="Clear search"
+                class="grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs text-[#9a97a8] transition hover:bg-[#f2e4de] hover:text-[#9b432f]"
+              >
+                ✕
+              </button>
+            }
+          </div>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
           <!-- Admin Notification Bell -->
-          <div class="relative mr-2 sm:mr-3">
+          <div class="relative">
             <button
               type="button"
               id="admin-notification-bell-btn"
@@ -306,7 +457,7 @@
               ></div>
               <div
                 id="admin-notification-dropdown"
-                class="absolute right-0 top-12 z-50 w-96 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#e8e4df] bg-white p-4 shadow-[0_12px_32px_rgba(33,31,50,0.12)]"
+                class="fixed left-3 right-3 top-16 z-50 rounded-2xl border border-[#e8e4df] bg-white p-4 shadow-[0_12px_32px_rgba(33,31,50,0.12)] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-96 sm:max-w-[calc(100vw-2rem)]"
               >
                 <div class="flex items-center justify-between border-b border-[#f0ece7] pb-3">
                   <div class="flex items-center gap-2">

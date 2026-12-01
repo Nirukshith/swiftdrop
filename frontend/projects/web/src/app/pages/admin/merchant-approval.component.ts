@@ -46,7 +46,7 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, StatusBadgeComponent, MerchantCredentialHandoffComponent],
   template: `
-    <main class="mx-auto max-w-[1320px] space-y-6 px-4 py-6 pb-16 text-[#211f32] sm:px-6 lg:px-8">
+    <main class="mx-auto max-w-[1320px] space-y-5 sm:space-y-6 px-3 py-4 pb-16 text-[#211f32] sm:px-6 sm:py-6 lg:px-8">
       <!-- A. Page header -->
       <header class="rounded-[1.5rem] border border-[#e9e3dd] bg-white p-5 shadow-[0_8px_24px_rgba(42,32,25,0.04)] sm:p-7">
         <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start">
@@ -55,41 +55,41 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
             <h1 class="mt-2 text-2xl font-black tracking-[-0.04em] sm:text-3xl">Merchant Approvals</h1>
             <p class="mt-2 max-w-2xl text-sm text-[#77748a]">Review merchant registrations, manage approval decisions, and securely hand over integration credentials.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="merchant-pending-count" class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
-              <span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="merchant-pending-count" class="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
               {{ merchantService.pendingCount() }} pending review
             </span>
-            <span class="inline-flex items-center rounded-full border border-[#efcfc3] bg-[#fff5ef] px-3 py-1 text-xs font-bold text-[#9b432f]">ADMIN only</span>
+            <span class="inline-flex shrink-0 whitespace-nowrap items-center rounded-full border border-[#efcfc3] bg-[#fff5ef] px-3 py-1 text-xs font-bold text-[#9b432f]">ADMIN only</span>
           </div>
         </div>
 
         <div class="mt-5 flex flex-col gap-3 border-t border-[#eeeae5] pt-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+          <div class="min-w-0">
             <label for="merchant-list-status" class="block text-xs font-bold uppercase tracking-wide text-[#77748a]">Merchant status</label>
-            <div class="mt-1 flex items-center gap-3">
+            <div class="mt-1.5 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
               <select id="merchant-list-status" [ngModel]="listStatus()" (ngModelChange)="changeStatus($event)"
-                class="rounded-full border border-[#e8e4df] bg-[#fbfaf8] px-3 py-2 text-sm font-semibold outline-none focus:border-[#9b432f] focus:ring-2 focus:ring-[#f2e4de]">
+                class="w-full sm:w-auto rounded-full border border-[#e8e4df] bg-[#fbfaf8] px-3.5 py-2 text-sm font-semibold outline-none focus:border-[#9b432f] focus:ring-2 focus:ring-[#f2e4de]">
                 @for (filter of filters; track filter.value) {
                   <option [value]="filter.value">{{ filter.label }}</option>
                 }
               </select>
-              <p class="text-xs text-[#77748a]" aria-live="polite">{{ merchantService.totalElements() }} {{ merchantService.totalElements() === 1 ? 'merchant' : 'merchants' }}</p>
+              <p class="text-xs text-[#77748a] whitespace-nowrap" aria-live="polite">{{ merchantService.totalElements() }} {{ merchantService.totalElements() === 1 ? 'merchant' : 'merchants' }}</p>
             </div>
           </div>
-          <div class="flex gap-2">
-            <a routerLink="/admin" class="rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-sm font-bold text-[#77748a] hover:border-[#d7b4a7] hover:text-[#9b432f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]">Admin overview</a>
+          <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center shrink-0">
+            <a routerLink="/admin" class="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#77748a] transition hover:border-[#d7b4a7] hover:text-[#9b432f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]">Admin overview</a>
             <button id="merchant-approval-refresh" type="button" [disabled]="merchantService.loading()"
-              class="rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-sm font-bold text-[#77748a] hover:border-[#d7b4a7] hover:text-[#9b432f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7] disabled:opacity-50"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#77748a] transition hover:border-[#d7b4a7] hover:text-[#9b432f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7] disabled:opacity-50"
               (click)="reload()">Refresh</button>
           </div>
         </div>
       </header>
 
       @if (feedback(); as message) {
-        <div id="merchant-approval-feedback" role="status" class="flex items-start justify-between gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">
-          <span>{{ message }}</span>
-          <button type="button" class="text-green-700 hover:text-green-900" aria-label="Dismiss message" (click)="feedback.set(null)">
+        <div id="merchant-approval-feedback" role="status" class="flex items-start justify-between gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-xs sm:text-sm font-semibold text-green-800">
+          <span class="min-w-0 break-words">{{ message }}</span>
+          <button type="button" class="shrink-0 text-green-700 hover:text-green-900" aria-label="Dismiss message" (click)="feedback.set(null)">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
         </div>
@@ -101,9 +101,9 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
       }
 
       @if (merchantService.error() && !merchantService.loading()) {
-        <div id="merchant-approval-error" class="flex items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800" role="alert">
-          <span>{{ merchantService.error() }}</span>
-          <button id="merchant-approval-retry" type="button" class="rounded-full bg-[#b23b32] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#922d27]" (click)="reload()">Retry</button>
+        <div id="merchant-approval-error" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm font-semibold text-red-800" role="alert">
+          <span class="min-w-0 flex-1 break-words">{{ merchantService.error() }}</span>
+          <button id="merchant-approval-retry" type="button" class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#b23b32] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#922d27]" (click)="reload()">Retry</button>
         </div>
       }
 
@@ -166,13 +166,15 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
               <li class="space-y-3 p-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
-                    <p class="font-bold text-[#211f32]">{{ merchant.businessName }}</p>
+                    <p class="font-bold text-[#211f32] break-words">{{ merchant.businessName }}</p>
                     <p class="text-xs text-[#77748a]">{{ merchant.contactName }} · {{ merchant.createdAt | date: 'mediumDate' }}</p>
                   </div>
-                  <ui-status-badge [status]="merchant.status" [tone]="toneFor(merchant.status)" />
+                  <div class="shrink-0">
+                    <ui-status-badge [status]="merchant.status" [tone]="toneFor(merchant.status)" />
+                  </div>
                 </div>
                 <p class="break-all text-xs text-[#77748a]">{{ merchant.email }} · {{ merchant.phoneNumber }}</p>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-2 pt-0.5">
                   <ng-container *ngTemplateOutlet="rowActions; context: { $implicit: merchant }" />
                 </div>
               </li>
@@ -181,10 +183,12 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
         </section>
 
         @if (merchantService.totalPages() > 1) {
-          <nav class="flex items-center justify-between" aria-label="Merchant pages">
-            <button type="button" class="rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-sm font-semibold text-[#77748a] disabled:opacity-40" [disabled]="merchantService.currentPage() === 0 || merchantService.loading()" (click)="goToPage(merchantService.currentPage() - 1)">Previous</button>
-            <span class="text-sm text-[#77748a]">Page {{ merchantService.currentPage() + 1 }} of {{ merchantService.totalPages() }}</span>
-            <button type="button" class="rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-sm font-semibold text-[#77748a] disabled:opacity-40" [disabled]="merchantService.currentPage() >= merchantService.totalPages() - 1 || merchantService.loading()" (click)="goToPage(merchantService.currentPage() + 1)">Next</button>
+          <nav class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Merchant pages">
+            <div class="grid grid-cols-2 gap-2 sm:contents">
+              <button type="button" class="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-sm font-semibold text-[#77748a] disabled:opacity-40 sm:order-1" [disabled]="merchantService.currentPage() === 0 || merchantService.loading()" (click)="goToPage(merchantService.currentPage() - 1)">Previous</button>
+              <button type="button" class="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] bg-white px-4 py-2 text-sm font-semibold text-[#77748a] disabled:opacity-40 sm:order-3" [disabled]="merchantService.currentPage() >= merchantService.totalPages() - 1 || merchantService.loading()" (click)="goToPage(merchantService.currentPage() + 1)">Next</button>
+            </div>
+            <span class="text-center text-sm text-[#77748a] sm:order-2">Page {{ merchantService.currentPage() + 1 }} of {{ merchantService.totalPages() }}</span>
           </nav>
         }
       }
@@ -205,47 +209,47 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
     </main>
 
     <ng-template #rowActions let-merchant>
-      <button type="button" class="rounded-full border border-[#e8e4df] px-3 py-1.5 text-xs font-bold text-[#211f32] hover:border-[#d7b4a7] hover:text-[#9b432f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]" [attr.aria-label]="'View details for ' + merchant.businessName" (click)="openDetails(merchant)">Details</button>
+      <button type="button" class="inline-flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] px-3.5 py-2 sm:py-1.5 text-xs font-bold text-[#211f32] hover:border-[#d7b4a7] hover:text-[#9b432f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]" [attr.aria-label]="'View details for ' + merchant.businessName" (click)="openDetails(merchant)">Details</button>
       @if (merchant.status === 'PENDING') {
-        <button type="button" class="rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" [attr.aria-label]="'Approve ' + merchant.businessName" (click)="openApprove(merchant)">Approve</button>
-        <button type="button" class="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" [attr.aria-label]="'Reject ' + merchant.businessName" (click)="openReject(merchant)">Reject</button>
+        <button type="button" class="inline-flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full bg-emerald-600 px-3.5 py-2 sm:py-1.5 text-xs font-bold text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" [attr.aria-label]="'Approve ' + merchant.businessName" (click)="openApprove(merchant)">Approve</button>
+        <button type="button" class="inline-flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full bg-rose-600 px-3.5 py-2 sm:py-1.5 text-xs font-bold text-white hover:bg-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" [attr.aria-label]="'Reject ' + merchant.businessName" (click)="openReject(merchant)">Reject</button>
       }
       @if (merchant.status === 'APPROVED') {
-        <button type="button" class="rounded-full border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'suspend')">Suspend</button>
+        <button type="button" class="inline-flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full border border-rose-200 px-3.5 py-2 sm:py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'suspend')">Suspend</button>
       }
       @if (merchant.status === 'SUSPENDED') {
-        <button type="button" class="rounded-full border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'reactivate')">Reactivate</button>
+        <button type="button" class="inline-flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full border border-emerald-200 px-3.5 py-2 sm:py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'reactivate')">Reactivate</button>
       }
       @if (canRecover(merchant)) {
-        <button type="button" class="rounded-full border border-[#efcfc3] px-3 py-1.5 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7] disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openRecover(merchant)">Recover credentials</button>
+        <button type="button" class="inline-flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full border border-[#efcfc3] px-3.5 py-2 sm:py-1.5 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7] disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openRecover(merchant)">Recover credentials</button>
       }
     </ng-template>
 
     <!-- C. Merchant details -->
     @if (!action() && selected(); as merchant) {
       <div class="fixed inset-0 z-30 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="presentation" (click)="closeDetails()">
-        <section class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl outline-none sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="merchant-details-title" tabindex="-1" (click)="$event.stopPropagation()">
+        <section class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 sm:p-6 shadow-xl outline-none sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="merchant-details-title" tabindex="-1" (click)="$event.stopPropagation()">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
-              <h2 id="merchant-details-title" class="text-xl font-black text-[#211f32]">{{ merchant.businessName }}</h2>
+              <h2 id="merchant-details-title" class="text-xl font-black text-[#211f32] break-words">{{ merchant.businessName }}</h2>
               <div class="mt-1"><ui-status-badge [status]="merchant.status" [tone]="toneFor(merchant.status)" /></div>
             </div>
-            <button type="button" class="rounded-full p-1 text-[#77748a] hover:text-[#211f32] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]" aria-label="Close details" (click)="closeDetails()"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            <button type="button" class="shrink-0 rounded-full p-1 text-[#77748a] hover:text-[#211f32] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b4a7]" aria-label="Close details" (click)="closeDetails()"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
           <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt class="font-semibold text-[#77748a]">Contact person</dt><dd>{{ display(merchant.contactName) }}</dd></div>
-            <div><dt class="font-semibold text-[#77748a]">Phone</dt><dd>{{ display(merchant.phoneNumber) }}</dd></div>
+            <div><dt class="font-semibold text-[#77748a]">Contact person</dt><dd class="break-words">{{ display(merchant.contactName) }}</dd></div>
+            <div><dt class="font-semibold text-[#77748a]">Phone</dt><dd class="break-all">{{ display(merchant.phoneNumber) }}</dd></div>
             <div class="sm:col-span-2"><dt class="font-semibold text-[#77748a]">Email</dt><dd class="break-all">{{ display(merchant.email) }}</dd></div>
             <div><dt class="font-semibold text-[#77748a]">Registration submitted</dt><dd>{{ merchant.createdAt ? (merchant.createdAt | date: 'medium') : 'Not provided' }}</dd></div>
             <div><dt class="font-semibold text-[#77748a]">Merchant ID</dt><dd class="break-all font-mono text-xs">{{ display(merchant.id) }}</dd></div>
             <div class="sm:col-span-2"><dt class="font-semibold text-[#77748a]">API credentials</dt><dd id="merchant-details-credential-status">{{ credentialStatus(merchant) }}</dd></div>
             @if (merchant.status === 'REJECTED') {
-              <div class="sm:col-span-2"><dt class="font-semibold text-[#77748a]">Rejection reason</dt><dd>{{ display(merchant.rejectionReason) }}</dd></div>
+              <div class="sm:col-span-2"><dt class="font-semibold text-[#77748a]">Rejection reason</dt><dd class="break-words">{{ display(merchant.rejectionReason) }}</dd></div>
             }
           </dl>
           <p class="mt-4 text-xs text-[#77748a]">Registration number, business address and website are not captured by the current registration API.</p>
           @if (hasActions(merchant)) {
-            <div class="mt-6 flex flex-wrap justify-end gap-2">
+            <div class="mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:justify-end gap-2">
               <ng-container *ngTemplateOutlet="detailActions; context: { $implicit: merchant }" />
             </div>
           }
@@ -255,17 +259,17 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
 
     <ng-template #detailActions let-merchant>
       @if (merchant.status === 'PENDING') {
-        <button type="button" class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openApprove(merchant)">Approve</button>
-        <button type="button" class="rounded-full bg-rose-600 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openReject(merchant)">Reject</button>
+        <button type="button" class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openApprove(merchant)">Approve</button>
+        <button type="button" class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full bg-rose-600 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openReject(merchant)">Reject</button>
       }
       @if (merchant.status === 'APPROVED') {
-        <button type="button" class="rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'suspend')">Suspend</button>
+        <button type="button" class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'suspend')">Suspend</button>
       }
       @if (merchant.status === 'SUSPENDED') {
-        <button type="button" class="rounded-full border border-emerald-200 px-4 py-2 text-sm font-bold text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'reactivate')">Reactivate</button>
+        <button type="button" class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full border border-emerald-200 px-4 py-2 text-sm font-bold text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openStatusAction(merchant, 'reactivate')">Reactivate</button>
       }
       @if (canRecover(merchant)) {
-        <button type="button" class="rounded-full border border-[#efcfc3] px-4 py-2 text-sm font-bold text-[#9b432f] disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openRecover(merchant)">Recover credentials</button>
+        <button type="button" class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full border border-[#efcfc3] px-4 py-2 text-sm font-bold text-[#9b432f] disabled:cursor-not-allowed disabled:opacity-50" [disabled]="actionsLocked()" (click)="openRecover(merchant)">Recover credentials</button>
       }
     </ng-template>
 
@@ -273,13 +277,13 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
     @if (action(); as currentAction) {
       @if (selected(); as merchant) {
         <div class="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="presentation">
-          <section class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl outline-none sm:rounded-2xl" role="dialog" aria-modal="true" tabindex="-1" [attr.aria-labelledby]="currentAction + '-merchant-title'">
+          <section class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 sm:p-6 shadow-xl outline-none sm:rounded-2xl" role="dialog" aria-modal="true" tabindex="-1" [attr.aria-labelledby]="currentAction + '-merchant-title'">
             <h2 [id]="currentAction + '-merchant-title'" class="text-xl font-black text-[#211f32]">{{ actionTitle(currentAction) }}</h2>
-            <p class="mt-2 text-sm text-[#77748a]">Confirm this action for <strong class="text-[#211f32]">{{ merchant.businessName }}</strong>.</p>
+            <p class="mt-2 text-sm text-[#77748a] break-words">Confirm this action for <strong class="text-[#211f32]">{{ merchant.businessName }}</strong>.</p>
             @if (currentAction === 'approve') {
               <div class="mt-4 space-y-1 rounded-xl border border-[#eeeae5] bg-[#faf8f6] p-3.5 text-xs text-[#77748a]">
                 <p><strong>Contact:</strong> {{ merchant.contactName }}</p>
-                <p><strong>Email:</strong> {{ merchant.email }}</p>
+                <p class="break-all"><strong>Email:</strong> {{ merchant.email }}</p>
                 <p><strong>Phone:</strong> {{ merchant.phoneNumber }}</p>
                 <p class="pt-1 font-medium text-emerald-700">Approving will activate this merchant partnership and dispatch temporary sign-in credentials to their email. The OAuth Client Secret will be shown to you once for secure handoff.</p>
               </div>
@@ -287,7 +291,7 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
             @if (currentAction === 'recover') {
               <p class="mt-4 text-sm text-amber-900">This replaces the secret on the existing client. The old secret will stop obtaining new tokens. Already issued tokens keep their normal expiry.</p>
               <label class="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#211f32]">
-                <input type="checkbox" id="confirm-replacement-checkbox" class="h-4 w-4 rounded border-slate-300 text-[#9b432f] focus:ring-[#9b432f]" [ngModel]="confirmReplacement()" (ngModelChange)="confirmReplacement.set($event)" />
+                <input type="checkbox" id="confirm-replacement-checkbox" class="h-4 w-4 shrink-0 rounded border-slate-300 text-[#9b432f] focus:ring-[#9b432f]" [ngModel]="confirmReplacement()" (ngModelChange)="confirmReplacement.set($event)" />
                 <span>I confirm replacement of the lost secret.</span>
               </label>
               <p class="mt-2 text-xs text-[#77748a]">Retry keeps the same recovery reference. If its one-time response was already lost, close this dialog and explicitly confirm a new recovery.</p>
@@ -301,11 +305,11 @@ const ACTION_CONFIRM_LABELS: Record<Action, string> = {
             @if (currentAction === 'reactivate') { <p class="mt-4 text-sm text-[#77748a]">The merchant will be able to obtain API tokens and create orders again with its existing credentials.</p> }
             @if (reasonError()) { <p class="mt-2 text-xs font-semibold text-rose-600" role="alert">{{ reasonError() }}</p> }
             <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button type="button" class="rounded-full border border-[#e8e4df] px-4 py-2 text-sm font-semibold text-[#77748a] hover:bg-[#faf8f6]" [disabled]="isSubmitting()" (click)="closeAction()">Cancel</button>
+              <button type="button" class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] px-4 py-2 text-sm font-semibold text-[#77748a] hover:bg-[#faf8f6]" [disabled]="isSubmitting()" (click)="closeAction()">Cancel</button>
               <button
                 type="button"
                 id="confirm-merchant-action-btn"
-                class="rounded-full px-4 py-2 text-sm font-bold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50"
                 [class.bg-emerald-600]="currentAction === 'approve' || currentAction === 'reactivate'"
                 [class.hover:bg-emerald-700]="currentAction === 'approve' || currentAction === 'reactivate'"
                 [class.bg-rose-600]="currentAction === 'reject' || currentAction === 'suspend'"
