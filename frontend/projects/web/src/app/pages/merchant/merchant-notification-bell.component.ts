@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MerchantCredentialClaim, MerchantNotification, MerchantNotificationsService } from './merchant-notifications.service';
 
@@ -84,13 +84,22 @@ import { MerchantCredentialClaim, MerchantNotification, MerchantNotificationsSer
     @if (credentialClaim(); as credentials) {
       <div class="fixed inset-0 z-[90] grid place-items-center bg-black/40 p-4" role="presentation">
         <section role="dialog" aria-modal="true" aria-labelledby="merchant-secret-title" class="merchant-dialog w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-          <h2 id="merchant-secret-title" class="text-lg font-black text-[#1d1b2c]">Replacement API credentials</h2>
-          <p class="mt-2 text-sm text-[#6f6d85]">This secret is shown once. Store it securely before closing.</p>
+          <h2 id="merchant-secret-title" class="text-lg font-black text-[#1d1b2c]">API credentials</h2>
+          <p class="mt-2 text-sm text-[#6f6d85]">Save these credentials in your shop integration. You can view them on the API Credentials page until you finish or sign out.</p>
           <label class="mt-4 block text-xs font-bold text-[#6f6d85]">Client ID</label>
           <code class="mt-1 block break-all rounded-lg bg-[#faf8f6] p-3 text-sm">{{ credentials.clientId }}</code>
           <label class="mt-4 block text-xs font-bold text-[#6f6d85]">Client Secret</label>
-          <code class="mt-1 block break-all rounded-lg bg-[#faf8f6] p-3 text-sm">{{ credentials.clientSecret }}</code>
-          <button type="button" (click)="dismissCredentials()" class="mt-5 w-full rounded-xl bg-[#a53a26] px-4 py-3 text-sm font-bold text-white">I have saved it</button>
+          <div class="mt-1 flex items-center gap-2 rounded-lg bg-[#faf8f6] p-3">
+            <code class="min-w-0 flex-1 break-all text-sm">{{ secretVisible() ? credentials.clientSecret : '••••••••••••••••••••••••' }}</code>
+            <button type="button" (click)="toggleSecretVisibility()" [attr.aria-label]="secretVisible() ? 'Hide client secret' : 'Show client secret'" [attr.aria-pressed]="secretVisible()" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#6f6d85] hover:bg-white hover:text-[#a53a26]">
+              @if (secretVisible()) {
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.1-2.3 3.2M6.2 6.2C3.9 7.6 2.5 9.6 2 12c.6 1.5 2.3 3.6 5.1 5.1A10.6 10.6 0 0 0 12 18c1 0 2-.2 2.9-.5"/></svg>
+              } @else {
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              }
+            </button>
+          </div>
+          <button type="button" (click)="openCredentials.emit(); dismissCredentials()" class="mt-5 w-full rounded-xl bg-[#a53a26] px-4 py-3 text-sm font-bold text-white">Open API Credentials</button>
         </section>
       </div>
     }
@@ -102,8 +111,10 @@ import { MerchantCredentialClaim, MerchantNotification, MerchantNotificationsSer
   `,
 })
 export class MerchantNotificationBellComponent implements OnInit, OnDestroy {
+  readonly openCredentials = output<void>();
   readonly notifications = inject(MerchantNotificationsService);
   readonly open = signal(false);
+  readonly secretVisible = signal(false);
   private readonly destroyRef = inject(DestroyRef);
   private readonly revealedCredentials = signal<{ owner: string | null; claim: MerchantCredentialClaim } | null>(null);
   readonly credentialClaim = computed(() => {
@@ -121,6 +132,7 @@ export class MerchantNotificationBellComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.refreshTimer) clearInterval(this.refreshTimer);
     this.dismissCredentials();
+    this.notifications.clearCredentialClaim();
   }
 
   toggle(): void {
@@ -130,11 +142,15 @@ export class MerchantNotificationBellComponent implements OnInit, OnDestroy {
 
   openItem(item: MerchantNotification): void {
     this.open.set(false);
-    if (item.type === 'CREDENTIALS_REPLACED' && item.credentialAvailable && typeof item.id === 'string') {
+    if ((item.type === 'CREDENTIALS_ISSUED' || item.type === 'CREDENTIALS_REPLACED') && item.credentialAvailable && typeof item.id === 'string') {
       this.claimError.set('');
       const owner = this.notifications.owner();
       this.notifications.claimCredential(item.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: (claim) => this.revealedCredentials.set({ owner, claim }),
+        next: (claim) => {
+          this.notifications.holdCredentialClaim(claim);
+          this.secretVisible.set(false);
+          this.revealedCredentials.set({ owner, claim });
+        },
         error: (error: { status?: number }) => this.claimError.set(error.status === 410
           ? 'This one-time secret has expired. Ask an administrator to replace the credentials again.'
           : 'The one-time secret could not be retrieved. Contact an administrator if it was already viewed.'),
@@ -144,7 +160,14 @@ export class MerchantNotificationBellComponent implements OnInit, OnDestroy {
     }
   }
 
-  dismissCredentials(): void { this.revealedCredentials.set(null); }
+  dismissCredentials(): void {
+    this.revealedCredentials.set(null);
+    this.secretVisible.set(false);
+  }
+
+  toggleSecretVisibility(): void {
+    this.secretVisible.update((visible) => !visible);
+  }
 
   @HostListener('document:keydown.escape')
   closeOnEscape(): void { this.open.set(false); }

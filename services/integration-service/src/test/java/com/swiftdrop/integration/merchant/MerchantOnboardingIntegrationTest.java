@@ -369,7 +369,8 @@ class MerchantOnboardingIntegrationTest {
                 .authorities(new SimpleGrantedAuthority("ROLE_MERCHANT"));
         mockMvc.perform(get("/api/v1/merchant/notifications").with(portalUser))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].credentialAvailable").value(true))
-                .andExpect(jsonPath("$.items[1].type").value("MERCHANT_APPROVED"))
+                .andExpect(jsonPath("$.items[1].type").value("CREDENTIALS_ISSUED"))
+                .andExpect(jsonPath("$.items[2].type").value("MERCHANT_APPROVED"))
                 .andExpect(content().string(not(containsString("replacement-secret"))));
         mockMvc.perform(post("/api/v1/merchant/notifications/{id}/credential/claim", notificationId)
                         .with(jwt().jwt(token -> token.subject("client-validation").claim("role", "MERCHANT")

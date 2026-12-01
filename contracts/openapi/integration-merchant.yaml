@@ -84,7 +84,7 @@ paths:
   /api/v1/admin/merchants/{merchantId}/approve:
     post:
       summary: Approve a pending merchant
-      description: Restricted to ADMIN. Approval activates the associated MERCHANT user and provisions OAuth client credentials through auth-service; the client secret is returned only once to the authorized admin workflow.
+      description: Restricted to ADMIN. Approval activates the associated MERCHANT user and provisions OAuth client credentials through auth-service. The client ID and secret are returned once to the authorized admin workflow and an encrypted, merchant-owned portal handoff is available once for 24 hours. Notification list/read payloads never contain the secret.
       operationId: approveMerchant
       tags: [Merchant Administration]
       security:
@@ -93,7 +93,7 @@ paths:
         - $ref: '#/components/parameters/MerchantId'
       responses:
         '200':
-          description: Merchant approved. Secret delivery/display behavior is subject to the open questions in docs/merchant-design.md.
+          description: Merchant approved. The merchant receives a one-time encrypted credential claim notification.
           content:
             application/json:
               schema:
@@ -444,8 +444,8 @@ paths:
         '404': {description: Notification does not exist for this merchant.}
   /api/v1/merchant/notifications/{notificationId}/credential/claim:
     post:
-      summary: Claim a replacement client secret once
-      description: Requires the provisioned human merchant user to own the notification. The encrypted secret can be claimed once within 24 hours. Response is never cacheable; the secret is omitted from notification list payloads and erased from the handoff store after claim or expiry.
+      summary: Claim merchant client credentials once
+      description: Requires the provisioned human merchant user to own the notification. Initial or replacement credentials can be claimed once within 24 hours. Response is never cacheable; the secret is omitted from notification list payloads and erased from the handoff store after claim or expiry.
       operationId: claimMerchantCredentialHandoff
       tags: [Merchant Onboarding]
       security: [{BearerAuth: []}]
@@ -560,7 +560,7 @@ components:
       required: [id, type, title, message, read, credentialAvailable, createdAt]
       properties:
         id: {type: string, format: uuid}
-        type: {type: string, enum: [MERCHANT_APPROVED, CREDENTIALS_REPLACED]}
+        type: {type: string, enum: [MERCHANT_APPROVED, CREDENTIALS_ISSUED, CREDENTIALS_REPLACED]}
         title: {type: string}
         message: {type: string}
         read: {type: boolean}

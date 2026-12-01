@@ -29,7 +29,11 @@ public class MerchantRecoveryService {
         this.portalNotifications = portalNotifications;
     }
 
-    public MerchantApprovalResponse approve(UUID merchant) { return run(merchant, null); }
+    public MerchantApprovalResponse approve(UUID merchant) {
+        // Do not provision a client if its initial secret cannot be handed to the merchant securely.
+        portalNotifications.assertHandoffReady();
+        return run(merchant, null);
+    }
 
     public MerchantApprovalResponse recover(UUID merchant, UUID replacement) {
         // Fail before rotating the secret if a secure merchant-side handoff cannot be persisted.
@@ -77,6 +81,7 @@ public class MerchantRecoveryService {
                 Merchant saved = merchants.saveAndFlush(merchant);
                 if (newlyApproved) {
                     portalNotifications.merchantApproved(saved);
+                    portalNotifications.credentialsIssued(saved, response.clientId(), response.clientSecret());
                 }
                 if (replacement != null) {
                     portalNotifications.credentialReplaced(saved, response.clientId(), response.clientSecret());
