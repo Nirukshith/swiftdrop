@@ -36,9 +36,10 @@ jobs:
           [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]
 
           cat > deploy-script.sh <<'SCRIPT'
+          #!/bin/bash
           set -euo pipefail
 
-          TARGET_SHA="$1"
+          TARGET_SHA="__DEPLOY_SHA__"
           REPO="/home/azureuser/swiftdrop"
 
           cd "$REPO"
@@ -121,8 +122,10 @@ jobs:
 
           compose config --quiet
 
+          configured_services=$(compose config --services)
+
           for service in "${services[@]}"; do
-            compose config --services | grep -Fxq "$service"
+            grep -Fxq "$service" <<< "$configured_services"
           done
 
           echo "=== Building backend images ==="
@@ -154,17 +157,21 @@ jobs:
           done
 
           echo "=== Deployed commit ==="
+
           git_user rev-parse HEAD
 
           echo "SWIFTDROP_DEPLOY_SUCCESS"
           SCRIPT
+
+          sed -i "s/__DEPLOY_SHA__/$DEPLOY_SHA/g" deploy-script.sh
+
+          bash -n deploy-script.sh
 
           az vm run-command invoke \
             --resource-group swiftdrop-vm_group \
             --name swiftdrop-vm \
             --command-id RunShellScript \
             --scripts @deploy-script.sh \
-            --parameters "$DEPLOY_SHA" \
             --query 'value[].message' \
             --output tsv > deployment-result.txt
 
