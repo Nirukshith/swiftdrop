@@ -1,5 +1,6 @@
 package com.swiftdrop.integration.merchant;
 
+import com.swiftdrop.common.mail.SwiftDropEmailTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,26 +35,22 @@ public class MerchantApprovalMailSender {
         log.info("Merchant temporary credentials generated for '{}': Email={}, Temporary Password={}",
                 businessName, recipientEmail, temporaryPassword);
 
+        String emailBody = SwiftDropEmailTemplate.builder()
+                .recipientName(businessName)
+                .headerTitle("SWIFTDROP MERCHANT NETWORK")
+                .headerTagline("Merchant Partner Onboarding")
+                .intro("Your SwiftDrop merchant registration has been approved.\nSign in to the SwiftDrop Merchant Portal with these temporary credentials:")
+                .addDetail("Email", recipientEmail)
+                .addDetail("Temporary password", temporaryPassword)
+                .advisory("You will be asked to create a new password after your first sign-in.\nIf you did not submit this registration, please contact SwiftDrop support.")
+                .signoffTeam("SwiftDrop Merchant Support")
+                .build();
+
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderEmail);
         message.setTo(recipientEmail);
         message.setSubject("Your SwiftDrop merchant account is approved");
-        message.setText("""
-                Hello %s,
-
-                Your SwiftDrop merchant registration has been approved.
-                Sign in to the SwiftDrop Merchant Portal with these temporary credentials:
-
-                Email: %s
-                Temporary password: %s
-
-                You will be asked to create a new password after your first sign-in.
-
-                If you did not submit this registration, please contact SwiftDrop support.
-
-                Regards,
-                SwiftDrop Merchant Support
-                """.formatted(businessName, recipientEmail, temporaryPassword));
+        message.setText(emailBody);
 
         try {
             mailSender.send(message);
@@ -77,23 +74,21 @@ public class MerchantApprovalMailSender {
     public void sendRejectionEmail(String recipientEmail, String businessName, String rejectionReason) {
         log.info("Sending merchant rejection email for '{}' to {}", businessName, recipientEmail);
 
+        String emailBody = SwiftDropEmailTemplate.builder()
+                .recipientName(businessName)
+                .headerTitle("SWIFTDROP MERCHANT NETWORK")
+                .headerTagline("Registration Status Notice")
+                .intro("Thank you for your interest in SwiftDrop.\nYour merchant registration has been reviewed and rejected by the administrator.")
+                .addDetail("Reason", rejectionReason != null && !rejectionReason.isBlank() ? rejectionReason.trim() : "Application requirements not met")
+                .advisory("If you believe this was a mistake or have questions, please contact SwiftDrop support.")
+                .signoffTeam("SwiftDrop Merchant Support")
+                .build();
+
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderEmail);
         message.setTo(recipientEmail);
         message.setSubject("Your SwiftDrop merchant registration has been rejected");
-        message.setText("""
-                Hello %s,
-
-                Thank you for your interest in SwiftDrop.
-                Your merchant registration has been reviewed and rejected by the administrator.
-
-                Reason: %s
-
-                If you believe this was a mistake or have questions, please contact SwiftDrop support.
-
-                Regards,
-                SwiftDrop Merchant Support
-                """.formatted(businessName, rejectionReason != null && !rejectionReason.isBlank() ? rejectionReason.trim() : "Application requirements not met"));
+        message.setText(emailBody);
 
         try {
             mailSender.send(message);
@@ -117,43 +112,31 @@ public class MerchantApprovalMailSender {
     public void sendCredentialsEmail(String recipientEmail, String businessName, String clientId, String clientSecret) {
         log.info("Sending merchant credentials email for '{}' to {}", businessName, recipientEmail);
 
+        String emailBody = SwiftDropEmailTemplate.builder()
+                .recipientName(businessName)
+                .headerTitle("SWIFTDROP DEVELOPER & API INTEGRATION")
+                .headerTagline("Merchant API Credentials & Specifications")
+                .intro("Your SwiftDrop merchant API credentials and integration specifications are ready.")
+                .addDetail("Client ID", clientId)
+                .addDetail("Client Secret", clientSecret != null ? clientSecret : "[Previously dispatched]")
+                .addDetail("Protocol", "OAuth 2.0 (client_credentials)")
+                .addDetail("Base API URL", "/api/v1/merchant")
+                .addDetail("Rate Limit", "60 requests / min")
+                .advisory("""
+                        * Keep this Client Secret confidential and secure. Do not share it publicly.
+
+                        How to use:
+                        1. Request a short-lived bearer token using the client credentials grant with your Client ID and Client Secret.
+                        2. Send the obtained token in the 'Authorization: Bearer <access-token>' header when calling merchant APIs.
+                        """)
+                .signoffTeam("SwiftDrop Integration Team")
+                .build();
+
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderEmail);
         message.setTo(recipientEmail);
         message.setSubject("Your SwiftDrop API Credentials & Integration Details");
-        message.setText("""
-                Hello %s,
-
-                Your SwiftDrop merchant API credentials and integration specifications are ready.
-
-                --------------------------------------------------
-                API CREDENTIALS
-                --------------------------------------------------
-                Client ID: %s
-                Client Secret: %s
-
-                * Keep this Client Secret confidential and secure. Do not share it publicly.
-
-                --------------------------------------------------
-                TOKEN REQUEST & INTEGRATION SPECIFICATIONS
-                --------------------------------------------------
-                Protocol: OAuth 2.0
-                Grant Type: client_credentials
-                Base API URL: /api/v1/merchant
-                Rate Limit: 60 requests / min
-
-                Request Header Format:
-                Authorization: Bearer <access-token>
-
-                How to use:
-                1. Request a short-lived bearer token using the client credentials grant with your Client ID and Client Secret.
-                2. Send the obtained token in the 'Authorization: Bearer <access-token>' header when calling merchant APIs.
-
-                If you have any questions or require developer assistance, please contact SwiftDrop Support.
-
-                Regards,
-                SwiftDrop Integration Team
-                """.formatted(businessName, clientId, clientSecret != null ? clientSecret : "[Previously dispatched]"));
+        message.setText(emailBody);
 
         try {
             mailSender.send(message);

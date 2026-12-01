@@ -3,7 +3,7 @@ export interface MerchantRegistrationRequest {
   contactName: string;
   email: string;
   phoneNumber: string;
-  businessRegistrationNumber?: string;
+  businessRegistrationNumber: string;
 }
 
 export interface MerchantRegistrationResponse extends MerchantRegistrationRequest {

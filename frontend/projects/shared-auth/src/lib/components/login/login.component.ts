@@ -1,4 +1,4 @@
-import { Component, inject, isDevMode, signal, computed, OnInit } from '@angular/core';
+import { Component, HostListener, inject, isDevMode, signal, computed, OnInit } from '@angular/core';
 import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -58,7 +58,6 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
                   id="email"
                   type="email"
                   formControlName="email"
-                  [placeholder]="currentRoleMeta().placeholder"
                   [class.invalid]="isFieldInvalid('email')"
                   autocomplete="email"
                 />
@@ -77,7 +76,6 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
                     id="password"
                     [type]="showPassword() ? 'text' : 'password'"
                     formControlName="password"
-                    placeholder="••••••••••••"
                     [class.invalid]="isFieldInvalid('password')"
                     autocomplete="current-password"
                   />
@@ -111,7 +109,7 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
               <button
                 type="submit"
                 class="submit-btn"
-                [disabled]="loginForm.invalid || isLoading()"
+                [disabled]="loginForm.invalid || isLoading() || isGoogleLoading()"
               >
                 @if (isLoading()) {
                   <span class="spinner"></span> Signing in...
@@ -130,7 +128,7 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
                 type="button"
                 class="google-btn"
                 (click)="onGoogleLogin()"
-                [disabled]="isLoading()"
+                [disabled]="isLoading() || isGoogleLoading()"
               >
                 <svg class="google-icon" viewBox="0 0 24 24" width="18" height="18">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -437,11 +435,20 @@ export class LoginComponent implements OnInit {
   private readonly route = inject(ActivatedRoute, { optional: true });
 
   readonly isLoading = signal(false);
+  readonly isGoogleLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly selectedRole = signal<AuthRole>('CUSTOMER');
   readonly showPassword = signal(false);
 
+  @HostListener('window:pageshow')
+  @HostListener('window:pagehide')
+  resetLoadingState(): void {
+    this.isLoading.set(false);
+    this.isGoogleLoading.set(false);
+  }
+
   ngOnInit(): void {
+    this.resetLoadingState();
     const roleParam = this.route?.snapshot.queryParamMap.get('role')?.toUpperCase();
     if (roleParam && (roleParam === 'CUSTOMER' || roleParam === 'MERCHANT' || roleParam === 'ADMIN' || roleParam === 'DISPATCHER' || roleParam === 'COURIER')) {
       this.selectedRole.set(roleParam as AuthRole);
@@ -456,6 +463,10 @@ export class LoginComponent implements OnInit {
       this.errorMessage.set('No approved Merchant account found for this Google email. Signup first for admin approval.');
     } else if (errorParam === 'no_admin_account') {
       this.errorMessage.set('No Admin account found for this Google email. Administrator accounts cannot be created via Google sign-in.');
+    } else if (errorParam === 'merchant_account_on_customer') {
+      this.errorMessage.set('This Google account is registered as a Merchant. Please select the Merchant tab to sign in.');
+    } else if (errorParam === 'account_role_mismatch') {
+      this.errorMessage.set('This Google account is registered under a different role. Please sign in via the appropriate portal.');
     } else if (errorParam === 'account_disabled') {
       this.errorMessage.set('Your SwiftDrop account is disabled. Please contact support.');
     } else if (errorParam) {
@@ -553,11 +564,11 @@ export class LoginComponent implements OnInit {
 
   onGoogleLogin(): void {
     this.errorMessage.set(null);
-    this.isLoading.set(true);
+    this.isGoogleLoading.set(true);
     try {
       this.authService.loginWithGoogle(this.selectedRole());
     } catch {
-      this.isLoading.set(false);
+      this.isGoogleLoading.set(false);
       this.errorMessage.set('Unable to initiate Google sign-in. Please try again.');
     }
   }

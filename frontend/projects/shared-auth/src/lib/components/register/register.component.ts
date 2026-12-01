@@ -65,7 +65,7 @@ import {
               </div>
 
               <div class="form-group">
-                <label for="phoneNumber">Phone Number (optional)</label>
+                <label for="phoneNumber">Phone Number <span class="required-star text-red-500">*</span></label>
                 <input
                   id="phoneNumber"
                   type="tel"
@@ -78,7 +78,11 @@ import {
                   autocomplete="tel"
                 />
                 @if (isFieldInvalid('phoneNumber')) {
-                  <span class="field-error">Phone number must be exactly 10 digits (e.g. 0771234567)</span>
+                  @if (registerForm.get('phoneNumber')?.hasError('required')) {
+                    <span class="field-error">Phone number is required</span>
+                  } @else {
+                    <span class="field-error">Phone number must be exactly 10 digits (e.g. 0771234567)</span>
+                  }
                 }
               </div>
 
@@ -293,7 +297,7 @@ export class RegisterComponent {
   readonly registerForm: FormGroup = this.fb.group({
     fullName: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]],
-    phoneNumber: ['', [Validators.pattern(/^[0-9]{10}$/)]],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
     password: ['', [Validators.required, Validators.maxLength(128), passwordComplexityValidator]]
   });
 

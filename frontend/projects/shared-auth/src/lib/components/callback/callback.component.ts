@@ -159,6 +159,20 @@ export class CallbackComponent implements OnInit {
           replaceUrl: true,
         });
         return;
+      } else if (error === 'merchant_account_on_customer') {
+        this.errorMessage.set('This Google account is registered as a Merchant. Please select the Merchant tab to sign in.');
+        await this.router.navigate(['/login'], {
+          queryParams: { error: 'merchant_account_on_customer', role: 'CUSTOMER' },
+          replaceUrl: true,
+        });
+        return;
+      } else if (error === 'account_role_mismatch') {
+        this.errorMessage.set('This Google account is registered under a different role. Please sign in via the appropriate portal.');
+        await this.router.navigate(['/login'], {
+          queryParams: { error: 'account_role_mismatch', role: 'CUSTOMER' },
+          replaceUrl: true,
+        });
+        return;
       } else if (error === 'access_denied') {
         this.errorMessage.set('Google sign-in was canceled or denied.');
       } else if (error === 'account_disabled') {

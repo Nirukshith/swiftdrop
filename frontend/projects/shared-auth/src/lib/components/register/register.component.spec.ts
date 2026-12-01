@@ -56,6 +56,7 @@ describe('RegisterComponent', () => {
       fullName: '',
       email: 'not-an-email',
       password: 'short',
+      phoneNumber: '',
     });
     expect(component.registerForm.valid).toBe(false);
 
@@ -65,6 +66,24 @@ describe('RegisterComponent', () => {
       password: 'SecurePassword123!',
       phoneNumber: '0771234567',
     });
+    expect(component.registerForm.valid).toBe(true);
+  });
+
+  it('should require phone number and validate 10-digit pattern', () => {
+    component.registerForm.patchValue({
+      fullName: 'Kasun Perera',
+      email: 'kasun@swiftdrop.lk',
+      password: 'SecurePassword123!',
+      phoneNumber: '',
+    });
+    expect(component.registerForm.get('phoneNumber')?.hasError('required')).toBe(true);
+    expect(component.registerForm.valid).toBe(false);
+
+    component.registerForm.patchValue({ phoneNumber: '123' });
+    expect(component.registerForm.get('phoneNumber')?.hasError('pattern')).toBe(true);
+    expect(component.registerForm.valid).toBe(false);
+
+    component.registerForm.patchValue({ phoneNumber: '0771234567' });
     expect(component.registerForm.valid).toBe(true);
   });
 
@@ -97,7 +116,7 @@ describe('RegisterComponent', () => {
     component.registerForm.setValue({
       fullName: 'Existing User',
       email: 'existing@swiftdrop.lk',
-      phoneNumber: '',
+      phoneNumber: '0771234567',
       password: 'SecurePassword123!',
     });
 
@@ -113,7 +132,7 @@ describe('RegisterComponent', () => {
     component.registerForm.setValue({
       fullName: 'Spam User',
       email: 'spam@swiftdrop.lk',
-      phoneNumber: '',
+      phoneNumber: '0771234567',
       password: 'SecurePassword123!',
     });
 

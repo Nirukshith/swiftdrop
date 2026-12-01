@@ -229,6 +229,23 @@ describe('LoginComponent', () => {
     component.selectRole('DISPATCHER');
     component.onGoogleLogin();
     expect(authServiceMock.loginWithGoogle).toHaveBeenCalledWith('DISPATCHER');
+    expect(component.isLoading()).toBe(false);
+    expect(component.isGoogleLoading()).toBe(true);
+  });
+
+  it('should reset loading states on window pageshow when navigating back from Google sign-in', () => {
+    component.onGoogleLogin();
+    fixture.detectChanges();
+    expect(component.isGoogleLoading()).toBe(true);
+    expect(component.isLoading()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.submit-btn')?.textContent?.trim()).toBe('Sign in as Customer');
+
+    window.dispatchEvent(new Event('pageshow'));
+    fixture.detectChanges();
+
+    expect(component.isGoogleLoading()).toBe(false);
+    expect(component.isLoading()).toBe(false);
+    expect((fixture.nativeElement.querySelector('.google-btn') as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('should display error message when no_dispatcher_account error queryParam is present', () => {

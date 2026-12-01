@@ -53,10 +53,21 @@ export class NotificationService {
     }
   }
 
+  private shouldSkipForAuth(): boolean {
+    return (
+      typeof this.authService?.isInitialized === 'function' &&
+      this.authService.isInitialized() &&
+      (!this.authService.isAuthenticated() || this.authService.userRole() !== 'CUSTOMER')
+    );
+  }
+
   /**
    * Refreshes the unread count from the server.
    */
   refreshUnreadCount(): Observable<number> {
+    if (this.shouldSkipForAuth()) {
+      return of(this._unreadCount());
+    }
     const params = new HttpParams().set('page', '0').set('size', '1');
     return this.http.get<NotificationPageResponse>(this.baseUrl, { params }).pipe(
       map((res) => {
@@ -78,6 +89,9 @@ export class NotificationService {
     unreadOnly = false,
     append = false
   ): Observable<NotificationPageResponse> {
+    if (this.shouldSkipForAuth()) {
+      return of({ items: [], totalElements: 0, unreadCount: 0 });
+    }
     this._isLoading.set(true);
     this._error.set(null);
 

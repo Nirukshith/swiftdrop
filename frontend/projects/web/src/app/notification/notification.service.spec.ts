@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AuthService } from 'shared-auth';
 import { NotificationService } from './notification.service';
 import { NotificationDto, NotificationPageResponse } from './notification.model';
 
@@ -217,5 +218,26 @@ describe('NotificationService', () => {
     expect(service.totalElements()).toBe(0);
     expect(service.isLoading()).toBe(false);
     expect(service.error()).toBeNull();
+  });
+
+  it('skips API requests when AuthService is initialized and user is unauthenticated or not CUSTOMER', () => {
+    const authService = TestBed.inject(AuthService);
+    authService.setSession('merchant-jwt', {
+      id: 'm-1',
+      email: 'merchant@swiftdrop.lk',
+      fullName: 'Merchant User',
+      role: 'MERCHANT',
+    });
+
+    let unread = -1;
+    service.refreshUnreadCount().subscribe((count) => (unread = count));
+    service.loadNotifications().subscribe();
+    http.expectNone((r) => r.url === '/api/v1/notifications');
+    expect(unread).toBe(0);
+
+    authService.clearAuth();
+    service.refreshUnreadCount().subscribe();
+    service.loadNotifications().subscribe();
+    http.expectNone((r) => r.url === '/api/v1/notifications');
   });
 });
