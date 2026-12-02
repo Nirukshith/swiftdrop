@@ -6,5 +6,6 @@ public record CourierProfileResponse(
     String phone,
     String zone,
     boolean availability,
-    String vehicle
+    String vehicle,
+    String courierId
 ) {}

@@ -41,11 +41,12 @@ describe('CourierProfileComponent', () => {
 
   it('renders the authenticated profile after loading', () => {
     fixture.detectChanges();
-    http.expectOne('/api/v1/courier/me').flush({ userId: 'courier-1', name: 'Kamal Perera', phone: '+94771234567', zone: 'Colombo', availability: true, vehicle: 'MOTORBIKE' });
+    http.expectOne('/api/v1/courier/me').flush({ userId: 'courier-1', courierId: 'CR-000001', name: 'Kamal Perera', phone: '+94771234567', zone: 'Colombo', availability: true, vehicle: 'MOTORBIKE' });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Kamal Perera');
     expect(fixture.nativeElement.textContent).toContain('Colombo');
     expect(fixture.nativeElement.textContent).toContain('Available');
+    expect(fixture.nativeElement.textContent).toContain('CR-000001');
   });
 
   it('shows a profile loading failure', () => {

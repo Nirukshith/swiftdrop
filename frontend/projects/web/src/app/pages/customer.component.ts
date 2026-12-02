@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { AvatarComponent } from 'ui';
+import { ProfilePhotoControlComponent } from '../shared/profile-photo-control.component';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from 'shared-auth';
@@ -11,6 +13,7 @@ import {
   CreateCustomerParcelRequest,
   CustomerAddress,
   CustomerParcel,
+  CustomerParcelCounts,
   CustomerParcelPage,
   District,
   FeePreview,
@@ -30,10 +33,37 @@ const RECENT_DELIVERIES_PAGE_SIZE = 10;
 type CustomerTab = 'deliveries' | 'wizard' | 'addresses' | 'settings';
 type SettingsSection = 'profile' | 'addresses' | 'security';
 
+/** A booking address while the customer is still typing: the district may not be picked yet. */
+type WizardAddress = Omit<AddressDto, 'district'> & { district: District | '' };
+
+/** The booking wizard's form. Unlike the request, size and districts can be unset until chosen. */
+interface DeliveryWizardForm extends Omit<CreateCustomerParcelRequest, 'pickupAddress' | 'dropoffAddress' | 'size'> {
+  pickupAddress: WizardAddress;
+  dropoffAddress: WizardAddress;
+  size: ParcelSize | null;
+}
+
+function emptyWizardAddress(): WizardAddress {
+  return { line1: '', line2: null, city: '', district: '', postalCode: '' };
+}
+
+/** A blank booking form; weight 0 means "not chosen yet". */
+function emptyWizardForm(): DeliveryWizardForm {
+  return {
+    pickupAddress: emptyWizardAddress(),
+    dropoffAddress: emptyWizardAddress(),
+    weightKg: 0,
+    size: null,
+    recipientName: '',
+    recipientPhone: '',
+    notes: null,
+  };
+}
+
 @Component({
   selector: 'app-customer',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, CustomerSidebarComponent, CustomerTopbarComponent, CustomerChangePasswordComponent, CoordinatePickerComponent, ReceiptButtonComponent],
+  imports: [CommonModule, FormsModule, RouterModule, CustomerSidebarComponent, CustomerTopbarComponent, CustomerChangePasswordComponent, CoordinatePickerComponent, ReceiptButtonComponent, AvatarComponent, ProfilePhotoControlComponent],
   template: `
     <!-- Full-Screen Customer Dashboard Layout -->
     <div class="w-full min-h-screen flex flex-col md:flex-row bg-white">
@@ -50,6 +80,7 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
         <app-customer-topbar
           [name]="customerName()"
           [email]="customerEmail()"
+          [avatarUrl]="customerAvatarUrl()"
         >
             <!-- Search Input -->
             <div
@@ -118,15 +149,30 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                       <span class="text-5xl font-black text-[#1d1b2c] tracking-tight">
                         {{ activeDeliveriesCount() }}
                       </span>
-                      <span class="text-sm font-bold text-[#6f6d85] ml-2">in delivery today</span>
+                      <span class="text-sm font-bold text-[#6f6d85] ml-2">in delivery</span>
                     </div>
                     <p class="text-xs text-[#6f6d85] font-medium mt-3 max-w-xs leading-relaxed">
                       @if (activeDeliveriesCount() > 0) {
                         Your active shipments are currently in transit with assigned couriers across Sri Lanka.
                       } @else {
-                        No active shipments out for delivery today. All recent deliveries are up to date.
+                        No active shipments right now. All recent deliveries are up to date.
                       }
                     </p>
+                    <!-- Totals across all parcels (not just the page shown below) -->
+                    <dl id="parcel-counts" class="mt-4 flex flex-wrap gap-2" aria-label="Your parcels by status">
+                      <div class="flex items-center gap-1.5 rounded-full border border-[#eee7e0] bg-[#faf8f6] px-3 py-1 text-xs">
+                        <dt class="font-semibold text-[#6f6d85]">Created</dt>
+                        <dd id="count-created" class="font-black text-[#1d1b2c]">{{ parcelCounts().created }}</dd>
+                      </div>
+                      <div class="flex items-center gap-1.5 rounded-full border border-[#eee7e0] bg-[#faf8f6] px-3 py-1 text-xs">
+                        <dt class="font-semibold text-[#6f6d85]">In transit</dt>
+                        <dd id="count-in-transit" class="font-black text-[#1d1b2c]">{{ parcelCounts().inTransit }}</dd>
+                      </div>
+                      <div class="flex items-center gap-1.5 rounded-full border border-[#eee7e0] bg-[#faf8f6] px-3 py-1 text-xs">
+                        <dt class="font-semibold text-[#6f6d85]">Delivered</dt>
+                        <dd id="count-delivered" class="font-black text-[#1d1b2c]">{{ parcelCounts().delivered }}</dd>
+                      </div>
+                    </dl>
                   </div>
 
                   <!-- 3D Isometric Parcels Graphic (Terracotta & White Cubes) -->
@@ -211,17 +257,61 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 class="text-lg font-black text-[#1d1b2c] tracking-tight">Your recent deliveries</h2>
 
-                <!-- Status Filter Pills -->
-                <div class="flex flex-wrap items-center gap-1.5">
-                  @for (st of statusFilters; track $index) {
+                <!-- Status Filter Dropdown -->
+                <div id="status-filter" class="relative">
                   <button
                     type="button"
-                    (click)="selectedStatusFilter.set(st.value); selectedParcelPage.set(0); loadParcels()"
-                    [class.filter-active]="selectedStatusFilter() === st.value"
-                    class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all"
+                    id="status-filter-btn"
+                    (click)="toggleStatusMenu()"
+                    aria-haspopup="listbox"
+                    [attr.aria-expanded]="statusMenuOpen()"
+                    aria-controls="status-filter-menu"
+                    class="filter-pill filter-active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all"
                   >
-                    {{ st.label }}
+                    <span>{{ selectedStatusLabel() }}</span>
+                    <svg
+                      class="w-3 h-3 transition-transform"
+                      [class.rotate-180]="statusMenuOpen()"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
                   </button>
+
+                  @if (statusMenuOpen()) {
+                  <ul
+                    id="status-filter-menu"
+                    role="listbox"
+                    aria-label="Filter deliveries by status"
+                    class="absolute left-0 sm:left-auto sm:right-0 mt-2 w-44 rounded-2xl bg-white border border-[#e8e2dc] shadow-lg shadow-[#1d1b2c]/5 py-1.5 z-30"
+                  >
+                    @for (st of statusFilters; track $index) {
+                    <li>
+                      <button
+                        type="button"
+                        role="option"
+                        [attr.id]="'status-filter-option-' + (st.value || 'ALL')"
+                        [attr.aria-selected]="selectedStatusFilter() === st.value"
+                        (click)="selectStatusFilter(st.value)"
+                        class="w-full flex items-center justify-between gap-2 px-4 py-2 text-xs font-bold text-left text-[#1d1b2c] hover:bg-[#faf8f6] hover:text-[#a53a26] transition-colors cursor-pointer"
+                        [class.text-[#a53a26]]="selectedStatusFilter() === st.value"
+                      >
+                        <span>{{ st.label }}</span>
+                        @if (selectedStatusFilter() === st.value) {
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        }
+                      </button>
+                    </li>
+                    }
+                  </ul>
                   }
                 </div>
               </div>
@@ -534,6 +624,7 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                         (change)="updateFeePreview()"
                         class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-bold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all cursor-pointer"
                       >
+                        <option value="" disabled>Select district</option>
                         @for (d of districts; track d) {
                         <option [value]="d">{{ d }}</option>
                         }
@@ -623,6 +714,7 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                         (change)="updateFeePreview()"
                         class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-bold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all cursor-pointer"
                       >
+                        <option value="" disabled>Select district</option>
                         @for (d of districts; track d) {
                         <option [value]="d">{{ d }}</option>
                         }
@@ -689,7 +781,9 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                   <div class="p-6 rounded-2xl bg-[#faf8f6] border border-[#eee7e0] space-y-4">
                     <div class="flex items-center justify-between text-sm font-bold text-[#1d1b2c]">
                       <span>Package Weight</span>
-                      <span class="text-[#a53a26] font-mono text-lg">{{ wizardData.weightKg }} kg</span>
+                      <span id="weight-label" class="text-[#a53a26] font-mono text-lg">
+                        {{ wizardData.weightKg > 0 ? wizardData.weightKg + ' kg' : 'Choose weight' }}
+                      </span>
                     </div>
                     <input
                       type="range"
@@ -1144,7 +1238,7 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
           <!-- Address Modal -->
           @if (showAddressModal()) {
           <div
-            class="fixed inset-0 bg-[#1d1b2c]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            class="fixed inset-0 !mt-0 bg-[#1d1b2c]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
           >
             <div
               class="bg-white rounded-3xl border border-[#e8e2dc] shadow-2xl max-w-md w-full p-6 sm:p-7 space-y-4 animate-in fade-in zoom-in-95 duration-150"
@@ -1273,7 +1367,7 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
           <!-- Cancel Delivery Confirmation Modal -->
           @if (parcelToCancel(); as parcel) {
           <div
-            class="fixed inset-0 bg-[#1d1b2c]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            class="fixed inset-0 !mt-0 bg-[#1d1b2c]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
             (click)="closeCancelModal()"
             role="dialog"
             aria-modal="true"
@@ -1454,14 +1548,13 @@ type SettingsSection = 'profile' | 'addresses' | 'security';
                     <p class="text-xs text-[#6f6d85] font-medium mt-0.5">Used by couriers and merchants to identify you on deliveries.</p>
 
                     <div class="flex items-center gap-4 mt-5">
-                      <span class="w-14 h-14 flex-shrink-0 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-base uppercase shadow-sm">
-                        {{ customerInitials() }}
-                      </span>
+                      <ui-avatar class="w-14 h-14 flex-shrink-0 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-base uppercase shadow-sm" [src]="customerAvatarUrl()" [initials]="customerInitials()" />
                       <div class="min-w-0">
                         <p id="settings-name" class="text-sm font-bold text-[#1d1b2c] truncate">{{ customerName() }}</p>
                         <p class="text-xs text-[#6f6d85] font-medium">Customer account</p>
                       </div>
                     </div>
+                    <app-profile-photo-control label="photo" />
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 mt-6">
                       <div class="sm:col-span-2 sm:max-w-[calc(50%-0.75rem)]">
@@ -1726,6 +1819,25 @@ export class CustomerComponent implements OnInit {
     return out;
   });
   selectedStatusFilter = signal<ParcelStatus | null>(null);
+  /** Whether the status filter dropdown is open. */
+  statusMenuOpen = signal(false);
+  /** Label of the current status filter, shown on the dropdown button. */
+  selectedStatusLabel = computed(
+    () => this.statusFilters.find((st) => st.value === this.selectedStatusFilter())?.label ?? 'All'
+  );
+
+  toggleStatusMenu(): void {
+    this.statusMenuOpen.update((open) => !open);
+  }
+
+  /** Applies a status filter from the dropdown: back to page 1, keeps the date range. */
+  selectStatusFilter(value: ParcelStatus | null): void {
+    this.statusMenuOpen.set(false);
+    this.selectedStatusFilter.set(value);
+    this.selectedParcelPage.set(0);
+    this.loadParcels();
+  }
+
   /** Booking-date range for the history table, as YYYY-MM-DD ('' = no bound). */
   dateFrom = signal('');
   dateTo = signal('');
@@ -1844,7 +1956,20 @@ export class CustomerComponent implements OnInit {
   closeOnEscape(): void {
     this.showAddressModal.set(false);
     this.closeCancelModal();
+    this.statusMenuOpen.set(false);
   }
+
+  /** Closes the status filter menu when clicking anywhere outside it. */
+  @HostListener('document:click', ['$event'])
+  closeStatusMenuOnOutsideClick(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (this.statusMenuOpen() && !target?.closest('#status-filter')) {
+      this.statusMenuOpen.set(false);
+    }
+  }
+
+  /** Profile picture shared with the top bar; updates as soon as it is changed in Settings. */
+  customerAvatarUrl = computed(() => this.authService?.currentUser?.()?.avatarUrl ?? null);
 
   customerInitials = computed(() => {
     const name = this.customerName();
@@ -1854,40 +1979,24 @@ export class CustomerComponent implements OnInit {
     return name.slice(0, 2).toUpperCase();
   });
 
-  activeDeliveriesCount = computed(() => {
-    const active = this.parcels().filter(
-      (p) =>
-        p.status === 'CREATED' ||
-        p.status === 'IN_TRANSIT' ||
-        p.status === 'PICKED_UP' ||
-        p.status === 'OUT_FOR_DELIVERY'
-    );
-    return active.length;
-  });
+  /** Dashboard totals across all the customer's parcels, independent of the table's page and filters. */
+  parcelCounts = signal<CustomerParcelCounts>({ created: 0, inTransit: 0, delivered: 0 });
+
+  /** Parcels still on their way: created, picked up, in transit or out for delivery. */
+  activeDeliveriesCount = computed(() => this.parcelCounts().created + this.parcelCounts().inTransit);
+
+  loadParcelCounts(): void {
+    this.customerService.getParcelCounts().subscribe({
+      next: (counts) => this.parcelCounts.set(counts),
+      // The table already reports load errors; the dashboard keeps its last totals.
+      error: () => undefined,
+    });
+  }
 
   // Wizard state
   wizardStep = signal<number>(1);
-  wizardData: CreateCustomerParcelRequest = {
-    pickupAddress: {
-      line1: '142 Havelock Road',
-      line2: 'Apt 4B',
-      city: 'Colombo 05',
-      district: 'Colombo',
-      postalCode: '00500',
-    },
-    dropoffAddress: {
-      line1: '88 Kandy Road',
-      line2: null,
-      city: 'Kadugannawa',
-      district: 'Kandy',
-      postalCode: '20300',
-    },
-    weightKg: 2.5,
-    size: 'MEDIUM',
-    recipientName: 'Kamal Silva',
-    recipientPhone: '+94771234567',
-    notes: 'Please ring bell',
-  };
+  /** Starts empty: the customer fills in every field (or quick-fills from the address book). */
+  wizardData: DeliveryWizardForm = emptyWizardForm();
 
   feePreview = signal<FeePreview | null>(null);
   isLoadingQuote = signal<boolean>(false);
@@ -1924,6 +2033,7 @@ export class CustomerComponent implements OnInit {
       this.startNewDelivery();
     }
     this.loadParcels();
+    this.loadParcelCounts();
     this.loadAddresses();
   }
 
@@ -1996,6 +2106,9 @@ export class CustomerComponent implements OnInit {
   }
 
   startNewDelivery(): void {
+    // A new booking never carries over the previous parcel's details.
+    this.wizardData = emptyWizardForm();
+    this.feePreview.set(null);
     this.wizardStep.set(1);
     this.orderConfirmed.set(false);
     this.confirmedParcel.set(null);
@@ -2099,12 +2212,14 @@ export class CustomerComponent implements OnInit {
   submitDeliveryOrder(): void {
     if (this.isSubmitting() || !this.feePreview()) return;
     this.isSubmitting.set(true);
-    this.customerService.createParcel(this.wizardData).subscribe({
+    // Steps 1 and 2 are validated before the review step, so every required field is set here.
+    this.customerService.createParcel(this.wizardData as CreateCustomerParcelRequest).subscribe({
       next: (created) => {
         this.isSubmitting.set(false);
         this.confirmedParcel.set(created);
         this.orderConfirmed.set(true);
         this.loadParcels();
+        this.loadParcelCounts();
         // No toast here: the wizard's confirmation step already shows the booking.
         this.notification.set(`Parcel booked successfully! Tracking: ${created.trackingNumber}`);
       },
@@ -2142,6 +2257,7 @@ export class CustomerComponent implements OnInit {
         this.isCancelling.set(false);
         this.parcelToCancel.set(null);
         this.loadParcels();
+        this.loadParcelCounts();
         this.notify('success', 'Delivery cancelled', `Delivery order ${cancelled.trackingNumber} has been cancelled.`);
       },
       error: (err) => {
@@ -2155,6 +2271,7 @@ export class CustomerComponent implements OnInit {
     this.customerService.cancelParcel(id, reason || 'Cancelled by customer').subscribe({
       next: (cancelled) => {
         this.loadParcels();
+        this.loadParcelCounts();
         this.notify('success', 'Delivery cancelled', `Delivery order ${cancelled.trackingNumber} has been cancelled.`);
       },
       error: (err) => {

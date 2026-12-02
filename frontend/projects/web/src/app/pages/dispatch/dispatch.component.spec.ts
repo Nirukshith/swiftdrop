@@ -1,3 +1,4 @@
+import { UserAvatarsService } from 'shared-auth';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router, provideRouter } from '@angular/router';
@@ -14,6 +15,7 @@ import { DispatchPortalState } from './dispatch-portal.state';
 import { DispatchNotificationsService } from './dispatch-notifications.service';
 
 describe('DispatchComponent (Real API Integration)', () => {
+  let avatarsStub: { avatarFor: jest.Mock; load: jest.Mock };
   let component: DispatchComponent;
   let fixture: ComponentFixture<DispatchComponent>;
   let dispatchService: jasmine.SpyObj<DispatchService> | any;
@@ -197,10 +199,12 @@ describe('DispatchComponent (Real API Integration)', () => {
       users: jest.fn(() => []),
     };
 
+    avatarsStub = { avatarFor: jest.fn(() => null), load: jest.fn() };
     await TestBed.configureTestingModule({
       imports: [DispatchComponent, FormsModule],
       providers: [
         { provide: DispatchService, useValue: dispatchServiceSpy },
+        { provide: UserAvatarsService, useValue: avatarsStub },
         provideRouter([]),
       ],
     }).compileComponents();
@@ -349,6 +353,65 @@ describe('DispatchComponent (Real API Integration)', () => {
     expect(dispatchServiceSpy.loadUnassignedParcels).toHaveBeenCalledWith('ZONE-COLOMBO-NORTH', undefined, 0, 100);
   });
 
+  describe('queue booking date filter', () => {
+    const root = () => fixture.nativeElement as HTMLElement;
+    const pickDate = (value: string) => {
+      const input = root().querySelector<HTMLInputElement>('#queue-date-filter')!;
+      input.value = value;
+      input.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      component.activeTab.set('queue');
+      fixture.detectChanges();
+      dispatchServiceSpy.loadUnassignedParcels.mockClear();
+    });
+
+    it('reloads the queue for the picked booking date', () => {
+      pickDate('2026-11-20');
+
+      expect(component.selectedDate()).toBe('2026-11-20');
+      expect(dispatchServiceSpy.loadUnassignedParcels).toHaveBeenLastCalledWith(undefined, '2026-11-20', 0, 100);
+    });
+
+    it('combines the date with the zone filter', () => {
+      component.onQueueZoneChange('ZONE-COLOMBO-NORTH');
+      pickDate('2026-11-20');
+
+      expect(dispatchServiceSpy.loadUnassignedParcels).toHaveBeenLastCalledWith('ZONE-COLOMBO-NORTH', '2026-11-20', 0, 100);
+    });
+
+    it('keeps the date on the periodic refresh', () => {
+      pickDate('2026-11-20');
+      dispatchServiceSpy.loadUnassignedParcels.mockClear();
+
+      component.performPeriodicSync();
+
+      expect(dispatchServiceSpy.loadUnassignedParcels).toHaveBeenCalledWith(undefined, '2026-11-20', 0, 100);
+    });
+
+    it('clears the selection when the date changes, since the visible parcels change', () => {
+      component.selectedParcelIds.set(new Set(['p-1']));
+
+      pickDate('2026-11-20');
+
+      expect(component.selectedParcelIds().size).toBe(0);
+    });
+
+    it('the clear button removes the date and reloads every date', () => {
+      expect(root().querySelector('#queue-date-clear')).toBeNull();
+      pickDate('2026-11-20');
+
+      root().querySelector<HTMLButtonElement>('#queue-date-clear')!.click();
+      fixture.detectChanges();
+
+      expect(component.selectedDate()).toBe('');
+      expect(dispatchServiceSpy.loadUnassignedParcels).toHaveBeenLastCalledWith(undefined, undefined, 0, 100);
+      expect(root().querySelector('#queue-date-clear')).toBeNull();
+    });
+  });
+
   const westernAndCentralZones = () => [
     { id: 'z1', name: 'E2E western', districts: ['Colombo', 'Gampaha'], served: true, baseFeeLkr: 350, createdAt: '', updatedAt: '' },
     { id: 'z2', name: 'E2E central', districts: ['Kandy'], served: true, baseFeeLkr: 450, createdAt: '', updatedAt: '' },
@@ -432,6 +495,21 @@ describe('DispatchComponent (Real API Integration)', () => {
     component.searchQuery.set('Kandy');
     portal.page.set('queue');
     expect(portal.query()).toBe('Kandy');
+  });
+
+  it("shows couriers' profile pictures on the workload cards and initials when they have none", () => {
+    (dispatchServiceSpy.couriers as any).mockReturnValue([
+      { courierId: 'c1', name: 'Saman Perera', zone: 'Colombo', activeCount: 1, available: true },
+      { courierId: 'c2', name: 'Kasun Rathnayake', zone: 'Kandy', activeCount: 0, available: false },
+    ]);
+    avatarsStub.avatarFor.mockImplementation((id: string) => (id === 'c1' ? 'data:image/png;base64,AAAA' : null));
+    component.activeTab.set('workload');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-courier-avatar="c1"] img')?.getAttribute('src')).toBe('data:image/png;base64,AAAA');
+    expect(el.querySelector('[data-courier-avatar="c2"] img')).toBeNull();
+    expect(el.querySelector('[data-courier-avatar="c2"]')?.textContent?.trim()).toBe('KR');
   });
 
   it('should search couriers on the workload page', () => {

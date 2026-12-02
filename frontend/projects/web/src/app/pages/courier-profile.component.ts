@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { AvatarComponent } from 'ui';
+import { ProfilePhotoControlComponent } from '../shared/profile-photo-control.component';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from 'shared-auth';
@@ -13,7 +15,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
 @Component({
   selector: 'app-courier-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, NotificationBellComponent, CustomerChangePasswordComponent],
+  imports: [CommonModule, FormsModule, NotificationBellComponent, CustomerChangePasswordComponent, AvatarComponent, ProfilePhotoControlComponent],
   template: `
     <!-- Full-Screen Courier Layout (Matching Courier Run Sheet & Customer Portal) -->
     <!-- Full-Screen Courier Layout (Matching Admin/Customer Design) -->
@@ -32,7 +34,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
               <line x1="12" y1="22.08" x2="12" y2="12"/>
             </svg>
           </div>
-          <span class="text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
+          <span class="hidden min-[375px]:inline text-sm font-extrabold text-[#211f32]">SwiftDrop Courier</span>
         </a>
         <div class="flex items-center gap-1">
           <a
@@ -233,7 +235,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
       </aside>
 
       <!-- Main Content Area (Edge-to-Edge Full Screen with md:ml-20 to clear fixed sidebar) -->
-      <main class="flex-1 md:ml-20 min-h-screen p-6 sm:p-8 lg:p-10 space-y-7 min-w-0 bg-white">
+      <main class="w-auto min-w-0 max-w-screen-2xl mx-auto flex-1 md:ml-20 min-h-screen p-4 sm:p-6 lg:p-10 space-y-7 bg-white">
         <!-- Top Header: Search Bar & User Profile (Vertically Aligned Matching Customer Portal) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#f4efe9]">
           <!-- Quick search / back link -->
@@ -262,14 +264,10 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
 
             <div
               id="profile-badge"
-              class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
+              class="flex min-w-0 items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
             >
-              <span
-                class="w-8 h-8 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm"
-              >
-                {{ courierInitials() }}
-              </span>
-              <span class="text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
+              <ui-avatar class="w-8 h-8 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm" [src]="courierAvatarUrl()" [initials]="courierInitials()" />
+              <span class="min-w-0 max-w-[10rem] truncate text-xs font-bold text-[#1d1b2c]">{{ courierDisplayName() }}</span>
             </div>
           </div>
         </div>
@@ -278,7 +276,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
         <div
           *ngIf="showLogoutModal()"
           id="logout-confirmation-modal"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"
+          class="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"
         >
           <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full shadow-2xl space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-[#faf2f0] flex items-center justify-center text-[#a53a26]">
@@ -404,13 +402,14 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
                       <p class="text-xs text-[#6f6d85] font-medium mt-0.5">Used by dispatchers, merchants, and customers to identify you on deliveries.</p>
 
                       <div class="flex items-center gap-4 mt-5">
-                        <span class="w-14 h-14 flex-shrink-0 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-base uppercase shadow-sm">
-                          {{ courierInitials() }}
-                        </span>
+                        <ui-avatar class="w-14 h-14 flex-shrink-0 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-base uppercase shadow-sm" [src]="courierAvatarUrl()" [initials]="courierInitials()" />
                         <div class="min-w-0">
                           <p id="settings-name" class="text-sm font-bold text-[#1d1b2c] truncate">{{ courierDisplayName() }}</p>
                           <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                             <p class="text-xs text-[#6f6d85] font-medium">Courier account • SwiftDrop Logistics</p>
+                            @if (profile()?.courierId) {
+                              <span class="inline-flex items-center rounded-full bg-[#faf0ec] px-2 py-0.5 text-[10px] font-black tracking-wide text-[#9b432f]">ID {{ profile()?.courierId }}</span>
+                            }
                             @if (profile()?.zone) {
                               <span class="text-xs text-[#6f6d85] font-medium">• {{ profile()?.zone }}</span>
                             }
@@ -428,6 +427,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
                           </div>
                         </div>
                       </div>
+                      <app-profile-photo-control label="photo" />
 
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 mt-6">
                         <div class="sm:col-span-2 sm:max-w-[calc(50%-0.75rem)]">
@@ -581,7 +581,7 @@ export type CourierSettingsSection = 'profile' | 'duty' | 'security';
                         </div>
                         <div class="rounded-2xl border border-[#eee7e0] bg-white p-4">
                           <p class="text-[11px] font-bold text-[#6f6d85] uppercase tracking-wider">Courier ID</p>
-                          <p class="text-sm font-black text-[#1d1b2c] mt-1 truncate" [title]="courier.userId">{{ courier.userId }}</p>
+                          <p class="text-sm font-black text-[#1d1b2c] mt-1 truncate" [title]="courier.courierId || 'Pending'">{{ courier.courierId || 'Pending' }}</p>
                         </div>
                       </div>
                     </div>
@@ -781,6 +781,9 @@ export class CourierProfileComponent {
   saveEdit(): void {
     this.saveProfile();
   }
+
+  /** Courier's profile picture from the auth profile; initials are shown when unset. */
+  readonly courierAvatarUrl = computed(() => this.authService?.currentUser?.()?.avatarUrl ?? null);
 
   readonly courierInitials = computed(() => {
     const name = this.courierDisplayName();

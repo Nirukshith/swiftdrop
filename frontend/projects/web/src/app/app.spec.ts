@@ -310,4 +310,46 @@ describe('App', () => {
     fixture.detectChanges();
     expect(merchantLink.querySelector('.bg-\\[\\#9b432f\\].rounded-full')).not.toBeNull();
   });
+
+  it('should render the settings links in admin sidebar and header profile', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    jest.spyOn(app, 'isAdminPage').mockReturnValue(true);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const sidebarSettingsBtn = compiled.querySelector('#admin-sidebar-settings-btn');
+    expect(sidebarSettingsBtn).toBeTruthy();
+    expect(sidebarSettingsBtn?.getAttribute('href')).toContain('/admin/settings');
+    expect(sidebarSettingsBtn?.textContent).toContain('Settings');
+
+    const headerProfileLink = compiled.querySelector('#admin-header-profile-link');
+    expect(headerProfileLink).toBeTruthy();
+    expect(headerProfileLink?.getAttribute('href')).toContain('/admin/settings');
+  });
+
+  it('should toggle admin mobile drawer and open logout confirm from drawer', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    jest.spyOn(app, 'isAdminPage').mockReturnValue(true);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('#admin-mobile-drawer')).toBeNull();
+
+    const menuBtn = compiled.querySelector('#admin-mobile-menu-btn') as HTMLButtonElement;
+    expect(menuBtn).toBeTruthy();
+    menuBtn.click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('#admin-mobile-drawer')).not.toBeNull();
+
+    const mobileLogoutBtn = compiled.querySelector('#admin-mobile-logout-btn') as HTMLButtonElement;
+    expect(mobileLogoutBtn).toBeTruthy();
+    mobileLogoutBtn.click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('#admin-mobile-drawer')).toBeNull();
+    expect(compiled.querySelector('#logout-confirm-modal')).not.toBeNull();
+  });
 });

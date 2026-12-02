@@ -33,6 +33,7 @@ describe('MerchantRegistrationComponent', () => {
       businessRegistrationNumber: '',
     });
     expect(component.form.invalid).toBe(true);
+    expect(component.form.get('businessRegistrationNumber')?.hasError('required')).toBe(true);
     expect(onboardingService.register).not.toHaveBeenCalled();
   });
 
@@ -43,6 +44,7 @@ describe('MerchantRegistrationComponent', () => {
       contactName: 'Asha Perera',
       email: 'asha@example.test',
       phoneNumber: '0771234567',
+      businessRegistrationNumber: 'PV-123456',
       status: 'PENDING',
       createdAt: '2026-10-28T00:00:00Z',
       message: 'Registration submitted for administrator review.',
@@ -52,7 +54,7 @@ describe('MerchantRegistrationComponent', () => {
       contactName: 'Asha Perera',
       email: 'asha@example.test',
       phoneNumber: '0771234567',
-      businessRegistrationNumber: '',
+      businessRegistrationNumber: 'PV-123456',
     });
 
     component.submit();
@@ -63,6 +65,7 @@ describe('MerchantRegistrationComponent', () => {
       contactName: 'Asha Perera',
       email: 'asha@example.test',
       phoneNumber: '0771234567',
+      businessRegistrationNumber: 'PV-123456',
     });
     expect(fixture.nativeElement.textContent).toContain('Status:');
     const badge = fixture.nativeElement.querySelector('ui-status-badge');
@@ -87,7 +90,7 @@ describe('MerchantRegistrationComponent', () => {
       contactName: 'Asha Perera',
       email: 'asha@example.test',
       phoneNumber: '0771234567',
-      businessRegistrationNumber: '',
+      businessRegistrationNumber: 'PV-123456',
     });
 
     component.submit();

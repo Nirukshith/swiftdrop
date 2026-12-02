@@ -17,7 +17,12 @@ public interface ParcelClient {
                                   String merchantId, BigDecimal fee, Instant createdAt, Instant updatedAt) {}
 
     record ParcelHistoryResponse(String parcelId, String trackingNumber, String currentStatus,
-                                 List<ParcelHistoryEntry> entries) {}
+                                 List<ParcelHistoryEntry> entries, AssignedCourier assignedCourier) {
+        public ParcelHistoryResponse(String parcelId, String trackingNumber, String currentStatus,
+                                     List<ParcelHistoryEntry> entries) {
+            this(parcelId, trackingNumber, currentStatus, entries, null);
+        }
+    }
 
     record ParcelHistoryEntry(Long sequence, String fromStatus, String toStatus,
                               Instant occurredAt, String reason) {}

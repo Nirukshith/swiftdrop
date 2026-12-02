@@ -68,7 +68,7 @@ export type AuthShellActive = 'customer' | 'merchant' | 'signin';
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
     .auth-page {
-      position: relative; min-height: 100vh; box-sizing: border-box; padding: 2.5rem 2rem 4rem; overflow: clip; color: #fff;
+      position: relative; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 2.5rem 2rem 4rem; overflow-x: clip; color: #fff;
       background: radial-gradient(55% 65% at 75% 45%, #b8432f 0%, #98311e 65%, #882b1a 100%), #98311e;
     }
     .top-bar { max-width: 1200px; margin: 0 auto 3rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
@@ -90,23 +90,44 @@ export type AuthShellActive = 'customer' | 'merchant' | 'signin';
     .hero-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; max-width: 28rem; }
     .hero-steps li { display: flex; align-items: center; gap: .85rem; font-size: 1rem; font-weight: 600; color: rgba(255,255,255,.92); }
     .step-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); font-weight: 800; font-size: .85rem; }
-    .auth-card-wrap { display: flex; justify-content: center; width: 100%; }
-    .auth-card { width: 100%; max-width: 480px; box-sizing: border-box; padding: 2.75rem 2.25rem; background: #fff; color: var(--ink); border-radius: 28px; box-shadow: 0 24px 60px -15px rgba(29,27,44,.35), 0 8px 24px -6px rgba(0,0,0,.2); }
+    /* min-width: 0 lets the card column shrink to the screen instead of growing to fit wide content. */
+    .auth-card-wrap { display: flex; justify-content: center; width: 100%; min-width: 0; }
+    /* Named container: forms in the card can adapt to the card's width (e.g. the login role tabs). */
+    .auth-card { container: auth-card / inline-size; width: 100%; max-width: 480px; box-sizing: border-box; padding: 2.75rem 2.25rem; background: #fff; color: var(--ink); border-radius: 28px; box-shadow: 0 24px 60px -15px rgba(29,27,44,.35), 0 8px 24px -6px rgba(0,0,0,.2); }
     a:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
     @media (max-width: 960px) {
       .auth-page { padding: 1.75rem 1.25rem 3rem; }
-      .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      /* minmax(0, 1fr): the single column never gets wider than the screen, so the card stays centred. */
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
       .hero-copy { align-items: center; text-align: center; padding-top: 0; position: static; }
       .hero-steps { align-self: stretch; margin: 0 auto; }
       .hero-steps li { text-align: left; }
-      .hero-headline { font-size: 2.5rem; }
+      .hero-headline { font-size: 2.35rem; }
       .auth-card { padding: 2.25rem 1.75rem; }
     }
     @media (max-width: 560px) {
-      .top-bar { flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
-      .nav-links { justify-content: center; gap: 1rem; }
-      .hero-headline { font-size: 2.1rem; }
-      .auth-card { padding: 1.75rem 1.25rem; border-radius: 20px; }
+      .auth-page { padding: 1.15rem 0.9rem 2.25rem; }
+      .top-bar { flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 10px; }
+      .brand-text { font-size: 22px; }
+      .nav-links { justify-content: center; gap: 0.5rem 0.9rem; width: 100%; }
+      .nav-link { font-size: 0.85rem; white-space: nowrap; }
+      .nav-pill { height: 34px; padding: 0 0.95rem; font-size: 0.82rem; white-space: nowrap; }
+      .hero-grid { gap: 1.4rem; }
+      .hero-badge { margin-bottom: 0.85rem; font-size: 0.75rem; }
+      .hero-headline { font-size: 1.85rem; margin-bottom: 0.75rem; }
+      .hero-lede { font-size: 0.95rem; margin-bottom: 1rem; }
+      .hero-steps { gap: 0.55rem; }
+      .hero-steps li { font-size: 0.875rem; gap: 0.65rem; }
+      .step-num { width: 26px; height: 26px; font-size: 0.78rem; }
+      .auth-card { padding: 1.4rem 1rem; border-radius: 20px; }
+    }
+    @media (max-width: 380px) {
+      .auth-page { padding: 1rem 0.75rem 1.75rem; }
+      .nav-links { gap: 0.4rem 0.7rem; }
+      .nav-link { font-size: 0.8rem; }
+      .nav-pill { height: 32px; padding: 0 0.8rem; font-size: 0.78rem; }
+      .auth-card { padding: 1.25rem 0.9rem; }
     }
   `],
 })

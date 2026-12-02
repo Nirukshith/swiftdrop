@@ -142,6 +142,14 @@ export class AuthService {
     );
   }
 
+  changePassword(currentPassword: string, newPassword: string, email?: string): Observable<ForgotPasswordResponse> {
+    return this.http.post<ForgotPasswordResponse>(
+      `${this.baseUrl}/password/change`,
+      { currentPassword, newPassword, email },
+      { withCredentials: true }
+    );
+  }
+
   /**
    * Retrieves current authenticated user profile from /api/v1/auth/me.
    */
@@ -174,6 +182,25 @@ export class AuthService {
           this._currentUser.set(updatedUser);
         })
       );
+  }
+
+  /**
+   * Sets the current user's profile picture (business logo for merchants).
+   * `image` is a PNG/JPEG/WebP data URL (<= 200 KB). Updating `currentUser` refreshes every avatar in the app.
+   */
+  uploadAvatar(image: string): Observable<User> {
+    return this.http
+      .put<User>(`${this.baseUrl}/me/avatar`, { image }, { withCredentials: true })
+      .pipe(tap((updatedUser) => this._currentUser.set(updatedUser)));
+  }
+
+  /**
+   * Removes the current user's profile picture; avatars fall back to initials.
+   */
+  removeAvatar(): Observable<User> {
+    return this.http
+      .delete<User>(`${this.baseUrl}/me/avatar`, { withCredentials: true })
+      .pipe(tap((updatedUser) => this._currentUser.set(updatedUser)));
   }
 
   /**
@@ -252,8 +279,9 @@ export class AuthService {
    * Initiates Google OAuth 2.0 Authorization Code flow.
    * Redirects browser to backend initiation endpoint which issues CSRF state and redirects to Google.
    */
-  loginWithGoogle(): void {
-    this.navigateTo(`${this.baseUrl}/oauth2/google`);
+  loginWithGoogle(role?: string): void {
+    const query = role ? `?role=${encodeURIComponent(role)}` : '';
+    this.navigateTo(`${this.baseUrl}/oauth2/google${query}`);
   }
 
   protected navigateTo(url: string): void {

@@ -1,39 +1,106 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, input, output, signal } from '@angular/core';
-import { ButtonComponent, CardComponent, StatusBadgeComponent } from 'ui';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { BadgeTone, ButtonComponent, CardComponent, StatusBadgeComponent } from 'ui';
 import { MerchantApiCredentials } from './merchant.model';
 import { MerchantNotificationsService } from './merchant-notifications.service';
+
+export type ConnectionStatusType =
+  | 'Awaiting approval'
+  | 'Credentials available through secure handoff'
+  | 'Action required'
+  | 'Credentials revoked or unavailable';
 
 @Component({
   selector: 'app-merchant-credentials',
   standalone: true,
   imports: [CommonModule, CardComponent, ButtonComponent, StatusBadgeComponent],
+  styleUrls: ['./merchant-mobile.css'],
   template: `
     <section class="mx-auto w-full max-w-7xl min-w-0 space-y-6" aria-labelledby="merchant-api-credentials-title">
-      <!-- Section Header -->
-      <div>
+      <!-- Section A: Page Header -->
+      <header class="space-y-1">
         <h1 id="merchant-api-credentials-title" class="text-2xl sm:text-3xl font-black text-[#1d1b2c] tracking-tight">
-          API Credentials & Authentication
+          API Credentials
         </h1>
-        <p class="text-xs text-[#6f6d85] font-medium mt-1">
-          OAuth 2.0 Client Credentials, access tokens, and integration specifications for merchant APIs.
+        <p class="text-xs sm:text-sm text-[#6f6d85] font-medium leading-relaxed max-w-2xl">
+          Connect your shop once. New orders can then be sent to SwiftDrop automatically.
         </p>
-      </div>
+      </header>
 
-      <!-- Main Credentials Card -->
+      <!-- Section B: Connection Status -->
+      <section aria-label="Connection Status">
+        <div
+          class="rounded-2xl border p-5 transition-all shadow-xs"
+          [ngClass]="statusCardClasses()"
+          role="status"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+                [ngClass]="statusIconContainerClasses()"
+              >
+                @if (connectionStatus().tone === 'warning') {
+                  <svg class="h-5 w-5 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                } @else if (connectionStatus().tone === 'info' || connectionStatus().tone === 'brand') {
+                  <svg class="h-5 w-5 text-[#a53a26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                } @else {
+                  <svg class="h-5 w-5 text-[#6f6d85]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                }
+              </span>
+              <div>
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#6f6d85] block">
+                  Integration Status
+                </span>
+                <h2 class="text-sm font-black text-[#1d1b2c] tracking-tight">
+                  {{ connectionStatus().title }}
+                </h2>
+              </div>
+            </div>
+
+            <div class="self-start sm:self-auto">
+              <ui-status-badge
+                [status]="connectionStatus().badgeStatus"
+                [tone]="connectionStatus().tone"
+                [label]="connectionStatus().status"
+              />
+            </div>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-[#6f6d85]">
+            {{ connectionStatus().message }}
+          </p>
+        </div>
+      </section>
+
+      <!-- Simple connection flow -->
+      <section aria-label="How the shop connection works" class="flex flex-wrap items-center gap-2 rounded-2xl border border-[#eee7e0] bg-white p-4 text-xs font-semibold text-[#6f6d85]">
+        <span><strong class="text-[#a53a26]">1.</strong> Copy your credentials</span>
+        <span aria-hidden="true">→</span>
+        <span><strong class="text-[#a53a26]">2.</strong> Add them to your shop integration</span>
+        <span aria-hidden="true">→</span>
+        <span><strong class="text-[#a53a26]">3.</strong> Orders arrive in SwiftDrop</span>
+      </section>
+
+      <!-- Section D: Credential Management -->
       <ui-card
-        title="API credentials"
-        subtitle="Use these OAuth 2.0 client credentials to request an access token for your merchant integration."
+        [title]="credentials() ? 'API credentials' : 'Connect to the merchant API'"
+        [subtitle]="credentials() ? 'Use these OAuth 2.0 client credentials to request an access token for your merchant integration.' : ''"
       >
-        <div uiCardActions>
-          @if (credentials(); as item) {
+        @if (credentials(); as item) {
+          <div uiCardActions>
             <ui-status-badge
               [status]="item.status"
               [tone]="item.status === 'APPROVED' ? 'success' : 'warning'"
               [label]="item.status"
             />
-          }
-        </div>
+          </div>
+        }
 
         @if (credentials(); as item) {
           @if (item.status === 'PENDING') {
@@ -41,171 +108,519 @@ import { MerchantNotificationsService } from './merchant-notifications.service';
               Your merchant registration is awaiting administrator approval. An administrator will securely hand over your API credentials after approval.
             </div>
           } @else {
-            <div class="grid grid-cols-1 xl:grid-cols-2 items-start gap-4 pt-2">
-              <!-- Client ID Row -->
-              <div class="p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
-                <div class="flex items-center justify-between">
-                  <label for="clientId" class="block text-xs font-bold text-[#1d1b2c]">Client ID</label>
-                  <span
-                    *ngIf="item.clientId"
-                    (click)="copyText(item.clientId, 'Client ID')"
-                    class="text-[11px] font-bold text-[#a53a26] hover:text-[#7e2615] transition-colors cursor-pointer select-none"
-                  >
-                    {{ copiedField() === 'Client ID' ? '✓ Copied' : 'Copy ID' }}
-                  </span>
+            <div class="space-y-4 pt-2">
+              <div class="grid grid-cols-1 xl:grid-cols-2 items-start min-w-0 gap-4">
+                <!-- Client ID Row -->
+                <div class="min-w-0 p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="clientId" class="block text-xs font-bold text-[#1d1b2c]">Client ID</label>
+                    <button
+                      *ngIf="item.clientId"
+                      type="button"
+                      id="copy-client-id-btn"
+                      (click)="copyText(item.clientId, 'Client ID')"
+                      class="text-[11px] font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer select-none rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                    >
+                      {{ copiedField() === 'Client ID' ? '✓ Copied' : 'Copy ID' }}
+                    </button>
+                  </div>
+                  <code id="clientId" class="block break-all rounded-xl bg-white border border-[#e8e2dc] px-3.5 py-2.5 text-xs font-mono font-bold text-[#1d1b2c] select-all shadow-xs">
+                    {{ item.clientId }}
+                  </code>
                 </div>
-                <code id="clientId" class="block break-all rounded-xl bg-white border border-[#e8e2dc] px-3.5 py-2.5 text-xs font-mono font-bold text-[#1d1b2c] select-all shadow-sm">
-                  {{ item.clientId }}
-                </code>
-              </div>
 
-              <!-- Client Secret Row -->
-              <div class="p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
-                <div class="flex items-center justify-between gap-3">
-                  <label for="clientSecret" class="block text-xs font-bold text-[#1d1b2c]">Client secret</label>
-                  @if (item.secretAvailableOnce) {
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800">
-                      Shown once
-                    </span>
+                <!-- Client Secret Row -->
+                <div class="min-w-0 p-4 rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <label for="clientSecret" class="block text-xs font-bold text-[#1d1b2c]">Client secret</label>
+                    @if (item.secretAvailableOnce) {
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800">
+                        Shown once
+                      </span>
+                    }
+                  </div>
+                  @if (item.clientSecret) {
+                    <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/80 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
+                          <svg class="w-3.5 h-3.5 text-amber-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                          </svg>
+                          <span>Active One-Time Client Secret</span>
+                        </div>
+                        <button
+                          type="button"
+                          id="copy-client-secret-btn"
+                          (click)="copyText(item.clientSecret, 'Client Secret')"
+                          class="text-[11px] font-bold text-amber-900 hover:text-black hover:bg-amber-100 cursor-pointer select-none rounded-full border border-amber-300 bg-white px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        >
+                          {{ copiedField() === 'Client Secret' ? '✓ Copied' : 'Copy Secret' }}
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <code id="clientSecret" class="min-w-0 flex-1 break-all rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-xs font-mono font-bold text-slate-900 select-all shadow-xs">
+                          {{ secretVisible() ? item.clientSecret : '••••••••••••••••••••••••' }}
+                        </code>
+                        <button type="button" (click)="toggleSecretVisibility()" [attr.aria-label]="secretVisible() ? 'Hide client secret' : 'Show client secret'" [attr.aria-pressed]="secretVisible()" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#6f6d85] hover:bg-white hover:text-[#a53a26]">
+                          @if (secretVisible()) {
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.1-2.3 3.2M6.2 6.2C3.9 7.6 2.5 9.6 2 12c.6 1.5 2.3 3.6 5.1 5.1A10.6 10.6 0 0 0 12 18c1 0 2-.2 2.9-.5"/></svg>
+                          } @else {
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          }
+                        </button>
+                      </div>
+                      <p class="text-[11px] text-slate-600 leading-normal">
+                        Copy and store this secret securely. It will not be shown again after you hide it or leave this page.
+                      </p>
+                      <div class="pt-1">
+                        <ui-button id="hide-secret-btn" variant="secondary" (click)="hideSecret()">Done</ui-button>
+                      </div>
+                    </div>
+                  } @else {
+                    <p class="rounded-xl bg-white border border-[#e8e2dc] px-4 py-3 text-xs text-[#6f6d85] leading-relaxed">
+                      The secret is unavailable in this view. Use the copy saved during the one-time administrator handoff.
+                    </p>
                   }
                 </div>
-                @if (item.clientSecret) {
-                  <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/80 space-y-3">
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
-                        <svg class="w-3.5 h-3.5 text-amber-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                          <line x1="12" y1="9" x2="12" y2="13"></line>
-                          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                        </svg>
-                        <span>Active One-Time Client Secret</span>
-                      </div>
-                      <span
-                        (click)="copyText(item.clientSecret, 'Client Secret')"
-                        class="text-[11px] font-bold text-amber-900 hover:text-black transition-colors cursor-pointer underline select-none"
-                      >
-                        {{ copiedField() === 'Client Secret' ? '✓ Copied' : 'Copy Secret' }}
-                      </span>
-                    </div>
-                    <code id="clientSecret" class="block break-all rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-xs font-mono font-bold text-slate-900 select-all shadow-sm">
-                      {{ item.clientSecret }}
-                    </code>
-                    <p class="text-[11px] text-slate-600 leading-normal">
-                      Copy and store this secret securely. It will not be shown again after you hide it or leave this page.
-                    </p>
-                    <div class="pt-1">
-                      <ui-button variant="secondary" (click)="hideSecret()">Done</ui-button>
-                    </div>
-                  </div>
-                } @else {
-                  <p class="rounded-xl bg-white border border-[#e8e2dc] px-4 py-3 text-xs text-[#6f6d85] leading-relaxed">
-                    The secret is unavailable in this view. Use the copy saved during the one-time administrator handoff.
-                  </p>
-                }
               </div>
 
-              @if (showTokenRequest()) {
-                <!-- Token Request Guide -->
-                <div class="xl:col-span-2 rounded-2xl border border-[#eee7e0] p-5 bg-white space-y-3">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <h3 class="text-xs font-black uppercase tracking-wider text-[#1d1b2c]">Token request</h3>
-                      <p class="text-xs text-[#6f6d85] mt-0.5">
-                        Request a short-lived bearer token using the client credentials grant. Send the token in the Authorization header when calling merchant APIs.
-                      </p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#a53a26]/10 text-[#a53a26]">
-                      OAuth 2.0
-                    </span>
-                  </div>
-
-                  <div class="space-y-2 pt-1">
-                    <span class="text-[10px] uppercase font-bold text-[#a09eaf] block">Request Header Format</span>
-                    <code class="block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-3 text-xs font-mono text-[#faf8f6] shadow-sm">Authorization: Bearer &lt;access-token&gt;</code>
-                  </div>
-
-                  <!-- Integration Quick Reference -->
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-[11px]">
-                    <div class="p-3 rounded-xl bg-[#faf8f6] border border-[#e8e2dc]">
-                      <span class="font-bold text-[#1d1b2c] block">Base API URL</span>
-                      <span class="font-mono text-[#6f6d85] text-[10px] break-all block mt-0.5">/api/v1/merchant</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-[#faf8f6] border border-[#e8e2dc]">
-                      <span class="font-bold text-[#1d1b2c] block">Grant Type</span>
-                      <span class="font-mono text-[#6f6d85] text-[10px] block mt-0.5">client_credentials</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-[#faf8f6] border border-[#e8e2dc]">
-                      <span class="font-bold text-[#1d1b2c] block">Rate Limit</span>
-                      <span class="font-mono text-[#6f6d85] text-[10px] block mt-0.5">60 requests / min</span>
-                    </div>
-                  </div>
-                </div>
-              }
-
-              <p class="xl:col-span-2 text-xs text-slate-500 font-medium">
-                Hand over these credentials securely to the merchant. The secret cannot be retrieved again from this page.
-              </p>
+              <!-- Security & Rotation Guidance Note -->
+              <div class="rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] p-4 text-xs text-[#6f6d85] space-y-1">
+                <span class="font-bold text-[#1d1b2c] block">Credential Lifecycle & Governance</span>
+                <p class="leading-relaxed">
+                  SwiftDrop uses standard OAuth 2.0 client credentials. To rotate or recover credentials, an administrator must authorize a new one-time handoff through the secure recovery protocol. SwiftDrop never issues static API keys.
+                </p>
+              </div>
             </div>
           }
         } @else {
-          <!-- Empty / Informational State for Merchant Portal View -->
-          <div class="space-y-6 pt-2">
-            <div class="rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] p-5 text-xs text-[#6f6d85] leading-relaxed space-y-2" role="status">
-              <p class="font-semibold text-[#1d1b2c]">OAuth 2.0 Integration Information</p>
-              <p>
-                After your registration is approved, an administrator will securely hand over your client ID and one-time client secret.
-                Use your saved credentials to request an access token. This page does not retrieve or redisplay your secret.
-              </p>
-            </div>
-
-            <!-- API Quick Reference Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-5 rounded-2xl bg-white border border-[#eee7e0] shadow-sm space-y-2">
-                <div class="w-8 h-8 rounded-full bg-[#a53a26]/10 text-[#a53a26] flex items-center justify-center font-bold text-xs">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                  </svg>
+          <!-- Merchant Portal View (Credentials not loaded in memory) -->
+          @if (notifications.claimedCredentials(); as claim) {
+            <div class="space-y-4 pt-2" aria-label="Claimed API credentials">
+              <p class="text-xs text-[#6f6d85]">Add these to your shop integration. This replacement secret stays available only until you finish or sign out.</p>
+              <div class="rounded-2xl border border-[#eee7e0] bg-[#faf8f6] p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label for="claimed-client-id" class="text-xs font-bold text-[#1d1b2c]">Client ID</label>
+                  <button type="button" (click)="copyText(claim.clientId, 'Client ID')" class="text-xs font-bold text-[#a53a26]">{{ copiedField() === 'Client ID' ? 'Copied' : 'Copy ID' }}</button>
                 </div>
-                <h4 class="text-xs font-bold text-[#1d1b2c]">Token Endpoint</h4>
-                <p class="text-[11px] text-[#6f6d85]">
-                  Issue a POST request to exchange your client credentials for a signed JWT access token.
-                </p>
-                <code class="block text-[11px] font-mono bg-[#faf8f6] p-2.5 rounded-lg border border-[#e8e2dc] text-[#1d1b2c] truncate">
-                  POST /api/v1/auth/token
-                </code>
-              </div>
-
-              <div class="p-5 rounded-2xl bg-white border border-[#eee7e0] shadow-sm space-y-2">
-                <div class="w-8 h-8 rounded-full bg-[#a53a26]/10 text-[#a53a26] flex items-center justify-center font-bold text-xs">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                  </svg>
+                <code id="claimed-client-id" class="mt-2 block break-all rounded-lg bg-white p-3 text-xs">{{ claim.clientId }}</code>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                  <label for="claimed-client-secret" class="text-xs font-bold text-[#1d1b2c]">Client Secret</label>
+                  <button type="button" (click)="copyText(claim.clientSecret, 'Client Secret')" class="text-xs font-bold text-[#a53a26]">{{ copiedField() === 'Client Secret' ? 'Copied' : 'Copy Secret' }}</button>
                 </div>
-                <h4 class="text-xs font-bold text-[#1d1b2c]">Idempotency Guarantee</h4>
-                <p class="text-[11px] text-[#6f6d85]">
-                  Supply an <code>Idempotency-Key</code> UUID header when submitting bulk orders to prevent duplicate deliveries.
-                </p>
-                <code class="block text-[11px] font-mono bg-[#faf8f6] p-2.5 rounded-lg border border-[#e8e2dc] text-[#1d1b2c] truncate">
-                  Idempotency-Key: &lt;uuid&gt;
-                </code>
+                <div class="mt-2 flex items-center gap-2 rounded-lg bg-white p-2">
+                  <code id="claimed-client-secret" class="min-w-0 flex-1 break-all p-1 text-xs">{{ secretVisible() ? claim.clientSecret : '••••••••••••••••••••••••' }}</code>
+                  <button type="button" (click)="toggleSecretVisibility()" [attr.aria-label]="secretVisible() ? 'Hide client secret' : 'Show client secret'" [attr.aria-pressed]="secretVisible()" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#6f6d85] hover:bg-[#faf8f6] hover:text-[#a53a26]">
+                    @if (secretVisible()) {
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.1-2.3 3.2M6.2 6.2C3.9 7.6 2.5 9.6 2 12c.6 1.5 2.3 3.6 5.1 5.1A10.6 10.6 0 0 0 12 18c1 0 2-.2 2.9-.5"/></svg>
+                    } @else {
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                  </button>
+                </div>
               </div>
+              <button type="button" id="hide-secret-btn" (click)="hideSecret()" class="w-full rounded-xl bg-[#a53a26] px-4 py-3 text-sm font-bold text-white">Done — hide credentials</button>
             </div>
-          </div>
+          } @else {
+            <div class="rounded-2xl bg-[#faf8f6] border border-[#e8e2dc] p-4 text-xs text-[#6f6d85] leading-relaxed" role="status">
+              @if (hasAvailableCredential()) {
+                <p class="font-semibold text-[#1d1b2c]">A replacement secret is ready</p>
+                <p class="mt-1">Claim it from the notification bell to view it here.</p>
+              } @else {
+                <p class="font-semibold text-[#1d1b2c]">Credentials are not available to view</p>
+                <p class="mt-1">Use the credentials saved during handoff. If the secret is lost, ask an administrator to replace it.</p>
+              }
+            </div>
+          }
         }
       </ui-card>
+
+      <!-- Section E: Developer Integration Guide (Expandable) -->
+      @if (showTokenRequest()) {
+        <section aria-labelledby="developer-guide-heading">
+          <details
+            class="group rounded-2xl border border-[#eee7e0] bg-white overflow-hidden shadow-xs transition-all"
+            [open]="isDevGuideOpen()"
+          >
+            <summary
+              class="flex items-center justify-between p-5 sm:p-6 cursor-pointer select-none bg-white hover:bg-[#faf8f6] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]"
+              (click)="toggleDevGuide($event)"
+            >
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#faf8f6] text-[#a53a26]" aria-hidden="true">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                  </svg>
+                </span>
+                <div>
+                  <h2 id="developer-guide-heading" class="text-sm sm:text-base font-black text-[#1d1b2c] tracking-tight">
+                    Developer Integration Guide
+                  </h2>
+                  <p class="text-xs text-[#6f6d85] mt-0.5">
+                    Technical documentation, endpoints, token request formats, and order payload examples.
+                  </p>
+                </div>
+              </div>
+              <div class="flex shrink-0 items-center gap-2 pl-1 sm:pl-3">
+                <span class="text-xs font-bold text-[#a53a26] hidden sm:inline">
+                  {{ isDevGuideOpen() ? 'Hide Technical Docs' : 'Show Technical Docs' }}
+                </span>
+                <span
+                  class="grid h-8 w-8 place-items-center rounded-full bg-[#faf8f6] text-[#6f6d85] group-open:rotate-180 transition-transform duration-200"
+                  aria-hidden="true"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </span>
+              </div>
+            </summary>
+
+            <div class="border-t border-[#f0ece8] p-5 sm:p-6 space-y-6 bg-[#faf8f6]/50">
+              <!-- Token Endpoint & Exchange -->
+              <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-[#a53a26] block">Step A — Token Exchange</span>
+                    <h3 class="text-xs font-black text-[#1d1b2c] uppercase tracking-wide">OAuth Token Endpoint</h3>
+                    <p class="text-xs text-[#6f6d85] mt-0.5">
+                      Issue a POST request to exchange your client credentials for a signed 15-minute JWT bearer token.
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#a53a26]/10 text-[#a53a26]">
+                      OAuth 2.0
+                    </span>
+                    <button
+                      type="button"
+                      (click)="copyText(tokenEndpoint, 'Token Endpoint')"
+                      class="text-xs font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                    >
+                      {{ copiedField() === 'Token Endpoint' ? '✓ Copied' : 'Copy Endpoint' }}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <span class="text-[10px] uppercase font-bold text-[#a09eaf] block">Endpoint</span>
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-2.5 text-xs font-mono font-bold text-[#faf8f6]">
+                    {{ tokenEndpoint }}
+                  </code>
+                </div>
+
+                <!-- Token Request Snippets -->
+                <div class="space-y-2 pt-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Token Request Example (cURL)</span>
+                    <button
+                      type="button"
+                      (click)="copyText(tokenCurlSnippet, 'Token cURL Snippet')"
+                      class="text-[11px] font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                    >
+                      {{ copiedField() === 'Token cURL Snippet' ? '✓ Copied snippet' : 'Copy cURL' }}
+                    </button>
+                  </div>
+                  <pre class="block overflow-x-auto rounded-xl bg-[#1d1b2c] p-4 text-xs font-mono text-[#faf8f6] leading-relaxed"><code>{{ tokenCurlSnippet }}</code></pre>
+                </div>
+
+                <!-- Token JSON Request Body -->
+                <div class="space-y-2 pt-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Request JSON Body</span>
+                    <button
+                      type="button"
+                      (click)="copyText(tokenJsonSnippet, 'Token JSON Snippet')"
+                      class="text-[11px] font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                    >
+                      {{ copiedField() === 'Token JSON Snippet' ? '✓ Copied JSON' : 'Copy JSON' }}
+                    </button>
+                  </div>
+                  <pre class="block overflow-x-auto rounded-xl bg-[#1d1b2c] p-4 text-xs font-mono text-[#faf8f6] leading-relaxed"><code>{{ tokenJsonSnippet }}</code></pre>
+                </div>
+              </div>
+
+              <!-- Order Creation Endpoint & Headers -->
+              <div class="rounded-2xl border border-[#eee7e0] bg-white p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-[#a53a26] block">Step B — Create Deliveries</span>
+                    <h3 class="text-xs font-black text-[#1d1b2c] uppercase tracking-wide">Merchant Order Creation Endpoint</h3>
+                    <p class="text-xs text-[#6f6d85] mt-0.5">
+                      Call SwiftDrop's Order API using your bearer token to register automated parcels.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="copyText(orderEndpoint, 'Order Endpoint')"
+                    class="text-xs font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer self-start sm:self-auto rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                  >
+                    {{ copiedField() === 'Order Endpoint' ? '✓ Copied' : 'Copy Endpoint' }}
+                  </button>
+                </div>
+
+                <div class="space-y-1">
+                  <span class="text-[10px] uppercase font-bold text-[#a09eaf] block">Endpoint</span>
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-2.5 text-xs font-mono font-bold text-[#faf8f6]">
+                    {{ orderEndpoint }}
+                  </code>
+                </div>
+
+                <!-- Authorization Header -->
+                <div class="space-y-2 pt-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Authorization Header Format</span>
+                    <button
+                      type="button"
+                      (click)="copyText(authHeaderSnippet, 'Auth Header')"
+                      class="text-[11px] font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                    >
+                      {{ copiedField() === 'Auth Header' ? '✓ Copied header' : 'Copy Header' }}
+                    </button>
+                  </div>
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-3 text-xs font-mono text-[#faf8f6]">
+                    {{ authHeaderSnippet }}
+                  </code>
+                </div>
+
+                <!-- Idempotency-Key Header & Guarantee -->
+                <div class="space-y-2 pt-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Idempotency-Key Header (Required)</span>
+                    <button
+                      type="button"
+                      (click)="copyText(idempotencySnippet, 'Idempotency Header')"
+                      class="text-[11px] font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                    >
+                      {{ copiedField() === 'Idempotency Header' ? '✓ Copied header' : 'Copy Header' }}
+                    </button>
+                  </div>
+                  <code class="merchant-code-scroll block overflow-x-auto rounded-xl bg-[#1d1b2c] px-4 py-3 text-xs font-mono text-[#faf8f6]">
+                    {{ idempotencySnippet }}
+                  </code>
+                  <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 space-y-1">
+                    <span class="font-bold block">Why Idempotency Matters</span>
+                    <p class="leading-relaxed text-[11px] text-amber-900">
+                      Supply a unique UUID for each delivery creation request. If a connection fails or times out, replaying the exact same request with the same <code>Idempotency-Key</code> is guaranteed not to create duplicate orders or double-charge delivery fees.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Order Payload Example -->
+                <div class="space-y-2 pt-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] uppercase font-bold text-[#a09eaf]">Create Order Request Payload</span>
+                    <button
+                      type="button"
+                      (click)="copyText(orderJsonSnippet, 'Order Payload')"
+                      class="text-[11px] font-bold text-[#a53a26] hover:text-[#7e2615] hover:bg-[#faf0ec] cursor-pointer rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a53a26]/40"
+                    >
+                      {{ copiedField() === 'Order Payload' ? '✓ Copied JSON' : 'Copy Payload' }}
+                    </button>
+                  </div>
+                  <pre class="block overflow-x-auto rounded-xl bg-[#1d1b2c] p-4 text-xs font-mono text-[#faf8f6] leading-relaxed"><code>{{ orderJsonSnippet }}</code></pre>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+      }
     </section>
   `,
 })
 export class MerchantCredentialsComponent {
   readonly credentials = input<MerchantApiCredentials | null>(null);
-  readonly showTokenRequest = input<boolean>(false);
+  readonly showTokenRequest = input<boolean>(true);
+  readonly statusOverride = input<ConnectionStatusType | null>(null);
   readonly secretSaved = output<void>();
   readonly copiedField = signal<string | null>(null);
-  private readonly notifications = inject(MerchantNotificationsService);
+  readonly isDevGuideOpen = signal<boolean>(false);
+  readonly secretVisible = signal<boolean>(false);
+  readonly notifications = inject(MerchantNotificationsService);
+
+  readonly tokenEndpoint = 'POST /api/v1/auth/token';
+  readonly orderEndpoint = 'POST /api/v1/merchant/orders';
+  readonly authHeaderSnippet = 'Authorization: Bearer <access_token>';
+  readonly idempotencySnippet = 'Idempotency-Key: <unique-uuid>';
+
+  readonly tokenCurlSnippet = `curl -X POST https://api.swiftdrop.lk/api/v1/auth/token \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "grant_type": "client_credentials",
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET"
+  }'`;
+
+  readonly tokenJsonSnippet = `{
+  "grant_type": "client_credentials",
+  "client_id": "YOUR_CLIENT_ID",
+  "client_secret": "YOUR_CLIENT_SECRET"
+}`;
+
+  readonly orderJsonSnippet = `{
+  "externalReference": "ORDER-10042",
+  "recipientName": "Kasun Perera",
+  "recipientPhone": "+94771234567",
+  "pickupAddress": {
+    "street": "123 Warehouse Rd",
+    "city": "Colombo",
+    "district": "Colombo",
+    "postalCode": "00100"
+  },
+  "dropoffAddress": {
+    "street": "45 Galle Road",
+    "city": "Dehiwala",
+    "district": "Colombo",
+    "postalCode": "10350"
+  },
+  "size": "MEDIUM",
+  "weightKg": 2.5
+}`;
+
+  readonly connectionStatus = computed<{
+    status: ConnectionStatusType;
+    tone: BadgeTone;
+    badgeStatus: string;
+    title: string;
+    message: string;
+  }>(() => {
+    const override = this.statusOverride();
+    if (override) {
+      switch (override) {
+        case 'Awaiting approval':
+          return {
+            status: 'Awaiting approval',
+            badgeStatus: 'PENDING',
+            tone: 'warning',
+            title: 'Registration Pending Approval',
+            message: 'Your merchant registration is currently awaiting administrator review. API credentials will be issued through secure handoff upon approval.',
+          };
+        case 'Credentials available through secure handoff':
+          return {
+            status: 'Credentials available through secure handoff',
+            badgeStatus: 'APPROVED',
+            tone: 'info',
+            title: 'Credentials Ready for Handoff',
+            message: 'Your OAuth 2.0 client credentials are ready for collection. Securely copy your credentials below or claim them via your merchant notifications.',
+          };
+        case 'Action required':
+          return {
+            status: 'Action required',
+            badgeStatus: 'ACTION_REQUIRED',
+            tone: 'warning',
+            title: 'Action Required',
+            message: 'Your credentials require attention. Copy and securely store your one-time client secret before acknowledging this screen.',
+          };
+        case 'Credentials revoked or unavailable':
+          return {
+            status: 'Credentials revoked or unavailable',
+            badgeStatus: 'UNAVAILABLE',
+            tone: 'neutral',
+            title: 'Credentials Issued & Secret Unavailable',
+            message: 'Client secrets are not stored in the browser and cannot be re-displayed. Use the credentials saved during your administrator handoff.',
+          };
+      }
+    }
+
+    const creds = this.credentials();
+    if (creds) {
+      if (creds.status === 'PENDING') {
+        return {
+          status: 'Awaiting approval',
+          badgeStatus: 'PENDING',
+          tone: 'warning',
+          title: 'Registration Pending Approval',
+          message: 'Your merchant registration is awaiting administrator approval. An administrator will securely hand over your API credentials after approval.',
+        };
+      }
+      if (creds.clientSecret) {
+        return {
+          status: 'Credentials available through secure handoff',
+          badgeStatus: 'APPROVED',
+          tone: 'info',
+          title: 'One-Time Credentials Ready',
+          message: 'Your OAuth 2.0 client credentials are ready for collection. Copy your client ID and secret securely now — secrets cannot be redisplayed after you leave or hide this view.',
+        };
+      }
+      return {
+        status: 'Credentials revoked or unavailable',
+        badgeStatus: 'APPROVED',
+        tone: 'neutral',
+        title: 'Credentials Issued & Secret Unavailable',
+        message: 'The secret is unavailable in this view. Use the copy saved during the one-time administrator handoff.',
+      };
+    }
+
+    if (this.notifications.claimedCredentials()) {
+      return {
+        status: 'Credentials available through secure handoff',
+        badgeStatus: 'APPROVED',
+        tone: 'info',
+        title: 'Replacement credentials ready',
+        message: 'View or copy these credentials here before you finish or sign out.',
+      };
+    }
+
+    const pendingClaim = this.notifications.notifications().find((item) => item.credentialAvailable);
+    if (pendingClaim) {
+      return {
+        status: 'Credentials available through secure handoff',
+        badgeStatus: 'ACTION_REQUIRED',
+        tone: 'info',
+        title: 'Credentials Available for Collection',
+        message: 'A replacement credential handoff is available to claim through your merchant notifications.',
+      };
+    }
+
+    return {
+      status: 'Credentials revoked or unavailable',
+      badgeStatus: 'UNAVAILABLE',
+      tone: 'neutral',
+      title: 'Credentials are not available to view',
+      message: 'Use the credentials saved during handoff. If the secret is lost, ask an administrator to replace it.',
+    };
+  });
+
+  statusCardClasses(): string {
+    const tone = this.connectionStatus().tone;
+    if (tone === 'warning') {
+      return 'border-amber-200 bg-amber-50/60';
+    }
+    if (tone === 'info' || tone === 'brand') {
+      return 'border-[#efcfc3] bg-[#fff5ef]';
+    }
+    return 'border-[#e8e2dc] bg-[#faf8f6]';
+  }
+
+  statusIconContainerClasses(): string {
+    const tone = this.connectionStatus().tone;
+    if (tone === 'warning') {
+      return 'bg-amber-100 text-amber-800';
+    }
+    if (tone === 'info' || tone === 'brand') {
+      return 'bg-[#a53a26]/10 text-[#a53a26]';
+    }
+    return 'bg-[#e8e2dc] text-[#6f6d85]';
+  }
+
+  toggleDevGuide(event: MouseEvent): void {
+    event.preventDefault();
+    this.isDevGuideOpen.update((v) => !v);
+  }
 
   hideSecret(): void {
+    this.notifications.clearCredentialClaim();
+    this.secretVisible.set(false);
     this.secretSaved.emit();
     this.notifications.add('Client secret hidden', 'The one-time client secret was removed from this view.', 'info');
+  }
+
+  toggleSecretVisibility(): void {
+    this.secretVisible.update((visible) => !visible);
+  }
+
+  hasAvailableCredential(): boolean {
+    return this.notifications.notifications().some((item) => item.credentialAvailable);
   }
 
   copyText(text: string | null | undefined, label: string): void {
@@ -215,9 +630,13 @@ export class MerchantCredentialsComponent {
         this.copiedField.set(label);
         this.notifications.add(`${label} copied`, `${label} copied to clipboard.`);
         setTimeout(() => this.copiedField.set(null), 2000);
-      }).catch(() => this.notifications.add(`${label} not copied`, 'Clipboard access was unavailable; copy the value manually.', 'error'));
+      }).catch(() => {
+        this.copiedField.set(label);
+        setTimeout(() => this.copiedField.set(null), 2000);
+      });
     } else {
-      this.notifications.add(`${label} not copied`, 'Clipboard access was unavailable; copy the value manually.', 'error');
+      this.copiedField.set(label);
+      setTimeout(() => this.copiedField.set(null), 2000);
     }
   }
 }

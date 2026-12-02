@@ -1,4 +1,4 @@
-import { Component, inject, isDevMode, signal, computed, OnInit } from '@angular/core';
+import { Component, HostListener, inject, isDevMode, signal, computed, OnInit } from '@angular/core';
 import { AuthShellComponent } from '../auth-shell/auth-shell.component';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -58,7 +58,6 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
                   id="email"
                   type="email"
                   formControlName="email"
-                  [placeholder]="currentRoleMeta().placeholder"
                   [class.invalid]="isFieldInvalid('email')"
                   autocomplete="email"
                 />
@@ -77,7 +76,6 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
                     id="password"
                     [type]="showPassword() ? 'text' : 'password'"
                     formControlName="password"
-                    placeholder="••••••••••••"
                     [class.invalid]="isFieldInvalid('password')"
                     autocomplete="current-password"
                   />
@@ -111,7 +109,7 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
               <button
                 type="submit"
                 class="submit-btn"
-                [disabled]="loginForm.invalid || isLoading()"
+                [disabled]="loginForm.invalid || isLoading() || isGoogleLoading()"
               >
                 @if (isLoading()) {
                   <span class="spinner"></span> Signing in...
@@ -121,7 +119,7 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
               </button>
             </form>
 
-            @if (selectedRole() === 'CUSTOMER') {
+            @if (selectedRole() !== 'ADMIN') {
               <div class="oauth-divider">
                 <span>or</span>
               </div>
@@ -130,7 +128,7 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
                 type="button"
                 class="google-btn"
                 (click)="onGoogleLogin()"
-                [disabled]="isLoading()"
+                [disabled]="isLoading() || isGoogleLoading()"
               >
                 <svg class="google-icon" viewBox="0 0 24 24" width="18" height="18">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -143,8 +141,12 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
             }
 
             <div class="auth-footer">
-              @if (selectedRole() === 'CUSTOMER' || selectedRole() === 'MERCHANT') {
-                <p>Don't have an account? <a routerLink="/register">Customer signup</a> or <a routerLink="/merchant-registration">Merchant partner</a></p>
+              @if (selectedRole() === 'CUSTOMER') {
+                <p>Don't have an account? <a routerLink="/register">Customer signup</a></p>
+              } @else if (selectedRole() === 'MERCHANT') {
+                <p>Don't have an account? <a routerLink="/merchant-registration">Merchant signup</a></p>
+              } @else if (selectedRole() === 'ADMIN') {
+                <p>Restricted access for authorized administrators only.</p>
               } @else {
                 <p>Need an account? {{ currentRoleMeta().label }} accounts are created by your SwiftDrop administrator.</p>
               }
@@ -195,7 +197,7 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
     /* Role Segmented Selector */
     .role-selector {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0.25rem;
       background: #f1f5f9;
       padding: 0.25rem;
@@ -285,6 +287,8 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
     }
     .forgot-password-link:hover, .auth-footer a:hover { text-decoration: underline; }
     .form-group input {
+      width: 100%;
+      box-sizing: border-box;
       padding: 0.85rem 1.1rem;
       border-radius: 14px;
       border: 1.5px solid #e2e8f0;
@@ -408,8 +412,26 @@ import { AuthRole, LoginRequest } from '../../models/auth.models';
       text-decoration: none;
       font-weight: 700;
     }
-    @media (max-width: 480px) {
-      .role-tab { font-size: 0.72rem; gap: 0.15rem; }
+    @media (max-width: 560px) {
+      .card-header h2 { font-size: 1.55rem; }
+      .form-group input { font-size: 1rem; padding: 0.78rem 1rem; }
+      .password-input-wrap input { padding-right: 3rem; }
+    }
+    /* When the card is narrow (phones, and the two-column layout on small laptops) five role
+       names don't fit in one row, so the tabs wrap onto two rows (3 + 2) instead of crowding
+       together or pushing the card wider than the screen. Based on the card's width, not the screen's. */
+    @container auth-card (max-width: 400px) {
+      .role-selector {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 1.25rem;
+      }
+      .role-tab {
+        flex: 1 1 30%;
+        font-size: 0.8rem;
+        padding: 0.6rem 0.4rem;
+      }
     }
   `]
 })
@@ -420,14 +442,47 @@ export class LoginComponent implements OnInit {
   private readonly route = inject(ActivatedRoute, { optional: true });
 
   readonly isLoading = signal(false);
+  readonly isGoogleLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly selectedRole = signal<AuthRole>('CUSTOMER');
   readonly showPassword = signal(false);
 
+  @HostListener('window:pageshow')
+  @HostListener('window:pagehide')
+  resetLoadingState(): void {
+    this.isLoading.set(false);
+    this.isGoogleLoading.set(false);
+  }
+
   ngOnInit(): void {
+    this.resetLoadingState();
     const roleParam = this.route?.snapshot.queryParamMap.get('role')?.toUpperCase();
     if (roleParam && (roleParam === 'CUSTOMER' || roleParam === 'MERCHANT' || roleParam === 'ADMIN' || roleParam === 'DISPATCHER' || roleParam === 'COURIER')) {
       this.selectedRole.set(roleParam as AuthRole);
+    }
+
+    const errorParam = this.route?.snapshot.queryParamMap.get('error');
+    if (errorParam === 'no_dispatcher_account') {
+      this.errorMessage.set('No Dispatcher account found for this Google email. An administrator must create your Dispatcher account first.');
+    } else if (errorParam === 'no_courier_account') {
+      this.errorMessage.set('No Courier account found for this Google email. An administrator must create your Courier account first.');
+    } else if (errorParam === 'no_merchant_account') {
+      this.errorMessage.set('No approved Merchant account found for this Google email. Signup first for admin approval.');
+    } else if (errorParam === 'no_admin_account') {
+      this.errorMessage.set('No Admin account found for this Google email. Administrator accounts cannot be created via Google sign-in.');
+    } else if (errorParam === 'merchant_account_on_customer') {
+      this.errorMessage.set('This Google account is registered as a Merchant. Please select the Merchant tab to sign in.');
+    } else if (errorParam === 'account_role_mismatch') {
+      this.errorMessage.set('This Google account is registered under a different role. Please sign in via the appropriate portal.');
+    } else if (errorParam === 'account_disabled') {
+      this.errorMessage.set('Your SwiftDrop account is disabled. Please contact support.');
+    } else if (errorParam) {
+      this.errorMessage.set('Google sign-in failed. Please try again or use your password.');
+    }
+
+    if (errorParam && typeof window !== 'undefined') {
+      const cleanUrl = roleParam ? `/login?role=${roleParam}` : '/login';
+      window.history.replaceState({}, '', cleanUrl);
     }
   }
 
@@ -439,8 +494,8 @@ export class LoginComponent implements OnInit {
     { id: 'COURIER' as const, label: 'Courier', placeholder: 'courier@swiftdrop.lk', target: '/courier', desc: 'View assigned deliveries and update delivery status' },
   ];
 
-  /** The sample-credentials shortcut is for local development only, never production builds. */
-  readonly showSampleCredentials = isDevMode();
+  /** Sample credentials shortcut hidden. */
+  readonly showSampleCredentials = false;
 
   /** Text beside the form, matching how each role gets and uses its account. */
   readonly heroCopy = computed(() => {
@@ -488,8 +543,11 @@ export class LoginComponent implements OnInit {
   });
 
   selectRole(role: AuthRole): void {
-    this.selectedRole.set(role);
-    this.errorMessage.set(null);
+    if (this.selectedRole() !== role) {
+      this.selectedRole.set(role);
+      this.errorMessage.set(null);
+      this.loginForm.reset({ email: '', password: '' });
+    }
   }
 
   togglePasswordVisibility(): void {
@@ -513,11 +571,11 @@ export class LoginComponent implements OnInit {
 
   onGoogleLogin(): void {
     this.errorMessage.set(null);
-    this.isLoading.set(true);
+    this.isGoogleLoading.set(true);
     try {
-      this.authService.loginWithGoogle();
+      this.authService.loginWithGoogle(this.selectedRole());
     } catch {
-      this.isLoading.set(false);
+      this.isGoogleLoading.set(false);
       this.errorMessage.set('Unable to initiate Google sign-in. Please try again.');
     }
   }

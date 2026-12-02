@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { UserAvatarsService } from 'shared-auth';
+import { AvatarComponent } from 'ui';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
@@ -28,7 +30,7 @@ interface HomeResults {
 @Component({
   selector: 'app-dispatch',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AvatarComponent],
   template: `
     <div class="space-y-7">
 
@@ -92,18 +94,18 @@ interface HomeResults {
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             <!-- Hero Card 1: Active In-Queue Card with 3D Isometric Graphic -->
             <div
-              class="hero-summary-card bg-white rounded-3xl p-6 sm:p-7 border border-[#eee7e0] shadow-sm flex flex-col justify-between relative overflow-hidden space-y-6"
+              class="hero-summary-card bg-white rounded-3xl p-5 sm:p-7 border border-[#eee7e0] shadow-sm flex flex-col justify-between relative overflow-hidden space-y-6"
             >
-              <div class="flex items-start justify-between relative z-10">
-                <div>
+              <div class="flex items-start justify-between relative z-10 gap-3">
+                <div class="min-w-0">
                   <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26] block mb-1">
                     DISPATCH QUEUE OVERVIEW
                   </span>
-                  <div class="flex items-baseline">
-                    <span class="text-5xl font-black text-[#1d1b2c] tracking-tight">
+                  <div class="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                    <span class="text-4xl sm:text-5xl font-black text-[#1d1b2c] tracking-tight">
                       {{ dispatchService.unassignedCount() }}
                     </span>
-                    <span class="text-sm font-bold text-[#6f6d85] ml-2">in queue awaiting assignment</span>
+                    <span class="text-xs sm:text-sm font-bold text-[#6f6d85]">in queue awaiting assignment</span>
                   </div>
                   <p class="text-xs text-[#6f6d85] font-medium mt-3 max-w-xs leading-relaxed">
                     <strong class="text-[#1d1b2c]">{{ dispatchService.totalWorkloadActive() }} deliveries active</strong> across
@@ -112,7 +114,7 @@ interface HomeResults {
                 </div>
 
                 <!-- 3D Isometric Parcels Graphic (Terracotta & White Cubes) -->
-                <div class="relative w-28 h-28 flex-shrink-0 -mt-2 -mr-1">
+                <div class="relative w-20 h-20 sm:w-28 sm:h-28 flex-shrink-0 -mt-2 -mr-1">
                   <svg class="w-full h-full drop-shadow-md" viewBox="0 0 160 140" fill="none">
                     <g transform="translate(68, 15)">
                       <polygon points="40,0 80,20 40,40 0,20" fill="#a53a26" />
@@ -129,12 +131,12 @@ interface HomeResults {
               </div>
 
               <!-- Quick Launch Buttons in Hero Card 1 -->
-              <div class="flex flex-wrap items-center gap-3 pt-2 relative z-10">
+              <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2 relative z-10">
                 <button
                   type="button"
                   id="home-review-queue-btn"
                   (click)="setTab('queue')"
-                  class="px-5 py-2.5 rounded-full bg-[#a53a26] hover:bg-[#7e2615] text-white font-bold text-xs transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer flex items-center gap-2"
+                  class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-full bg-[#a53a26] hover:bg-[#7e2615] text-white font-bold text-xs transition-all shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer flex items-center gap-2"
                 >
                   <span>Review Queue ({{ dispatchService.unassignedCount() }})</span>
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
@@ -143,7 +145,7 @@ interface HomeResults {
                   type="button"
                   id="home-courier-workloads-btn"
                   (click)="setTab('workload')"
-                  class="px-5 py-2.5 rounded-full border border-[#a53a26] text-[#a53a26] hover:bg-[#faf6f0] font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5"
+                  class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-full border border-[#a53a26] text-[#a53a26] hover:bg-[#faf6f0] font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   <span>Courier Workloads</span>
@@ -153,7 +155,7 @@ interface HomeResults {
 
             <!-- Hero Card 2: Operations Monitor (Terracotta Card #a53a26) -->
             <div
-              class="hero-track-card bg-[#a53a26] rounded-3xl p-6 sm:p-7 text-white shadow-md shadow-[#a53a26]/20 flex flex-col justify-between space-y-6"
+              class="hero-track-card bg-[#a53a26] rounded-3xl p-5 sm:p-7 text-white shadow-md shadow-[#a53a26]/20 flex flex-col justify-between space-y-6"
             >
               <div>
                 <span class="text-[10px] font-black uppercase tracking-widest text-white/70 block mb-1">
@@ -168,18 +170,18 @@ interface HomeResults {
               </div>
 
               <!-- Fleet & Failed Delivery Metrics (3 Interactive Buttons) -->
-              <div class="grid grid-cols-3 gap-2.5 pt-1">
+              <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 pt-1">
                 <button
                   type="button"
                   id="home-online-couriers-btn"
                   (click)="setTab('workload')"
-                  class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all rounded-2xl p-3 text-center border border-white/10 cursor-pointer group"
+                  class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all rounded-2xl p-2 sm:p-3 text-center border border-white/10 cursor-pointer group"
                   title="View Online Couriers"
                 >
-                  <p class="text-[10px] font-bold uppercase tracking-wider text-white/70 group-hover:text-white transition-colors">
+                  <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white/70 group-hover:text-white transition-colors truncate">
                     Online Couriers
                   </p>
-                  <p class="text-xl font-black text-white mt-0.5">
+                  <p class="text-base sm:text-xl font-black text-white mt-0.5 truncate">
                     {{ dispatchService.availableCouriersCount() }}/{{ dispatchService.couriers().length }}
                   </p>
                 </button>
@@ -187,13 +189,13 @@ interface HomeResults {
                   type="button"
                   id="home-active-load-btn"
                   (click)="setTab('workload')"
-                  class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all rounded-2xl p-3 text-center border border-white/10 cursor-pointer group"
+                  class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all rounded-2xl p-2 sm:p-3 text-center border border-white/10 cursor-pointer group"
                   title="View Active Deliveries"
                 >
-                  <p class="text-[10px] font-bold uppercase tracking-wider text-white/70 group-hover:text-white transition-colors">
+                  <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white/70 group-hover:text-white transition-colors truncate">
                     Active Load
                   </p>
-                  <p class="text-xl font-black text-white mt-0.5">
+                  <p class="text-base sm:text-xl font-black text-white mt-0.5 truncate">
                     {{ dispatchService.totalWorkloadActive() }}
                   </p>
                 </button>
@@ -201,13 +203,13 @@ interface HomeResults {
                   type="button"
                   id="home-failed-parcels-btn"
                   (click)="setTab('failed')"
-                  class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all rounded-2xl p-3 text-center border border-white/10 cursor-pointer group"
+                  class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all rounded-2xl p-2 sm:p-3 text-center border border-white/10 cursor-pointer group"
                   title="View Failed Deliveries"
                 >
-                  <p class="text-[10px] font-bold uppercase tracking-wider text-white/70 group-hover:text-white transition-colors">
+                  <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white/70 group-hover:text-white transition-colors truncate">
                     Failed Parcels
                   </p>
-                  <p class="text-xl font-black text-white mt-0.5">
+                  <p class="text-base sm:text-xl font-black text-white mt-0.5 truncate">
                     {{ dispatchService.totalFailedCount() }}
                   </p>
                 </button>
@@ -216,21 +218,21 @@ interface HomeResults {
           </div>
 
           <!-- Regional Logistics & Pricing Configuration (Space-Efficient 2-Box Row) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pt-1">
             <!-- Delivery Zones Box -->
             <a
               routerLink="/dispatch/zones"
               id="home-delivery-zones-btn"
-              class="bg-white rounded-3xl p-6 border border-[#eee7e0] shadow-xs hover:border-[#a53a26]/40 hover:shadow-md transition-all cursor-pointer group flex items-center justify-between gap-4 no-underline"
+              class="bg-white rounded-3xl p-5 sm:p-6 border border-[#eee7e0] shadow-xs hover:border-[#a53a26]/40 hover:shadow-md transition-all cursor-pointer group flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-underline"
               title="Configure Delivery Zones"
             >
-              <div class="flex items-center gap-4 min-w-0">
-                <div class="w-12 h-12 rounded-2xl bg-[#faf8f6] border border-[#f0ebe5] flex items-center justify-center text-[#a53a26] group-hover:scale-105 transition-transform shrink-0">
-                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+              <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#faf8f6] border border-[#f0ebe5] flex items-center justify-center text-[#a53a26] group-hover:scale-105 transition-transform shrink-0">
+                  <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
                 </div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <h3 class="text-base font-black text-[#1d1b2c] group-hover:text-[#a53a26] transition-colors truncate">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-black text-[#1d1b2c] group-hover:text-[#a53a26] transition-colors truncate">
                       Delivery Zones
                     </h3>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#faf8f6] text-[#a53a26] border border-[#f0ebe5]">
@@ -242,7 +244,7 @@ interface HomeResults {
                   </p>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#faf8f6] group-hover:bg-[#a53a26] text-[#a53a26] group-hover:text-white border border-[#f0ebe5] group-hover:border-[#a53a26] text-xs font-bold transition-all shrink-0">
+              <div class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#faf8f6] group-hover:bg-[#a53a26] text-[#a53a26] group-hover:text-white border border-[#f0ebe5] group-hover:border-[#a53a26] text-xs font-bold transition-all shrink-0 w-full sm:w-auto">
                 <span>Configure</span>
                 <span class="group-hover:translate-x-0.5 transition-transform"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
               </div>
@@ -252,16 +254,16 @@ interface HomeResults {
             <a
               routerLink="/dispatch/pricing"
               id="home-pricing-rules-btn"
-              class="bg-white rounded-3xl p-6 border border-[#eee7e0] shadow-xs hover:border-[#a53a26]/40 hover:shadow-md transition-all cursor-pointer group flex items-center justify-between gap-4 no-underline"
+              class="bg-white rounded-3xl p-5 sm:p-6 border border-[#eee7e0] shadow-xs hover:border-[#a53a26]/40 hover:shadow-md transition-all cursor-pointer group flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-underline"
               title="Configure Pricing Rules"
             >
-              <div class="flex items-center gap-4 min-w-0">
-                <div class="w-12 h-12 rounded-2xl bg-[#faf8f6] border border-[#f0ebe5] flex items-center justify-center text-[#a53a26] group-hover:scale-105 transition-transform shrink-0">
-                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#faf8f6] border border-[#f0ebe5] flex items-center justify-center text-[#a53a26] group-hover:scale-105 transition-transform shrink-0">
+                  <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                 </div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <h3 class="text-base font-black text-[#1d1b2c] group-hover:text-[#a53a26] transition-colors truncate">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-black text-[#1d1b2c] group-hover:text-[#a53a26] transition-colors truncate">
                       Pricing Rules
                     </h3>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#faf8f6] text-[#a53a26] border border-[#f0ebe5]">
@@ -273,7 +275,7 @@ interface HomeResults {
                   </p>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#faf8f6] group-hover:bg-[#a53a26] text-[#a53a26] group-hover:text-white border border-[#f0ebe5] group-hover:border-[#a53a26] text-xs font-bold transition-all shrink-0">
+              <div class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#faf8f6] group-hover:bg-[#a53a26] text-[#a53a26] group-hover:text-white border border-[#f0ebe5] group-hover:border-[#a53a26] text-xs font-bold transition-all shrink-0 w-full sm:w-auto">
                 <span>Configure</span>
                 <span class="group-hover:translate-x-0.5 transition-transform"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
               </div>
@@ -287,13 +289,13 @@ interface HomeResults {
         <div *ngIf="activeTab() === 'queue'" class="space-y-7 animate-fade-in">
 
           <!-- Queue Operations Data Card -->
-          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 lg:p-8 shadow-xs space-y-6">
             <!-- Header Row with Tools -->
-            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#f4efe9] pb-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#f4efe9] pb-5">
               <p id="queue-summary" class="text-sm font-bold text-[#1d1b2c]">{{ filteredParcels().length }} <span class="font-medium text-[#6f6d85]">{{ filteredParcels().length === 1 ? 'parcel awaiting assignment' : 'parcels awaiting assignment' }}</span></p>
 
               <!-- Queue tools: search + zone + select all -->
-              <div class="flex flex-wrap items-center gap-2.5 lg:justify-end">
+              <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 lg:justify-end">
                 <div class="relative w-full sm:w-60">
                   <svg class="w-4 h-4 text-[#a09eaf] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -310,7 +312,7 @@ interface HomeResults {
                   />
                 </div>
 
-                <div class="relative w-full sm:w-56">
+                <div class="relative w-full sm:w-52">
                   <select
                     id="queue-zone-filter"
                     [ngModel]="selectedZone()"
@@ -328,7 +330,31 @@ interface HomeResults {
                   </svg>
                 </div>
 
-                <label class="inline-flex items-center gap-2 px-4 cursor-pointer hover:bg-[#f3eee9] h-10 rounded-full border border-[#e8e2dc] bg-[#faf8f6] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] transition-colors">
+                <!-- Booking date filter (contract: GET /api/v1/dispatch/parcels?date=YYYY-MM-DD) -->
+                <div class="relative w-full sm:w-auto flex items-center gap-1">
+                  <input
+                    type="date"
+                    id="queue-date-filter"
+                    [value]="selectedDate()"
+                    (change)="onQueueDateChange($any($event.target).value)"
+                    aria-label="Filter by booking date"
+                    title="Booking date"
+                    class="w-full sm:w-44 px-4 h-10 rounded-full border border-[#e8e2dc] bg-[#faf8f6] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] transition-colors"
+                  />
+                  <button
+                    *ngIf="selectedDate()"
+                    type="button"
+                    id="queue-date-clear"
+                    (click)="onQueueDateChange('')"
+                    aria-label="Clear date filter"
+                    title="Clear date filter"
+                    class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs text-[#6f6d85] hover:bg-[#f3eee9] hover:text-[#a53a26] transition-colors cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <label class="inline-flex items-center justify-between sm:justify-start gap-2 px-4 cursor-pointer hover:bg-[#f3eee9] h-10 rounded-full border border-[#e8e2dc] bg-[#faf8f6] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] transition-colors">
                   <input
                     type="checkbox"
                     id="select-all-queue-checkbox"
@@ -342,9 +368,9 @@ interface HomeResults {
             </div>
 
             <!-- Bulk Assign Action Bar -->
-            <div *ngIf="selectedParcelIds().size > 0" class="bg-[#fff8f5] border border-[#fcd9cf] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
+            <div *ngIf="selectedParcelIds().size > 0" class="bg-[#fff8f5] border border-[#fcd9cf] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 animate-fade-in">
               <div class="flex items-center gap-3">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#a53a26] text-white font-black text-sm shadow-sm">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#a53a26] text-white font-black text-sm shadow-sm shrink-0">
                   {{ selectedParcelIds().size }}
                 </span>
                 <div>
@@ -353,12 +379,12 @@ interface HomeResults {
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
                 <select
                   id="bulk-courier-select"
                   [ngModel]="bulkCourierId()"
                   (ngModelChange)="bulkCourierId.set($event)"
-                  class="px-3 py-1.5 rounded-xl border border-[#fcd9cf] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#a53a26] bg-white text-[#1d1b2c]"
+                  class="w-full sm:w-auto px-3 py-2 rounded-xl border border-[#fcd9cf] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#a53a26] bg-white text-[#1d1b2c]"
                 >
                   <option value="">Select Target Courier...</option>
                   <option *ngFor="let c of dispatchService.availableCouriers()" [value]="c.courierId">
@@ -366,36 +392,38 @@ interface HomeResults {
                   </option>
                 </select>
 
-                <button
-                  type="button"
-                  id="submit-bulk-assign-btn"
-                  [disabled]="!bulkCourierId() || isSubmittingBulk()"
-                  (click)="submitBulkAssign()"
-                  class="px-4 py-1.5 rounded-xl bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span *ngIf="isSubmittingBulk()" class="inline-flex"><span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span></span>
-                  <span>{{ isSubmittingBulk() ? 'Assigning...' : 'Assign Selected' }}</span>
-                </button>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    id="submit-bulk-assign-btn"
+                    [disabled]="!bulkCourierId() || isSubmittingBulk()"
+                    (click)="submitBulkAssign()"
+                    class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span *ngIf="isSubmittingBulk()" class="inline-flex"><span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span></span>
+                    <span>{{ isSubmittingBulk() ? 'Assigning...' : 'Assign Selected' }}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  id="clear-selection-btn"
-                  (click)="clearSelection()"
-                  class="px-3 py-1.5 rounded-xl border border-[#f0ebe5] bg-white hover:bg-[#faf8f6] text-[#6f6d85] text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  Clear
-                </button>
+                  <button
+                    type="button"
+                    id="clear-selection-btn"
+                    (click)="clearSelection()"
+                    class="px-3.5 py-2 rounded-xl border border-[#f0ebe5] bg-white hover:bg-[#faf8f6] text-[#6f6d85] text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </div>
               </div>
             </div>
 
             <!-- Loading State -->
-            <div *ngIf="dispatchService.isLoadingParcels()" class="bg-white rounded-2xl border border-[#f0ebe5] p-12 text-center space-y-3">
+            <div *ngIf="dispatchService.isLoadingParcels()" class="bg-white rounded-2xl border border-[#f0ebe5] p-8 sm:p-12 text-center space-y-3">
               <div class="mx-auto w-7 h-7 rounded-full border-2 border-[#e8e2dc] border-t-[#a53a26] animate-spin" aria-hidden="true"></div>
               <p class="text-sm font-semibold text-[#6f6d85]">Loading unassigned dispatch queue...</p>
             </div>
 
             <!-- Error State with Retry -->
-            <div *ngIf="!dispatchService.isLoadingParcels() && dispatchService.parcelsError()" class="bg-white rounded-2xl border border-[#f0ebe5] p-10 text-center space-y-3">
+            <div *ngIf="!dispatchService.isLoadingParcels() && dispatchService.parcelsError()" class="bg-white rounded-2xl border border-[#f0ebe5] p-8 sm:p-10 text-center space-y-3">
               <p class="text-sm font-semibold text-[#6f6d85]">We couldn't load the unassigned queue.</p>
               <button
                 type="button"
@@ -412,7 +440,7 @@ interface HomeResults {
               <div *ngIf="filteredParcels().length > 0; else emptyQueueTemplate" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div
                   *ngFor="let parcel of filteredParcels()"
-                  class="bg-white rounded-2xl border border-[#f0ebe5] shadow-xs p-5 hover:border-[#a53a26]/40 hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                  class="bg-white rounded-2xl border border-[#f0ebe5] shadow-xs p-4 sm:p-5 hover:border-[#a53a26]/40 hover:shadow-md transition-all flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-3">
@@ -432,7 +460,7 @@ interface HomeResults {
                       </span>
                     </div>
 
-                    <dl class="mt-4 grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-2.5">
+                    <dl class="mt-4 grid grid-cols-[4.75rem_1fr] sm:grid-cols-[5.5rem_1fr] gap-x-3 sm:gap-x-4 gap-y-2.5">
                       <dt class="text-[11px] font-semibold uppercase tracking-wide text-[#a09eaf] pt-px">Route</dt>
                       <dd class="text-xs font-medium text-[#1d1b2c] min-w-0 break-words flex items-center gap-1.5">{{ parcel.pickupZone }} <svg class="w-3 h-3 text-[#a09eaf] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg> {{ parcel.dropoffZone }}</dd>
                       <dt class="text-[11px] font-semibold uppercase tracking-wide text-[#a09eaf] pt-px">Pickup</dt>
@@ -448,7 +476,7 @@ interface HomeResults {
                     </dl>
                   </div>
 
-                  <div class="pt-3 border-t border-[#f4efe9] flex items-center justify-between gap-3">
+                  <div class="pt-3 border-t border-[#f4efe9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p class="text-xs text-[#6f6d85]">
                       <span *ngIf="parcel.weightKg !== undefined">{{ parcel.weightKg }} kg · </span>{{ parcel.attemptCount ?? 0 }} {{ (parcel.attemptCount ?? 0) === 1 ? 'attempt' : 'attempts' }}
                     </p>
@@ -456,7 +484,7 @@ interface HomeResults {
                       type="button"
                       [attr.id]="'assign-parcel-' + parcel.parcelId + '-btn'"
                       (click)="openAssignModal(parcel)"
-                      class="h-9 px-4 rounded-full bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                      class="h-9 w-full sm:w-auto px-4 rounded-full bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <span>Assign courier</span>
                       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
@@ -466,14 +494,14 @@ interface HomeResults {
               </div>
 
               <ng-template #emptyQueueTemplate>
-                <div class="bg-white rounded-2xl border border-[#f0ebe5] p-12 text-center space-y-3">
-                  <div *ngIf="searchQuery() || selectedZone()">
+                <div class="bg-white rounded-2xl border border-[#f0ebe5] p-8 sm:p-12 text-center space-y-3">
+                  <div *ngIf="searchQuery() || selectedZone() || selectedDate()">
                     <h3 class="text-base font-bold text-[#1d1b2c]">No matching parcels found</h3>
                     <p class="text-xs text-[#6f6d85] max-w-sm mx-auto">
-                      No unassigned parcels matched your current search query or zone filter. Try clearing your filters.
+                      No unassigned parcels matched your current search, zone or date filter. Try clearing your filters.
                     </p>
                   </div>
-                  <div *ngIf="!searchQuery() && !selectedZone()">
+                  <div *ngIf="!searchQuery() && !selectedZone() && !selectedDate()">
                     <h3 class="text-base font-bold text-[#1d1b2c]">No Unassigned Parcels / All caught up!</h3>
                     <p class="text-xs text-[#6f6d85] max-w-sm mx-auto">
                       All parcels have been dispatched. There are currently no parcels in the unassigned queue awaiting courier assignment.
@@ -491,13 +519,13 @@ interface HomeResults {
         <div *ngIf="activeTab() === 'workload'" class="space-y-7 animate-fade-in">
 
           <!-- Workload Operations Data Card -->
-          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 lg:p-8 shadow-xs space-y-6">
             <!-- Header Row with Tools -->
-            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#f4efe9] pb-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#f4efe9] pb-5">
               <p id="workload-summary" class="text-sm font-bold text-[#1d1b2c]">{{ filteredCouriers().length }} <span class="font-medium text-[#6f6d85]">{{ filteredCouriers().length === 1 ? 'courier' : 'couriers' }} · {{ dispatchService.availableCouriersCount() }} online</span></p>
 
               <!-- Workload tools: search + zone + online only -->
-              <div class="flex flex-wrap items-center gap-2.5 lg:justify-end">
+              <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 lg:justify-end">
                 <div class="relative w-full sm:w-60">
                   <svg class="w-4 h-4 text-[#a09eaf] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -514,7 +542,7 @@ interface HomeResults {
                   />
                 </div>
 
-                <div class="relative w-full sm:w-56">
+                <div class="relative w-full sm:w-52">
                   <select
                     id="workload-zone-filter"
                     [ngModel]="workloadZone()"
@@ -532,7 +560,7 @@ interface HomeResults {
                   </svg>
                 </div>
 
-                <label class="inline-flex items-center gap-2 px-4 cursor-pointer hover:bg-[#f3eee9] h-10 rounded-full border border-[#e8e2dc] bg-[#faf8f6] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] transition-colors">
+                <label class="inline-flex items-center justify-between sm:justify-start gap-2 px-4 cursor-pointer hover:bg-[#f3eee9] h-10 rounded-full border border-[#e8e2dc] bg-[#faf8f6] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] transition-colors">
                   <input
                     type="checkbox"
                     id="available-only-toggle"
@@ -546,13 +574,13 @@ interface HomeResults {
             </div>
 
             <!-- Workload Loading State -->
-            <div *ngIf="dispatchService.isLoadingCouriers()" class="bg-[#faf8f6] rounded-2xl border border-[#f0ebe5] p-12 text-center space-y-3">
+            <div *ngIf="dispatchService.isLoadingCouriers()" class="bg-[#faf8f6] rounded-2xl border border-[#f0ebe5] p-8 sm:p-12 text-center space-y-3">
               <div class="mx-auto w-7 h-7 rounded-full border-2 border-[#e8e2dc] border-t-[#a53a26] animate-spin" aria-hidden="true"></div>
               <p class="text-sm font-semibold text-[#6f6d85]">Loading courier workload board...</p>
             </div>
 
             <!-- Workload Error State -->
-            <div *ngIf="!dispatchService.isLoadingCouriers() && dispatchService.couriersError()" class="bg-white rounded-2xl border border-[#f0ebe5] p-10 text-center space-y-3">
+            <div *ngIf="!dispatchService.isLoadingCouriers() && dispatchService.couriersError()" class="bg-white rounded-2xl border border-[#f0ebe5] p-8 sm:p-10 text-center space-y-3">
               <p class="text-sm font-semibold text-[#6f6d85]">We couldn't load courier workload.</p>
               <button
                 type="button"
@@ -569,28 +597,29 @@ interface HomeResults {
               <div *ngIf="filteredCouriers().length > 0; else emptyWorkloadTemplate" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div
                   *ngFor="let courier of filteredCouriers()"
-                  class="bg-white rounded-2xl border border-[#f0ebe5] shadow-sm p-5 space-y-4 hover:border-[#a53a26]/30 hover:shadow-md transition-all flex flex-col justify-between"
+                  class="bg-white rounded-2xl border border-[#f0ebe5] shadow-sm p-4 sm:p-5 space-y-4 hover:border-[#a53a26]/30 hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div class="flex items-start justify-between gap-2">
-                      <div class="flex items-center gap-3">
-                        <div
-                          class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base"
+                      <div class="flex items-center gap-3 min-w-0">
+                        <ui-avatar
+                          class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0"
                           [class.bg-emerald-100]="courier.available"
                           [class.text-emerald-700]="courier.available"
                           [class.bg-[#f0ebe5]]="!courier.available"
                           [class.text-[#6f6d85]]="!courier.available"
-                        >
-                          {{ courierInitials(courier.name) }}
-                        </div>
-                        <div>
-                          <h3 class="text-sm font-extrabold text-[#1d1b2c]">{{ courier.name }}</h3>
-                          <p class="text-[11px] text-[#6f6d85] font-medium">{{ courier.phoneNumber || 'No phone' }}</p>
+                          [attr.data-courier-avatar]="courier.courierId"
+                          [src]="courierAvatars.avatarFor(courier.courierId)"
+                          [initials]="courierInitials(courier.name)"
+                        />
+                        <div class="min-w-0">
+                          <h3 class="text-sm font-extrabold text-[#1d1b2c] truncate">{{ courier.name }}</h3>
+                          <p class="text-[11px] text-[#6f6d85] font-medium truncate">{{ courier.phoneNumber || 'No phone' }}</p>
                         </div>
                       </div>
 
                       <span
-                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"
+                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0"
                         [class.bg-emerald-50]="courier.available"
                         [class.text-emerald-700]="courier.available"
                         [class.border]="courier.available"
@@ -611,7 +640,7 @@ interface HomeResults {
                   </div>
 
                   <!-- Workload Counter Display & Toggle -->
-                  <div class="pt-3 border-t border-[#f0ebe5] flex items-center justify-between gap-2">
+                  <div class="pt-3 border-t border-[#f0ebe5] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
                       <p class="text-[10px] uppercase font-bold text-[#6f6d85]">Active Load</p>
                       <div class="flex items-center gap-1.5 mt-0.5">
@@ -636,7 +665,7 @@ interface HomeResults {
                       type="button"
                       [attr.id]="'toggle-courier-' + courier.courierId + '-btn'"
                       (click)="toggleCourierAvailability(courier)"
-                      class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer"
+                      class="w-full sm:w-auto text-center px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer"
                       [class.border-[#f0ebe5]]="courier.available"
                       [class.text-[#6f6d85]]="courier.available"
                       [class.hover:bg-[#faf8f6]]="courier.available"
@@ -651,7 +680,7 @@ interface HomeResults {
               </div>
 
               <ng-template #emptyWorkloadTemplate>
-                <div class="bg-white rounded-2xl border border-[#f0ebe5] p-12 text-center space-y-3">
+                <div class="bg-white rounded-2xl border border-[#f0ebe5] p-8 sm:p-12 text-center space-y-3">
                   <h3 class="text-base font-bold text-[#1d1b2c]">No Couriers Found</h3>
                   <p class="text-xs text-[#6f6d85] max-w-sm mx-auto">
                     No couriers match your search, zone, or availability filters.
@@ -668,13 +697,13 @@ interface HomeResults {
         <div *ngIf="activeTab() === 'failed'" class="space-y-7 animate-fade-in">
 
           <!-- Failed Deliveries Operations Data Card -->
-          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="bg-white rounded-3xl border border-[#f0ebe5] p-4 sm:p-6 lg:p-8 shadow-xs space-y-6">
             <!-- Header Row with Tools -->
-            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#f4efe9] pb-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#f4efe9] pb-5">
               <p id="failed-summary" class="text-sm font-bold text-[#1d1b2c]">{{ filteredFailedParcels().length }} <span class="font-medium text-[#6f6d85]">{{ filteredFailedParcels().length === 1 ? 'failed delivery to review' : 'failed deliveries to review' }}</span></p>
 
               <!-- Failed tools: search + zone -->
-              <div class="flex flex-wrap items-center gap-2.5 lg:justify-end">
+              <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 lg:justify-end">
                 <div class="relative w-full sm:w-60">
                   <svg class="w-4 h-4 text-[#a09eaf] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -691,7 +720,7 @@ interface HomeResults {
                   />
                 </div>
 
-                <div class="relative w-full sm:w-56">
+                <div class="relative w-full sm:w-52">
                   <select
                     id="failed-zone-filter"
                     [ngModel]="failedSelectedZone()"
@@ -712,13 +741,13 @@ interface HomeResults {
             </div>
 
             <!-- Loading State -->
-            <div *ngIf="dispatchService.isLoadingFailed()" class="bg-[#faf8f6] rounded-2xl border border-[#f0ebe5] p-12 text-center space-y-3">
+            <div *ngIf="dispatchService.isLoadingFailed()" class="bg-[#faf8f6] rounded-2xl border border-[#f0ebe5] p-8 sm:p-12 text-center space-y-3">
               <div class="mx-auto w-7 h-7 rounded-full border-2 border-[#e8e2dc] border-t-[#a53a26] animate-spin" aria-hidden="true"></div>
               <p class="text-sm font-semibold text-[#6f6d85]">Loading failed delivery parcels...</p>
             </div>
 
             <!-- Error State with Retry -->
-            <div *ngIf="!dispatchService.isLoadingFailed() && dispatchService.failedError()" class="bg-white rounded-2xl border border-[#f0ebe5] p-10 text-center space-y-3">
+            <div *ngIf="!dispatchService.isLoadingFailed() && dispatchService.failedError()" class="bg-white rounded-2xl border border-[#f0ebe5] p-8 sm:p-10 text-center space-y-3">
               <p class="text-sm font-semibold text-[#6f6d85]">We couldn't load failed deliveries.</p>
               <button
                 type="button"
@@ -735,7 +764,7 @@ interface HomeResults {
               <div *ngIf="filteredFailedParcels().length > 0; else emptyFailedTemplate" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div
                   *ngFor="let parcel of filteredFailedParcels()"
-                  class="bg-white rounded-2xl border border-[#f0ebe5] shadow-xs p-5 hover:border-[#a53a26]/40 hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                  class="bg-white rounded-2xl border border-[#f0ebe5] shadow-xs p-4 sm:p-5 hover:border-[#a53a26]/40 hover:shadow-md transition-all flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-3">
@@ -745,7 +774,7 @@ interface HomeResults {
                       </span>
                     </div>
 
-                    <dl class="mt-4 grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-2.5">
+                    <dl class="mt-4 grid grid-cols-[4.75rem_1fr] sm:grid-cols-[5.5rem_1fr] gap-x-3 sm:gap-x-4 gap-y-2.5">
                       <dt class="text-[11px] font-semibold uppercase tracking-wide text-[#a09eaf] pt-px">Reason</dt>
                       <dd class="text-xs font-semibold text-[#a53a26] min-w-0 break-words">{{ readableReason(parcel.failureReason) }}</dd>
                       <dt class="text-[11px] font-semibold uppercase tracking-wide text-[#a09eaf] pt-px">Route</dt>
@@ -763,7 +792,7 @@ interface HomeResults {
                     </dl>
                   </div>
 
-                  <div class="pt-3 border-t border-[#f4efe9] flex items-center justify-between gap-3">
+                  <div class="pt-3 border-t border-[#f4efe9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p class="text-xs text-[#6f6d85]">
                       <span *ngIf="parcel.weightKg !== undefined">{{ parcel.weightKg }} kg · </span>Attempt {{ parcel.attemptCount ?? 1 }}
                     </p>
@@ -771,7 +800,7 @@ interface HomeResults {
                       type="button"
                       [attr.id]="'requeue-parcel-' + parcel.parcelId + '-btn'"
                       (click)="openRequeueModal(parcel)"
-                      class="h-9 px-4 rounded-full bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                      class="h-9 w-full sm:w-auto px-4 rounded-full bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <span>Re-queue parcel</span>
                     </button>
@@ -780,7 +809,7 @@ interface HomeResults {
               </div>
 
               <ng-template #emptyFailedTemplate>
-                <div class="bg-white rounded-2xl border border-[#f0ebe5] p-12 text-center space-y-3">
+                <div class="bg-white rounded-2xl border border-[#f0ebe5] p-8 sm:p-12 text-center space-y-3">
                   <h3 class="text-base font-bold text-[#1d1b2c]">No Failed Deliveries</h3>
                   <p class="text-xs text-[#6f6d85] max-w-sm mx-auto">
                     There are no failed parcels requiring dispatcher attention at this time.
@@ -798,9 +827,9 @@ interface HomeResults {
       <!-- ================================================================= -->
       <div
         *ngIf="selectedParcelForAssign()"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1d1b2c]/40 backdrop-blur-sm animate-fade-in"
+        class="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1d1b2c]/40 backdrop-blur-sm animate-fade-in"
       >
-        <div class="bg-white rounded-2xl shadow-xl border border-[#f0ebe5] w-full max-w-lg p-6 space-y-5">
+        <div class="bg-white rounded-2xl shadow-xl border border-[#f0ebe5] w-full max-w-lg p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto">
           <div class="flex items-center justify-between border-b border-[#f0ebe5] pb-3">
             <div>
               <h3 class="text-base font-extrabold text-[#1d1b2c]">Assign Courier to Parcel</h3>
@@ -859,22 +888,22 @@ interface HomeResults {
                 [class.bg-emerald-50]="selectedCourierId() === courier.courierId"
                 [class.border-[#f0ebe5]]="selectedCourierId() !== courier.courierId"
               >
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 min-w-0">
                   <input
                     type="radio"
                     name="courierSelection"
                     [value]="courier.courierId"
                     [checked]="selectedCourierId() === courier.courierId"
                     [disabled]="!courier.available || isSubmittingAssignment()"
-                    class="accent-emerald-600 text-emerald-600 focus:ring-emerald-600"
+                    class="accent-emerald-600 text-emerald-600 focus:ring-emerald-600 shrink-0"
                   />
-                  <div>
-                    <p class="text-xs font-bold text-[#1d1b2c]">{{ courier.name }}</p>
-                    <p class="text-[11px] text-[#6f6d85]">{{ courier.zone || 'Zone N/A' }} • {{ courier.vehicleType || 'Standard' }}</p>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-[#1d1b2c] truncate">{{ courier.name }}</p>
+                    <p class="text-[11px] text-[#6f6d85] truncate">{{ courier.zone || 'Zone N/A' }} • {{ courier.vehicleType || 'Standard' }}</p>
                   </div>
                 </div>
 
-                <div class="text-right">
+                <div class="text-right shrink-0">
                   <span
                     class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold"
                     [class.bg-emerald-100]="courier.activeCount <= 2"
@@ -893,12 +922,12 @@ interface HomeResults {
           </div>
 
           <!-- Dialog Actions -->
-          <div class="pt-3 border-t border-[#f0ebe5] flex items-center justify-end gap-2">
+          <div class="pt-3 border-t border-[#f0ebe5] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2">
             <button
               type="button"
               [disabled]="isSubmittingAssignment()"
               (click)="selectedParcelForAssign.set(null)"
-              class="px-4 py-2 rounded-xl text-xs font-semibold text-[#6f6d85] hover:bg-[#faf8f6] transition-colors disabled:opacity-50 cursor-pointer"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-[#6f6d85] hover:bg-[#faf8f6] transition-colors disabled:opacity-50 cursor-pointer"
             >
               Cancel
             </button>
@@ -907,7 +936,7 @@ interface HomeResults {
               id="confirm-assignment-btn"
               [disabled]="!selectedCourierId() || isSubmittingAssignment()"
               (click)="confirmAssignment()"
-              class="px-5 py-2 rounded-xl bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
               <span *ngIf="isSubmittingAssignment()" class="inline-flex"><span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span></span>
               <span>{{ isSubmittingAssignment() ? 'Assigning...' : 'Confirm Assignment' }}</span>
@@ -921,9 +950,9 @@ interface HomeResults {
       <!-- ================================================================= -->
       <div
         *ngIf="bulkResult()"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1d1b2c]/40 backdrop-blur-sm animate-fade-in"
+        class="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1d1b2c]/40 backdrop-blur-sm animate-fade-in"
       >
-        <div class="bg-white rounded-2xl shadow-xl border border-[#f0ebe5] w-full max-w-lg p-6 space-y-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-[#f0ebe5] w-full max-w-lg p-4 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
           <div class="flex items-center justify-between border-b border-[#f0ebe5] pb-3">
             <h3 class="text-base font-extrabold text-[#1d1b2c]">Bulk Assignment Summary</h3>
             <button
@@ -935,18 +964,18 @@ interface HomeResults {
             </button>
           </div>
 
-          <div class="grid grid-cols-3 gap-3 text-center">
-            <div class="p-3 rounded-xl bg-[#faf8f6] border border-[#f0ebe5]">
-              <p class="text-[11px] font-bold text-[#6f6d85] uppercase">Total</p>
-              <p class="text-lg font-black text-[#1d1b2c]">{{ bulkResult()?.totalRequested }}</p>
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+            <div class="p-2 sm:p-3 rounded-xl bg-[#faf8f6] border border-[#f0ebe5]">
+              <p class="text-[10px] sm:text-[11px] font-bold text-[#6f6d85] uppercase">Total</p>
+              <p class="text-base sm:text-lg font-black text-[#1d1b2c]">{{ bulkResult()?.totalRequested }}</p>
             </div>
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-              <p class="text-[11px] font-bold text-emerald-600 uppercase">Succeeded</p>
-              <p class="text-lg font-black text-emerald-800">{{ bulkResult()?.successfulCount }}</p>
+            <div class="p-2 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <p class="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase">Succeeded</p>
+              <p class="text-base sm:text-lg font-black text-emerald-800">{{ bulkResult()?.successfulCount }}</p>
             </div>
-            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
-              <p class="text-[11px] font-bold text-rose-600 uppercase">Failed</p>
-              <p class="text-lg font-black text-rose-800">{{ bulkResult()?.failedCount }}</p>
+            <div class="p-2 sm:p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <p class="text-[10px] sm:text-[11px] font-bold text-rose-600 uppercase">Failed</p>
+              <p class="text-base sm:text-lg font-black text-rose-800">{{ bulkResult()?.failedCount }}</p>
             </div>
           </div>
 
@@ -959,18 +988,18 @@ interface HomeResults {
               [class.bg-rose-50/50]="!item.success"
               [class.border-rose-200]="!item.success"
             >
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <svg *ngIf="item.success" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                 <svg *ngIf="!item.success" class="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                <div>
-                  <p class="font-mono font-bold text-[#1d1b2c]">{{ item.parcelId }}</p>
-                  <p *ngIf="!item.success" class="text-[11px] text-rose-600">
+                <div class="min-w-0">
+                  <p class="font-mono font-bold text-[#1d1b2c] truncate">{{ item.parcelId }}</p>
+                  <p *ngIf="!item.success" class="text-[11px] text-rose-600 break-words">
                     {{ item.errorMessage || item.errorCode }}
                   </p>
                 </div>
               </div>
               <span
-                class="px-2 py-0.5 rounded text-[11px] font-bold"
+                class="px-2 py-0.5 rounded text-[11px] font-bold shrink-0"
                 [class.bg-emerald-100]="item.success"
                 [class.text-emerald-800]="item.success"
                 [class.bg-rose-100]="!item.success"
@@ -986,7 +1015,7 @@ interface HomeResults {
               type="button"
               id="close-bulk-results-btn"
               (click)="bulkResult.set(null)"
-              class="px-5 py-2 rounded-xl bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#a53a26] hover:bg-[#8c2e1d] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer text-center"
             >
               Close
             </button>
@@ -999,9 +1028,9 @@ interface HomeResults {
       <!-- ================================================================= -->
       <div
         *ngIf="selectedParcelForRequeue()"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1d1b2c]/40 backdrop-blur-sm animate-fade-in"
+        class="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1d1b2c]/40 backdrop-blur-sm animate-fade-in"
       >
-        <div class="bg-white rounded-2xl shadow-xl border border-[#f0ebe5] w-full max-w-lg p-6 space-y-5">
+        <div class="bg-white rounded-2xl shadow-xl border border-[#f0ebe5] w-full max-w-lg p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto">
           <div class="flex items-center justify-between border-b border-[#f0ebe5] pb-3">
             <div>
               <h3 class="text-base font-extrabold text-[#1d1b2c]">Re-queue Failed Parcel</h3>
@@ -1049,12 +1078,12 @@ interface HomeResults {
           </div>
 
           <!-- Actions -->
-          <div class="pt-3 border-t border-[#f0ebe5] flex items-center justify-end gap-2">
+          <div class="pt-3 border-t border-[#f0ebe5] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2">
             <button
               type="button"
               [disabled]="isSubmittingRequeue()"
               (click)="selectedParcelForRequeue.set(null)"
-              class="px-4 py-2 rounded-xl text-xs font-semibold text-[#6f6d85] hover:bg-[#faf8f6] transition-colors disabled:opacity-50 cursor-pointer"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-[#6f6d85] hover:bg-[#faf8f6] transition-colors disabled:opacity-50 cursor-pointer text-center"
             >
               Cancel
             </button>
@@ -1063,7 +1092,7 @@ interface HomeResults {
               id="confirm-requeue-btn"
               [disabled]="isSubmittingRequeue()"
               (click)="confirmRequeue()"
-              class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span *ngIf="isSubmittingRequeue()" class="inline-flex"><span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span></span>
               <span>{{ isSubmittingRequeue() ? 'Re-queueing...' : 'Confirm Re-queue' }}</span>
@@ -1081,6 +1110,8 @@ export class DispatchComponent implements OnInit, OnDestroy {
 
   private readonly portal = inject(DispatchPortalState);
   private readonly alerts = inject(DispatchNotificationsService);
+  /** Couriers' profile pictures for the workload cards (initials until loaded / when unset). */
+  readonly courierAvatars = inject(UserAvatarsService);
 
   public activeTab = signal<DispatchTab>('home');
   private pollIntervalId: any = null;
@@ -1095,6 +1126,8 @@ export class DispatchComponent implements OnInit, OnDestroy {
 
   // Zone filters
   public selectedZone = signal('');
+  /** Queue booking-date filter as YYYY-MM-DD ('' = any date). */
+  public selectedDate = signal('');
   public workloadZone = signal('');
   public availableOnly = signal(false);
   public failedSelectedZone = signal('');
@@ -1149,6 +1182,11 @@ export class DispatchComponent implements OnInit, OnDestroy {
   }
 
   constructor() {
+    // Look up profile pictures whenever the courier list changes (cached; stale ones are refreshed).
+    effect(() => {
+      const ids = this.dispatchService.couriers().map((c) => c.courierId);
+      untracked(() => this.courierAvatars.load(ids));
+    });
     this.route?.queryParamMap.subscribe((params) => {
       const tab = params.get('tab');
       if (tab === 'workload') {
@@ -1287,7 +1325,8 @@ export class DispatchComponent implements OnInit, OnDestroy {
 
   public retryLoadQueue(): void {
     const backendZone = this.resolveBackendDistrict(this.selectedZone());
-    this.dispatchService.loadUnassignedParcels(backendZone, undefined, 0, QUEUE_FETCH_SIZE).subscribe({
+    const date = this.selectedDate() || undefined;
+    this.dispatchService.loadUnassignedParcels(backendZone, date, 0, QUEUE_FETCH_SIZE).subscribe({
       error: () => {},
     });
   }
@@ -1308,6 +1347,13 @@ export class DispatchComponent implements OnInit, OnDestroy {
 
   public onQueueZoneChange(zone: string): void {
     this.selectedZone.set(zone);
+    this.clearSelection();
+    this.retryLoadQueue();
+  }
+
+  /** Filters the queue to parcels booked on one day (YYYY-MM-DD, Sri Lanka time); '' clears it. */
+  public onQueueDateChange(date: string): void {
+    this.selectedDate.set(date ?? '');
     this.clearSelection();
     this.retryLoadQueue();
   }

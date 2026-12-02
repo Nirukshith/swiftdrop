@@ -84,7 +84,7 @@ paths:
   /api/v1/admin/merchants/{merchantId}/approve:
     post:
       summary: Approve a pending merchant
-      description: Restricted to ADMIN. Approval activates the associated MERCHANT user and provisions OAuth client credentials through auth-service; the client secret is returned only once to the authorized admin workflow.
+      description: Restricted to ADMIN. Approval activates the associated MERCHANT user and provisions OAuth client credentials through auth-service. The client ID and secret are returned once to the authorized admin workflow and an encrypted, merchant-owned portal handoff is available once for 24 hours. Notification list/read payloads never contain the secret.
       operationId: approveMerchant
       tags: [Merchant Administration]
       security:
@@ -93,7 +93,7 @@ paths:
         - $ref: '#/components/parameters/MerchantId'
       responses:
         '200':
-          description: Merchant approved. Secret delivery/display behavior is subject to the open questions in docs/merchant-design.md.
+          description: Merchant approved. The merchant receives a one-time encrypted credential claim notification.
           content:
             application/json:
               schema:
@@ -282,7 +282,7 @@ paths:
   /api/v1/merchant/orders/{orderId}:
     get:
       summary: Get merchant-owned order details and parcel status history
-      description: Uses the authenticated merchant identity to scope the order. Parcel history is fetched from parcel-service, which independently verifies that the JWT merchantId owns the parcel.
+      description: Uses the authenticated merchant identity to scope the order. Parcel history and the current assigned courier are fetched from parcel-service, which independently verifies that the JWT merchantId owns the parcel. Courier details contain only the display name and assignment status.
       operationId: getMerchantOrderDetails
       tags: [Merchant Orders]
       security:
@@ -400,6 +400,21 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /api/v1/merchant/profile:
+    get:
+      summary: Get the signed-in merchant's business identity
+      description: >-
+        Returns display identity for the authenticated merchant only (resolved from the signed
+        token's merchantId claim). Used by the merchant portal header. Never returns credentials,
+        secrets, contact email or phone, or any other merchant's data.
+      operationId: getMerchantProfile
+      tags: [Merchant Onboarding]
+      security: [{BearerAuth: []}]
+      responses:
+        '200': {description: The authenticated merchant's profile., content: {application/json: {schema: {$ref: '#/components/schemas/MerchantProfile'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Merchant credentials are required.}
+        '404': {description: The merchant record no longer exists.}
   /api/v1/merchant/notifications:
     get:
       summary: List notifications for the signed-in merchant portal user
@@ -429,8 +444,8 @@ paths:
         '404': {description: Notification does not exist for this merchant.}
   /api/v1/merchant/notifications/{notificationId}/credential/claim:
     post:
-      summary: Claim a replacement client secret once
-      description: Requires the provisioned human merchant user to own the notification. The encrypted secret can be claimed once within 24 hours. Response is never cacheable; the secret is omitted from notification list payloads and erased from the handoff store after claim or expiry.
+      summary: Claim merchant client credentials once
+      description: Requires the provisioned human merchant user to own the notification. Initial or replacement credentials can be claimed once within 24 hours. Response is never cacheable; the secret is omitted from notification list payloads and erased from the handoff store after claim or expiry.
       operationId: claimMerchantCredentialHandoff
       tags: [Merchant Onboarding]
       security: [{BearerAuth: []}]
@@ -523,6 +538,14 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
 
   schemas:
+    MerchantProfile:
+      type: object
+      required: [merchantId, businessName, status]
+      properties:
+        merchantId: {type: string, format: uuid}
+        businessName: {type: string, example: Acme Stores (Pvt) Ltd}
+        contactName: {type: string, nullable: true, example: Alice Perera}
+        status: {type: string, enum: [PENDING, APPROVED, REJECTED, SUSPENDED], example: APPROVED}
     MerchantPortalNotificationPage:
       type: object
       required: [items, totalElements, unreadCount]
@@ -537,7 +560,7 @@ components:
       required: [id, type, title, message, read, credentialAvailable, createdAt]
       properties:
         id: {type: string, format: uuid}
-        type: {type: string, enum: [MERCHANT_APPROVED, CREDENTIALS_REPLACED]}
+        type: {type: string, enum: [MERCHANT_APPROVED, CREDENTIALS_ISSUED, CREDENTIALS_REPLACED]}
         title: {type: string}
         message: {type: string}
         read: {type: boolean}
@@ -750,11 +773,29 @@ components:
           type: string
           format: date-time
           nullable: true
+        assignedCourier:
+          allOf:
+            - $ref: '#/components/schemas/MerchantAssignedCourier'
+          nullable: true
+          description: Current authoritative assignment. Null only when an older parcel-service does not supply assignment information; this must not be interpreted as unassigned.
         history:
           type: array
           description: Actual status changes in chronological order; includes failure/requeue cycles and reasons when recorded.
           items:
             $ref: '#/components/schemas/MerchantParcelStatusEntry'
+    MerchantAssignedCourier:
+      type: object
+      required: [name, assignmentStatus]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          nullable: true
+          description: Courier display name; null for an unassigned parcel or when the assigned courier profile is unavailable.
+        assignmentStatus:
+          type: string
+          enum: [ASSIGNED, UNASSIGNED]
+          description: Determined from the current parcel assignment, independently of delivery status or profile availability.
     MerchantParcelStatusEntry:
       type: object
       required: [toStatus, occurredAt]

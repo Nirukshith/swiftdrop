@@ -16,38 +16,38 @@ import { AdminUsersService } from './admin-users.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="mx-auto max-w-[1320px] px-4 py-3 sm:px-6 lg:px-8 space-y-6 pb-16 text-[#211f32]">
+    <div class="mx-auto max-w-[1320px] px-3 py-4 sm:px-6 sm:py-6 lg:px-8 space-y-5 sm:space-y-6 pb-16 text-[#211f32]">
       <!-- Top Bar Header -->
       <div
-        class="mt-8 flex flex-col justify-between gap-4 rounded-[1.5rem] border border-[#e9e3dd] bg-white p-7 shadow-[0_8px_24px_rgba(42,32,25,0.04)] md:flex-row md:items-center"
+        class="flex flex-col justify-between gap-4 rounded-[1.5rem] border border-[#e9e3dd] bg-white p-5 sm:p-7 shadow-[0_8px_24px_rgba(42,32,25,0.04)] lg:flex-row lg:items-center"
       >
-        <div class="flex items-center gap-4">
+        <div class="flex items-start gap-3.5 sm:items-center sm:gap-4 min-w-0">
           <div
-            class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9b432f] text-xl font-black text-white shadow-[0_8px_18px_rgba(155,67,47,0.2)]"
+            class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-[#9b432f] text-xl font-black text-white shadow-[0_8px_18px_rgba(155,67,47,0.2)]"
           >
             <span class="h-6 w-6 bg-current [mask-image:url('/staff-admin-icon.png')] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] [-webkit-mask-image:url('/staff-admin-icon.png')] [-webkit-mask-position:center] [-webkit-mask-repeat:no-repeat] [-webkit-mask-size:contain]" aria-hidden="true"></span>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-2xl font-black tracking-tight text-[#211f32]">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#211f32]">
                 Staff User Administration
               </h1>
               <span
-                class="inline-flex items-center rounded-full border border-[#efcfc3] bg-[#fff5ef] px-2 py-0.5 text-xs font-bold text-[#9b432f]"
+                class="inline-flex shrink-0 whitespace-nowrap items-center rounded-full border border-[#efcfc3] bg-[#fff5ef] px-2.5 py-0.5 text-xs font-bold text-[#9b432f]"
               >
                 ADMIN Only
               </span>
             </div>
-            <p class="text-xs font-medium text-[#77748a] sm:text-sm">
+            <p class="mt-1 text-xs font-medium text-[#77748a] sm:text-sm">
               SwiftDrop Governance: Provision & Manage COURIER and DISPATCHER Accounts
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex w-full shrink-0 flex-col-reverse gap-2.5 sm:flex-row sm:items-center lg:w-auto">
           <a
             routerLink="/admin"
-            class="rounded-full border border-[#e8e4df] px-4 py-2.5 text-sm font-bold text-[#77748a] transition hover:border-[#d7b4a7] hover:text-[#9b432f]"
+            class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#77748a] transition hover:border-[#d7b4a7] hover:text-[#9b432f]"
           >
             ← Admin Overview
           </a>
@@ -55,9 +55,9 @@ import { AdminUsersService } from './admin-users.service';
             type="button"
             id="open-create-user-modal-btn"
             (click)="openCreateUserModal()"
-            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#9b432f] px-4 py-2.5 text-sm font-bold text-white shadow-[0_7px_16px_rgba(155,67,47,0.18)] transition hover:bg-[#833724]"
+            class="inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#9b432f] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_7px_16px_rgba(155,67,47,0.18)] transition hover:bg-[#833724]"
           >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             <span>Provision Staff Member</span>
           </button>
         </div>
@@ -66,7 +66,7 @@ import { AdminUsersService } from './admin-users.service';
       <!-- Toast Feedback -->
       <div
         *ngIf="toastMessage()"
-        class="flex items-center justify-between rounded-2xl border p-4 text-sm font-semibold animate-fade-in"
+        class="flex items-start justify-between gap-3 rounded-2xl border p-4 text-xs sm:text-sm font-semibold animate-fade-in"
         [class.bg-green-50]="toastType() === 'success'"
         [class.text-green-800]="toastType() === 'success'"
         [class.border-green-200]="toastType() === 'success'"
@@ -74,15 +74,15 @@ import { AdminUsersService } from './admin-users.service';
         [class.text-red-800]="toastType() === 'error'"
         [class.border-red-200]="toastType() === 'error'"
       >
-        <div class="flex items-center gap-2">
-          <svg *ngIf="toastType() === 'success'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-          <svg *ngIf="toastType() === 'error'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
-          <span>{{ toastMessage() }}</span>
+        <div class="flex min-w-0 flex-1 items-start gap-2">
+          <svg *ngIf="toastType() === 'success'" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          <svg *ngIf="toastType() === 'error'" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+          <span class="min-w-0 break-words">{{ toastMessage() }}</span>
         </div>
         <button
           type="button"
           (click)="toastMessage.set(null)"
-          class="text-xs hover:opacity-75 font-bold"
+          class="shrink-0 text-xs hover:opacity-75 font-bold"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
@@ -92,17 +92,17 @@ import { AdminUsersService } from './admin-users.service';
       <div
         *ngIf="adminUsersService.error() && !adminUsersService.loading()"
         id="admin-users-error"
-        class="flex items-center justify-between rounded-2xl border border-[#efc7c2] bg-[#fff4f2] p-4 text-sm font-semibold text-[#b23b32]"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#efc7c2] bg-[#fff4f2] p-4 text-xs sm:text-sm font-semibold text-[#b23b32]"
       >
-        <div class="flex items-center gap-2">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
-          <span>{{ adminUsersService.error() }}</span>
+        <div class="flex min-w-0 flex-1 items-center gap-2">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+          <span class="min-w-0 break-words">{{ adminUsersService.error() }}</span>
         </div>
         <button
           type="button"
           id="admin-users-retry-btn"
           (click)="reloadUsers()"
-          class="rounded-full bg-[#b23b32] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#922d27]"
+          class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#b23b32] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#922d27]"
         >
           Retry
         </button>
@@ -110,14 +110,14 @@ import { AdminUsersService } from './admin-users.service';
 
       <!-- User Filters & Total Stats -->
       <div
-        class="mt-6 mb-6 flex flex-col justify-between gap-3 rounded-[1.5rem] border border-[#e9e3dd] bg-white p-5 shadow-[0_8px_24px_rgba(42,32,25,0.04)] sm:flex-row sm:items-center"
+        class="flex flex-col justify-between gap-3 rounded-[1.5rem] border border-[#e9e3dd] bg-white p-4 sm:p-5 shadow-[0_8px_24px_rgba(42,32,25,0.04)] lg:flex-row lg:items-center"
       >
-        <div class="flex items-center gap-3 flex-1 flex-wrap">
+        <div class="grid grid-cols-1 gap-2.5 sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:gap-3">
           <select
             id="user-role-filter"
             [ngModel]="userRoleFilter()"
             (ngModelChange)="onRoleFilterChange($event)"
-            class="rounded-full border border-[#e8e4df] bg-[#fbfaf8] px-3 py-2 text-sm outline-none focus:border-[#9b432f] focus:ring-2 focus:ring-[#f2e4de]"
+            class="w-full sm:w-auto min-w-0 rounded-full border border-[#e8e4df] bg-[#fbfaf8] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#9b432f] focus:ring-2 focus:ring-[#f2e4de]"
           >
             <option value="">All Roles</option>
             <option value="CUSTOMER">CUSTOMER</option>
@@ -130,7 +130,7 @@ import { AdminUsersService } from './admin-users.service';
             id="user-status-filter"
             [ngModel]="userStatusFilter()"
             (ngModelChange)="onStatusFilterChange($event)"
-            class="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+            class="w-full sm:w-auto min-w-0 rounded-full border border-[#e8e4df] bg-[#fbfaf8] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#9b432f] focus:ring-2 focus:ring-[#f2e4de]"
           >
             <option value="">All Statuses</option>
             <option value="true">Active Accounts Only</option>
@@ -140,10 +140,10 @@ import { AdminUsersService } from './admin-users.service';
           <button
             type="button"
             (click)="reloadUsers()"
-            class="inline-flex items-center gap-1.5 rounded-full border border-[#e8e4df] bg-[#fbfaf8] px-3.5 py-2 text-xs font-bold text-[#77748a] transition hover:border-[#d7b4a7] hover:text-[#9b432f]"
+            class="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#e8e4df] bg-[#fbfaf8] px-3.5 py-2 text-xs font-bold text-[#77748a] transition hover:border-[#d7b4a7] hover:text-[#9b432f]"
             title="Refresh User List"
           >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"/><path d="M3 5v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4L21 14"/><path d="M21 19v-5h-5"/></svg>
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"/><path d="M3 5v5h5"/><path d="M4 13a8 8 0 0 0 14.8 4L21 14"/><path d="M21 19v-5h-5"/></svg>
             <span>Refresh</span>
           </button>
         </div>
@@ -154,20 +154,20 @@ import { AdminUsersService } from './admin-users.service';
               Showing <strong class="text-[#211f32]">{{ filteredUsers().length }}</strong> of
             </span>
           }
-          <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-[#77748a]">
-            <span>Merchants: <strong class="font-bold text-[#211f32]">{{ roleCounts().MERCHANT ?? 0 }}</strong></span>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#77748a]">
+            <span class="whitespace-nowrap">Merchants: <strong class="font-bold text-[#211f32]">{{ roleCounts().MERCHANT ?? 0 }}</strong></span>
             <span class="text-[#ccc8d6]">•</span>
-            <span>Dispatchers: <strong class="font-bold text-[#211f32]">{{ roleCounts().DISPATCHER ?? 0 }}</strong></span>
+            <span class="whitespace-nowrap">Dispatchers: <strong class="font-bold text-[#211f32]">{{ roleCounts().DISPATCHER ?? 0 }}</strong></span>
             <span class="text-[#ccc8d6]">•</span>
-            <span>Couriers: <strong class="font-bold text-[#211f32]">{{ roleCounts().COURIER ?? 0 }}</strong></span>
+            <span class="whitespace-nowrap">Couriers: <strong class="font-bold text-[#211f32]">{{ roleCounts().COURIER ?? 0 }}</strong></span>
             <span class="text-[#ccc8d6]">•</span>
-            <span>Users: <strong class="font-bold text-[#211f32]">{{ roleCounts().CUSTOMER ?? 0 }}</strong></span>
+            <span class="whitespace-nowrap">Users: <strong class="font-bold text-[#211f32]">{{ roleCounts().CUSTOMER ?? 0 }}</strong></span>
           </div>
           @if (adminSearchService.query().trim()) {
             <button
               type="button"
               (click)="adminSearchService.clear()"
-              class="rounded-full border border-[#e8e4df] px-2.5 py-1 text-[11px] font-bold text-[#9b432f] hover:bg-[#fff5ef]"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] px-2.5 py-1 text-[11px] font-bold text-[#9b432f] hover:bg-[#fff5ef]"
             >
               Clear Search
             </button>
@@ -179,18 +179,99 @@ import { AdminUsersService } from './admin-users.service';
       <div
         *ngIf="adminUsersService.loading()"
         id="admin-users-loading"
-        class="mt-6 rounded-[1.5rem] border border-[#e9e3dd] bg-white p-12 text-center shadow-[0_8px_24px_rgba(42,32,25,0.04)]"
+        class="rounded-[1.5rem] border border-[#e9e3dd] bg-white p-12 text-center shadow-[0_8px_24px_rgba(42,32,25,0.04)]"
       >
         <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-[#9b432f] border-t-transparent"></div>
         <p class="text-sm font-semibold text-[#77748a]">Loading user accounts from auth service...</p>
       </div>
 
-      <!-- Users Table -->
+      <!-- Users Table & Mobile Cards -->
       <div
         *ngIf="!adminUsersService.loading()"
-        class="mt-6 overflow-hidden rounded-[1.5rem] border border-[#e9e3dd] bg-white shadow-[0_8px_24px_rgba(42,32,25,0.04)]"
+        class="overflow-hidden rounded-[1.5rem] border border-[#e9e3dd] bg-white shadow-[0_8px_24px_rgba(42,32,25,0.04)]"
       >
-        <div class="overflow-x-auto">
+        <!-- Mobile User Cards -->
+        <div class="divide-y divide-[#eeeae5] md:hidden">
+          <div
+            *ngFor="let user of filteredUsers()"
+            class="space-y-3 p-4 transition-colors hover:bg-[#fffaf7]"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 break-words">{{ user.fullName }}</div>
+                <div class="text-xs font-medium text-slate-500 break-all">{{ user.email }}</div>
+                <div class="mt-1 font-mono text-xs text-slate-600">{{ user.phoneNumber }}</div>
+              </div>
+              <span
+                class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold"
+                [class.bg-emerald-50]="user.enabled"
+                [class.text-emerald-700]="user.enabled"
+                [class.bg-rose-50]="!user.enabled"
+                [class.text-rose-700]="!user.enabled"
+              >
+                <span>{{ user.enabled ? '●' : '○' }}</span>
+                <span>{{ user.enabled ? 'Active' : 'Disabled' }}</span>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span
+                  class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold border"
+                  [class.bg-purple-50]="user.role === 'ADMIN'"
+                  [class.text-purple-700]="user.role === 'ADMIN'"
+                  [class.border-purple-200]="user.role === 'ADMIN'"
+                  [class.bg-blue-50]="user.role === 'DISPATCHER'"
+                  [class.text-blue-700]="user.role === 'DISPATCHER'"
+                  [class.border-blue-200]="user.role === 'DISPATCHER'"
+                  [class.bg-emerald-50]="user.role === 'COURIER'"
+                  [class.text-emerald-700]="user.role === 'COURIER'"
+                  [class.border-emerald-200]="user.role === 'COURIER'"
+                  [class.bg-amber-50]="user.role === 'MERCHANT'"
+                  [class.text-amber-700]="user.role === 'MERCHANT'"
+                  [class.border-amber-200]="user.role === 'MERCHANT'"
+                  [class.bg-slate-50]="user.role === 'CUSTOMER'"
+                  [class.text-slate-600]="user.role === 'CUSTOMER'"
+                  [class.border-slate-200]="user.role === 'CUSTOMER'"
+                >
+                  {{ user.role }}
+                </span>
+                <span
+                  *ngIf="user.zone"
+                  class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fff5ef] text-[#9b432f] border border-[#efcfc3]"
+                >
+                  {{ user.zone }}
+                </span>
+              </div>
+
+              <div class="shrink-0">
+                <span
+                  *ngIf="updatingUserId() === user.id"
+                  class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500"
+                >
+                  Updating...
+                </span>
+                <button
+                  *ngIf="updatingUserId() !== user.id"
+                  type="button"
+                  (click)="startConfirmToggle(user)"
+                  class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer"
+                  [class.border-rose-200]="user.enabled"
+                  [class.text-rose-600]="user.enabled"
+                  [class.hover:bg-rose-50]="user.enabled"
+                  [class.border-emerald-200]="!user.enabled"
+                  [class.text-emerald-600]="!user.enabled"
+                  [class.hover:bg-emerald-50]="!user.enabled"
+                >
+                  {{ user.enabled ? 'Disable Account' : 'Enable Account' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden overflow-x-auto md:block">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead
               class="border-b border-[#eeeae5] bg-[#f8f6f3] text-[11px] font-bold uppercase tracking-wider text-[#77748a]"
@@ -213,12 +294,12 @@ import { AdminUsersService } from './admin-users.service';
                   <div class="font-extrabold text-slate-900">{{ user.fullName }}</div>
                   <div class="text-xs text-slate-400 font-medium">{{ user.email }}</div>
                 </td>
-                <td class="px-5 py-4 font-mono text-xs text-slate-600">
+                <td class="px-5 py-4 font-mono text-xs text-slate-600 whitespace-nowrap">
                   {{ user.phoneNumber }}
                 </td>
                 <td class="px-5 py-4">
                   <span
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border"
+                    class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold border"
                     [class.bg-purple-50]="user.role === 'ADMIN'"
                     [class.text-purple-700]="user.role === 'ADMIN'"
                     [class.border-purple-200]="user.role === 'ADMIN'"
@@ -241,7 +322,7 @@ import { AdminUsersService } from './admin-users.service';
                 <td class="px-5 py-4">
                   <span
                     *ngIf="user.zone"
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fff5ef] text-[#9b432f] border border-[#efcfc3]"
+                    class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fff5ef] text-[#9b432f] border border-[#efcfc3]"
                   >
                     {{ user.zone }}
                   </span>
@@ -251,7 +332,7 @@ import { AdminUsersService } from './admin-users.service';
                 </td>
                 <td class="px-5 py-4">
                   <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold"
+                    class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold"
                     [class.bg-emerald-50]="user.enabled"
                     [class.text-emerald-700]="user.enabled"
                     [class.bg-rose-50]="!user.enabled"
@@ -265,7 +346,7 @@ import { AdminUsersService } from './admin-users.service';
                   <!-- Loading / Updating state -->
                   <span
                     *ngIf="updatingUserId() === user.id"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500"
+                    class="inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500"
                   >
                     Updating...
                   </span>
@@ -276,7 +357,7 @@ import { AdminUsersService } from './admin-users.service';
                     type="button"
                     [attr.id]="'toggle-user-' + user.id + '-btn'"
                     (click)="startConfirmToggle(user)"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer"
+                    class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer"
                     [class.border-rose-200]="user.enabled"
                     [class.text-rose-600]="user.enabled"
                     [class.hover:bg-rose-50]="user.enabled"
@@ -296,7 +377,7 @@ import { AdminUsersService } from './admin-users.service';
         <div
           *ngIf="filteredUsers().length === 0 && adminUsersService.users().length > 0"
           id="admin-users-search-empty"
-          class="p-12 text-center text-slate-500"
+          class="p-8 sm:p-12 text-center text-slate-500"
         >
           <div class="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-slate-400">
             <span class="text-lg">⌕</span>
@@ -308,7 +389,7 @@ import { AdminUsersService } from './admin-users.service';
           <button
             type="button"
             (click)="adminSearchService.clear()"
-            class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#e8e4df] bg-white px-3 py-1.5 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef]"
+            class="mt-3 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#e8e4df] bg-white px-3.5 py-1.5 text-xs font-bold text-[#9b432f] hover:bg-[#fff5ef]"
           >
             Clear Search
           </button>
@@ -318,7 +399,7 @@ import { AdminUsersService } from './admin-users.service';
         <div
           *ngIf="adminUsersService.users().length === 0"
           id="admin-users-empty"
-          class="p-12 text-center text-slate-500"
+          class="p-8 sm:p-12 text-center text-slate-500"
         >
           <p class="text-base font-bold text-slate-700">No users found</p>
           <p class="text-xs text-slate-400 mt-1">Try clearing or adjusting your search filters.</p>
@@ -327,19 +408,19 @@ import { AdminUsersService } from './admin-users.service';
         <!-- Pagination Controls -->
         <div
           *ngIf="adminUsersService.totalPages() > 1"
-          class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs"
+          class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs"
         >
-          <span id="page-info" class="text-slate-500 font-medium">
+          <span id="page-info" class="text-center sm:text-left text-slate-500 font-medium">
             Page <strong>{{ adminUsersService.currentPage() + 1 }}</strong> of <strong>{{ adminUsersService.totalPages() }}</strong>
             ({{ adminUsersService.totalElements() }} users)
           </span>
-          <div class="flex items-center gap-2">
+          <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <button
               type="button"
               id="prev-page-btn"
               [disabled]="adminUsersService.currentPage() === 0"
               (click)="goToPage(adminUsersService.currentPage() - 1)"
-              class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Previous
             </button>
@@ -348,7 +429,7 @@ import { AdminUsersService } from './admin-users.service';
               id="next-page-btn"
               [disabled]="adminUsersService.currentPage() >= adminUsersService.totalPages() - 1"
               (click)="goToPage(adminUsersService.currentPage() + 1)"
-              class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
             </button>
@@ -361,7 +442,7 @@ import { AdminUsersService } from './admin-users.service';
       <!-- ================================================================= -->
       @if (pendingConfirmUser(); as confirmUser) {
         <div
-          class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"
+          class="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"
           (click)="cancelConfirmToggle()"
         >
           <div
@@ -369,7 +450,7 @@ import { AdminUsersService } from './admin-users.service';
             aria-modal="true"
             aria-labelledby="confirm-toggle-user-title"
             aria-describedby="confirm-toggle-user-desc"
-            class="w-full max-w-sm rounded-3xl bg-white border border-[#eee7e0] shadow-xl p-6 space-y-5"
+            class="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-[#eee7e0] shadow-xl p-5 sm:p-6 space-y-5"
             (click)="$event.stopPropagation()"
           >
             <div
@@ -394,19 +475,19 @@ import { AdminUsersService } from './admin-users.service';
               <h3 id="confirm-toggle-user-title" class="text-base font-black text-[#1d1b2c]">
                 {{ confirmUser.enabled ? 'Disable staff account?' : 'Enable staff account?' }}
               </h3>
-              <p id="confirm-toggle-user-desc" class="text-xs text-[#6f6d85] font-medium mt-1">
+              <p id="confirm-toggle-user-desc" class="text-xs text-[#6f6d85] font-medium mt-1 break-words">
                 {{ confirmUser.enabled
                   ? 'Are you sure you want to disable ' + confirmUser.fullName + ' (' + confirmUser.email + ')? The user will no longer be able to sign in.'
                   : 'Are you sure you want to enable ' + confirmUser.fullName + ' (' + confirmUser.email + ')? The user will regain access to the administration portal.' }}
               </p>
             </div>
 
-            <div class="flex justify-end gap-3">
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3">
               <button
                 type="button"
                 [attr.id]="'cancel-toggle-user-' + confirmUser.id + '-btn'"
                 (click)="cancelConfirmToggle()"
-                class="px-5 py-2.5 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer"
+                class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap px-5 py-2.5 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer"
               >
                 Cancel
               </button>
@@ -414,7 +495,7 @@ import { AdminUsersService } from './admin-users.service';
                 type="button"
                 [attr.id]="'confirm-toggle-user-' + confirmUser.id + '-btn'"
                 (click)="confirmToggleUserStatus(confirmUser)"
-                class="px-5 py-2.5 text-white text-xs font-bold rounded-full transition-all cursor-pointer"
+                class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap px-5 py-2.5 text-white text-xs font-bold rounded-full transition-all cursor-pointer"
                 [class.bg-[#9b432f]]="confirmUser.enabled"
                 [class.hover:bg-[#833724]]="confirmUser.enabled"
                 [class.bg-emerald-600]="!confirmUser.enabled"
@@ -432,10 +513,10 @@ import { AdminUsersService } from './admin-users.service';
       <!-- ================================================================= -->
       <div
         *ngIf="isCreateUserModalOpen()"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-[#211f32]/45 p-4 backdrop-blur-sm animate-fade-in"
+        class="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-[#211f32]/45 p-4 backdrop-blur-sm animate-fade-in"
       >
         <div
-          class="w-full max-w-md space-y-5 rounded-[1.5rem] border border-[#e9e3dd] bg-[#fbfaf8] p-7 shadow-[0_20px_50px_rgba(42,32,25,0.2)]"
+          class="w-full max-w-md max-h-[90vh] overflow-y-auto space-y-5 rounded-[1.5rem] border border-[#e9e3dd] bg-[#fbfaf8] p-5 sm:p-7 shadow-[0_20px_50px_rgba(42,32,25,0.2)]"
         >
           <div class="flex items-center justify-between border-b border-[#e9e3dd] pb-4">
             <div>
@@ -522,7 +603,8 @@ import { AdminUsersService } from './admin-users.service';
               <label class="mb-1 block text-xs font-bold text-[#77748a]">Staff Role <span class="text-red-500 font-bold ml-0.5">*</span></label>
               <select
                 id="staff-role-select"
-                [(ngModel)]="newUserRole"
+                [ngModel]="newUserRole"
+                (ngModelChange)="onStaffRoleChange($event)"
                 name="role"
                 class="w-full rounded-xl border border-[#e8e4df] bg-white px-3 py-2.5 text-sm text-[#211f32] outline-none focus:border-[#9b432f] focus:ring-2 focus:ring-[#f2e4de]"
               >
@@ -531,8 +613,8 @@ import { AdminUsersService } from './admin-users.service';
               </select>
             </div>
 
-            <!-- Delivery Zone Selection & Autocomplete -->
-            <div class="relative">
+            <!-- Delivery Zone Selection & Autocomplete (Couriers only) -->
+            <div *ngIf="newUserRole === 'COURIER'" class="relative">
               <div class="flex items-center justify-between mb-1">
                 <label class="block text-xs font-bold text-[#77748a]">
                   Delivery Zone <span class="text-red-500 font-bold ml-0.5">*</span>
@@ -571,11 +653,11 @@ import { AdminUsersService } from './admin-users.service';
             </div>
 
             <!-- Modal Action Buttons -->
-            <div class="flex items-center justify-end gap-2 border-t border-[#e9e3dd] pt-4">
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 border-t border-[#e9e3dd] pt-4">
               <button
                 type="button"
                 (click)="closeCreateUserModal()"
-                class="rounded-full px-4 py-2 text-xs font-bold text-[#77748a] transition hover:bg-[#f2e4de] hover:text-[#9b432f]"
+                class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full border border-[#e8e4df] px-4 py-2.5 text-xs font-bold text-[#77748a] transition hover:bg-[#f2e4de] hover:text-[#9b432f]"
               >
                 Cancel
               </button>
@@ -583,7 +665,7 @@ import { AdminUsersService } from './admin-users.service';
                 type="submit"
                 id="submit-staff-btn"
                 [disabled]="!isFormValid() || isSubmitting()"
-                class="rounded-full bg-[#9b432f] px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_rgba(155,67,47,0.18)] transition hover:bg-[#833724] disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex w-full sm:w-auto items-center justify-center whitespace-nowrap rounded-full bg-[#9b432f] px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_rgba(155,67,47,0.18)] transition hover:bg-[#833724] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span *ngIf="isSubmitting()">Provisioning...</span>
                 <span *ngIf="!isSubmitting()">Provision Account</span>
@@ -776,13 +858,22 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
     return /^[0-9]{10}$/.test(phone);
   }
 
+  public onStaffRoleChange(newRole: 'COURIER' | 'DISPATCHER'): void {
+    this.newUserRole = newRole;
+    if (newRole === 'DISPATCHER') {
+      this.newUserZone.set('');
+      this.showZoneDropdown.set(false);
+    }
+  }
+
   public isFormValid(): boolean {
+    const isZoneValid = this.newUserRole === 'COURIER' ? this.newUserZone().trim().length > 0 : true;
     return (
       this.newUserFullName.trim().length > 0 &&
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(this.newUserEmail.trim()) &&
       this.isPhoneValid() &&
       (this.newUserRole === 'COURIER' || this.newUserRole === 'DISPATCHER') &&
-      this.newUserZone().trim().length > 0
+      isZoneValid
     );
   }
 
@@ -847,7 +938,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
     this.modalError.set(null);
     this.emailAlreadyExistsError.set(false);
 
-    const zoneVal = this.newUserZone().trim();
+    const zoneVal = this.newUserRole === 'COURIER' ? this.newUserZone().trim() : '';
     const payload: CreateStaffUserRequest = {
       fullName: this.newUserFullName.trim(),
       email: this.newUserEmail.trim().toLowerCase(),
@@ -870,6 +961,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
         this.newUserEmail = '';
         this.newUserPhone = '';
         this.newUserZone.set('');
+        this.newUserRole = 'COURIER';
         this.closeCreateUserModal();
 
         // Refresh users to reconcile authoritative backend list

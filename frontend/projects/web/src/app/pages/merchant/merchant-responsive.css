@@ -1,0 +1,57 @@
+.merchant-mobile-nav { padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); }
+.merchant-scroll-dialog { display: flex; flex-direction: column; overflow: hidden; }
+.merchant-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.merchant-data-table { overflow-wrap: anywhere; }
+/* The UI kit pagination remains shared; these overrides apply only in this merchant shell. */
+:host ::ng-deep .merchant-shell ui-pagination button { min-height: 2.75rem; }
+@media (max-width: 1023px) {
+  .merchant-shell > main { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+  .merchant-mobile-nav > button, .merchant-mobile-nav > div {
+    flex: 1; min-width: 0; max-width: 5.5rem;
+  }
+  .merchant-mobile-nav > button, .merchant-mobile-nav > div > button {
+    width: 100%; height: auto; min-height: 3.5rem;
+    display: flex; flex-direction: column; justify-content: center; gap: .25rem;
+  }
+  .merchant-mobile-nav button[aria-current='page'], .merchant-mobile-nav button[aria-expanded='true'] {
+    color: #9b432f; background: #faf0ec;
+  }
+  .merchant-nav-label { font-size: .625rem; font-weight: 700; line-height: 1.2; }
+  .merchant-data-table, .merchant-data-table tbody { display: block; width: 100%; }
+  .merchant-data-table { font-size: .8125rem; line-height: 1.5; }
+  .merchant-data-table thead {
+    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .merchant-data-table tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; padding: 1rem;
+  }
+  .merchant-data-table td {
+    display: grid; grid-template-columns: minmax(5rem, .8fr) minmax(0, 1.2fr);
+    align-items: start; gap: .75rem; min-width: 0; padding: 0; text-align: left; white-space: normal;
+  }
+  .merchant-data-table td::before { content: attr(data-label); color: #6f6d85; font-size: .6875rem; font-weight: 700; }
+  .merchant-data-table td > * { min-width: 0; max-width: 100%; }
+  .merchant-data-table td > :nth-child(n+2) { grid-column: 2; }
+  .merchant-data-table .whitespace-nowrap, .merchant-data-table .truncate {
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  .merchant-data-table td[data-label='Actions'] {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem;
+    padding-top: .75rem; border-top: 1px solid #f0ebe5;
+  }
+  .merchant-data-table td[data-label='Actions']::before { display: none; }
+  .merchant-data-table td[data-label='Actions'] > button { margin: 0; flex: 1; justify-content: center; }
+}
+@media (max-width: 639px) {
+  #merchant-top-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+  #merchant-top-bar .merchant-header-search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  #merchant-top-bar .merchant-header-profile { grid-column: 2; grid-row: 1; }
+  .merchant-filter-dates { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .merchant-filter-dates > div { min-width: 0; }
+  .merchant-summary-value { font-size: clamp(1.25rem, 6vw, 1.875rem); }
+  .merchant-dialog-heading { min-width: 0; }
+  .merchant-dialog-heading h3 { overflow-wrap: anywhere; }
+  .merchant-order-fields { grid-template-columns: minmax(0, 1fr); }
+  .merchant-order-fields > div { grid-column: 1; min-width: 0; }
+}

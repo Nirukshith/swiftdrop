@@ -32,6 +32,11 @@ export interface MerchantOrder {
 export interface MerchantOrderDetails extends MerchantOrder {
   externalReference: string;
   history: MerchantOrderStatusEntry[];
+  /** Absent only with an older backend; absence does not establish an unassigned parcel. */
+  assignedCourier?: {
+    name: string | null;
+    assignmentStatus: 'ASSIGNED' | 'UNASSIGNED';
+  } | null;
 }
 
 export interface MerchantOrderStatusEntry {
@@ -116,6 +121,15 @@ export interface WebhookDeliveryItem {
   responseHeaders?: Record<string, string>;
   responseBody?: string;
   retryHistory?: DeliveryAttempt[];
+  /**
+   * Parcel status carried by the signed payload. `null` = the server knows there is none;
+   * `undefined` = an older server that does not send the field.
+   */
+  parcelStatus?: ParcelLifecycleStatus | null;
+  /** All attempts across automatic and manual retry cycles. */
+  totalAttempts?: number;
+  /** Manual retry cycles started by the merchant. */
+  manualRetryCount?: number;
 }
 
 export interface WebhookDeliveryPage {
@@ -154,4 +168,11 @@ export interface TestWebhookResult {
   timestampSent: string;
   responseBodySummary?: string;
   errorMessage?: string | null;
+}
+
+export interface MerchantProfile {
+  merchantId: string;
+  businessName: string;
+  contactName?: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
 }

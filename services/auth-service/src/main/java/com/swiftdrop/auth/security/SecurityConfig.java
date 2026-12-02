@@ -53,7 +53,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("http://localhost:[*]", "http://127.0.0.1:[*]", "https://*.swiftdrop.local"));
+        config.setAllowedOriginPatterns(List.of("http://localhost:[*]", "http://127.0.0.1:[*]", "https://*.swiftdrop.local", "https://swiftdrop-sigma.vercel.app"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Set-Cookie", "Authorization"));
@@ -81,6 +81,9 @@ public class SecurityConfig {
                     "/api/v1/auth/refresh",
                     "/api/v1/auth/logout",
                     "/api/v1/auth/me",
+                    // Bearer token is verified inside AuthController (same as /me)
+                    "/api/v1/auth/me/avatar",
+                    "/api/v1/auth/avatars",
                     "/api/v1/auth/oauth2/**",
                     "/api/v1/auth/password/**"
                 ).permitAll()

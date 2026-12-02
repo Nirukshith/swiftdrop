@@ -169,3 +169,16 @@ jobs:
           name: frontend-coverage
           path: frontend/coverage
           if-no-files-found: warn
+
+  deploy:
+    name: Deploy to Azure VM
+    needs:
+      - backend
+      - docker-images
+      - frontend
+    if: github.repository == 'Nirukshith/swiftdrop' && github.event_name == 'push' && github.ref == 'refs/heads/development'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/cd.yml
+    secrets: inherit

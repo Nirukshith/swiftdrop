@@ -65,7 +65,7 @@ import {
               </div>
 
               <div class="form-group">
-                <label for="phoneNumber">Phone Number (optional)</label>
+                <label for="phoneNumber">Phone Number <span class="required-star text-red-500">*</span></label>
                 <input
                   id="phoneNumber"
                   type="tel"
@@ -78,7 +78,11 @@ import {
                   autocomplete="tel"
                 />
                 @if (isFieldInvalid('phoneNumber')) {
-                  <span class="field-error">Phone number must be exactly 10 digits (e.g. 0771234567)</span>
+                  @if (registerForm.get('phoneNumber')?.hasError('required')) {
+                    <span class="field-error">Phone number is required</span>
+                  } @else {
+                    <span class="field-error">Phone number must be exactly 10 digits (e.g. 0771234567)</span>
+                  }
                 }
               </div>
 
@@ -199,6 +203,8 @@ import {
       font-weight: 700;
     }
     .form-group input {
+      width: 100%;
+      box-sizing: border-box;
       padding: 0.85rem 1.1rem;
       border-radius: 14px;
       border: 1.5px solid #e2e8f0;
@@ -270,6 +276,13 @@ import {
     }
     .auth-footer a:hover { text-decoration: underline; }
     .merchant-note { font-size: 0.8125rem; }
+    @media (max-width: 560px) {
+      .card-header { margin-bottom: 1.35rem; }
+      .card-header h2 { font-size: 1.55rem; }
+      .auth-form { gap: 1rem; }
+      .form-group input { font-size: 1rem; padding: 0.78rem 1rem; }
+      .auth-footer { margin-top: 1.5rem; }
+    }
   `]
 })
 export class RegisterComponent {
@@ -293,7 +306,7 @@ export class RegisterComponent {
   readonly registerForm: FormGroup = this.fb.group({
     fullName: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]],
-    phoneNumber: ['', [Validators.pattern(/^[0-9]{10}$/)]],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
     password: ['', [Validators.required, Validators.maxLength(128), passwordComplexityValidator]]
   });
 

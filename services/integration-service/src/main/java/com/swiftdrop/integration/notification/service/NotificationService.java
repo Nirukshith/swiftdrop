@@ -141,7 +141,7 @@ public class NotificationService {
                         event.trackingNumber(),
                         contact.email(),
                         rendered.subject(),
-                        rendered.body(),
+                        rendered.emailBody(),
                         event.sequence(),
                         Instant.now()
                 );
@@ -157,7 +157,7 @@ public class NotificationService {
                         "EMAIL",
                         contact.email(),
                         rendered.subject(),
-                        rendered.body(),
+                        rendered.emailBody(),
                         false,
                         null,
                         event.sequence(),
@@ -250,7 +250,7 @@ public class NotificationService {
                     null,
                     event.email(),
                     rendered.subject(),
-                    rendered.body(),
+                    rendered.emailBody(),
                     null,
                     now
             ));
@@ -263,7 +263,7 @@ public class NotificationService {
                     "EMAIL",
                     event.email(),
                     rendered.subject(),
-                    rendered.body(),
+                    rendered.emailBody(),
                     false,
                     null,
                     null,

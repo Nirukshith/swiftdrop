@@ -1,5 +1,6 @@
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { AvatarComponent } from 'ui';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -24,7 +25,7 @@ interface NavItem {
 @Component({
   selector: 'app-dispatch-layout',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet, FormsModule, RouterLink, RouterOutlet],
+  imports: [CommonModule, NgTemplateOutlet, FormsModule, RouterLink, RouterOutlet, AvatarComponent],
   template: `
     <!-- Shared icon set for the sidebar and the mobile nav -->
     <ng-template #navIcon let-page>
@@ -147,18 +148,24 @@ interface NavItem {
         </div>
       </aside>
 
-      <!-- Mobile navigation (below md): compact icon bar -->
-      <nav class="md:hidden flex items-center gap-1 overflow-x-auto border-b border-[#ece9e4] bg-white px-3 py-2" aria-label="Dispatcher navigation (mobile)">
+      <!-- Mobile navigation (below md): compact icon bar with badges -->
+      <nav class="md:hidden flex items-center gap-1.5 overflow-x-auto border-b border-[#ece9e4] bg-white px-3 py-2 scrollbar-none" aria-label="Dispatcher navigation (mobile)">
         @for (item of navItems; track item.page) {
           <a
             [routerLink]="item.path"
             [queryParams]="item.tab ? { tab: item.tab } : {}"
             [attr.aria-label]="item.title"
             [attr.aria-current]="portal.page() === item.page ? 'page' : null"
-            class="rail-link grid h-11 w-11 shrink-0 place-items-center rounded-2xl"
+            class="rail-link relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl"
             [class.rail-active]="portal.page() === item.page"
           >
             <ng-container *ngTemplateOutlet="navIcon; context: { $implicit: item.page }"></ng-container>
+            @if (item.page === 'queue' && notifications.queueCount() > 0) {
+              <span class="rail-badge bg-[#a53a26]">{{ badge(notifications.queueCount()) }}</span>
+            }
+            @if (item.page === 'failed' && notifications.failedCount() > 0) {
+              <span class="rail-badge bg-[#a53a26]">{{ badge(notifications.failedCount()) }}</span>
+            }
           </a>
         }
         <a routerLink="/dispatch/settings" aria-label="Settings" class="rail-link grid h-11 w-11 shrink-0 place-items-center rounded-2xl ml-auto" [class.rail-active]="portal.page() === 'settings'">
@@ -172,7 +179,7 @@ interface NavItem {
       <!-- ============================== Main column ============================== -->
       <div class="md:ml-20 min-w-0 min-h-screen flex flex-col">
         <header
-          class="w-full h-[72px] flex-shrink-0 flex items-center justify-between gap-4 px-4 sm:px-8 lg:px-10 border-b border-[#f0ebe5] bg-white sticky top-0 z-30"
+          class="w-full h-16 sm:h-[72px] flex-shrink-0 flex items-center justify-between gap-2.5 sm:gap-4 px-3 sm:px-8 lg:px-10 border-b border-[#f0ebe5] bg-white sticky top-0 z-30"
         >
           <div class="flex-1 min-w-0">
             @if (portal.searchable()) {
@@ -188,13 +195,13 @@ interface NavItem {
                   (ngModelChange)="portal.setQuery($event)"
                   [placeholder]="portal.placeholder()"
                   [attr.aria-label]="portal.placeholder()"
-                  class="w-full h-11 pl-11 pr-4 rounded-full bg-[#faf8f6] border border-[#e8e2dc] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] transition-all"
+                  class="w-full h-10 sm:h-11 pl-10 sm:pl-11 pr-4 rounded-full bg-[#faf8f6] border border-[#e8e2dc] text-xs font-semibold text-[#1d1b2c] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] transition-all"
                 />
               </div>
             }
           </div>
 
-          <div class="flex items-center gap-3 flex-shrink-0">
+          <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <!-- Notifications (admin portal style) -->
             <div class="relative" id="dispatch-notifications">
               <button
@@ -203,7 +210,7 @@ interface NavItem {
                 (click)="toggleNotifications()"
                 [attr.aria-expanded]="notificationsOpen()"
                 [attr.aria-label]="notifications.unreadCount() ? notifications.unreadCount() + ' unread notifications' : 'Notifications'"
-                class="relative grid h-11 w-11 place-items-center rounded-xl border border-[#e8e2dc] bg-white text-[#6f6d85] shadow-sm transition hover:border-[#a53a26]/40 hover:text-[#a53a26] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 cursor-pointer"
+                class="relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-xl border border-[#e8e2dc] bg-white text-[#6f6d85] shadow-sm transition hover:border-[#a53a26]/40 hover:text-[#a53a26] focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 cursor-pointer"
               >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
@@ -222,7 +229,7 @@ interface NavItem {
                   id="dispatch-notification-dropdown"
                   role="dialog"
                   aria-label="Notifications"
-                  class="absolute right-0 top-14 z-50 w-80 sm:w-96 rounded-2xl border border-[#e8e2dc] bg-white shadow-[0_12px_32px_rgba(33,31,50,0.12)] overflow-hidden"
+                  class="absolute right-0 top-12 sm:top-14 z-50 w-[calc(100vw-2rem)] max-w-sm sm:w-96 rounded-2xl border border-[#e8e2dc] bg-white shadow-[0_12px_32px_rgba(33,31,50,0.12)] overflow-hidden"
                 >
                   <div class="flex items-center justify-between px-4 py-3 border-b border-[#f0ebe5] bg-[#faf8f6]">
                     <div class="flex items-center gap-2">
@@ -287,9 +294,9 @@ interface NavItem {
             <!-- Profile chip: display only (Settings is reached from the sidebar icon) -->
             <div
               id="profile-chip"
-              class="h-11 flex items-center gap-2.5 pl-1.5 pr-4 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
+              class="h-10 sm:h-11 flex items-center gap-2 pl-1 sm:pl-1.5 pr-1 sm:pr-4 rounded-full bg-[#faf8f6] border border-[#e8e2dc] select-none"
             >
-              <span class="w-8 h-8 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm">{{ initials() }}</span>
+              <ui-avatar class="w-8 h-8 rounded-full bg-[#a53a26] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm" [src]="avatarUrl()" [initials]="initials()" />
               <span class="hidden sm:flex flex-col leading-tight">
                 <span class="text-xs font-bold text-[#1d1b2c]">{{ displayName() }}</span>
                 <span class="text-[10px] font-semibold text-[#6f6d85]">Dispatcher</span>
@@ -298,8 +305,8 @@ interface NavItem {
           </div>
         </header>
 
-        <main class="flex-1 px-4 sm:px-8 lg:px-10 pt-8 pb-12 min-w-0">
-          <h1 id="dispatch-page-title" class="text-2xl sm:text-3xl font-black text-[#1d1b2c] tracking-tight mb-8">{{ portal.title() }}</h1>
+        <main class="flex-1 px-3 sm:px-8 lg:px-10 pt-5 sm:pt-8 pb-10 sm:pb-12 min-w-0">
+          <h1 id="dispatch-page-title" class="text-xl sm:text-2xl lg:text-3xl font-black text-[#1d1b2c] tracking-tight mb-5 sm:mb-8">{{ portal.title() }}</h1>
           <router-outlet />
         </main>
       </div>
@@ -313,7 +320,7 @@ interface NavItem {
           aria-modal="true"
           aria-labelledby="logout-confirm-title"
           aria-describedby="logout-confirm-desc"
-          class="w-full max-w-sm rounded-3xl bg-white border border-[#eee7e0] shadow-xl p-6 space-y-5"
+          class="w-full max-w-sm rounded-3xl bg-white border border-[#eee7e0] shadow-xl p-5 sm:p-6 space-y-5 max-h-[90vh] overflow-y-auto"
           (click)="$event.stopPropagation()"
         >
           <div class="w-12 h-12 rounded-2xl bg-[#faf6f0] text-[#a53a26] flex items-center justify-center">
@@ -327,11 +334,11 @@ interface NavItem {
             <h3 id="logout-confirm-title" class="text-base font-black text-[#1d1b2c]">Log out of SwiftDrop?</h3>
             <p id="logout-confirm-desc" class="text-xs text-[#6f6d85] font-medium mt-1">You'll need to sign in again to manage the dispatch queue.</p>
           </div>
-          <div class="flex justify-end gap-3">
-            <button type="button" id="logout-cancel-btn" (click)="logoutConfirmOpen.set(false)" class="px-5 py-2.5 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer">
+          <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3">
+            <button type="button" id="logout-cancel-btn" (click)="logoutConfirmOpen.set(false)" class="w-full sm:w-auto px-5 py-2.5 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#1d1b2c] text-xs font-bold rounded-full transition-all cursor-pointer">
               Cancel
             </button>
-            <button type="button" id="logout-confirm-btn" (click)="logout()" class="px-5 py-2.5 bg-[#a53a26] hover:bg-[#7e2615] text-white text-xs font-bold rounded-full transition-all cursor-pointer">
+            <button type="button" id="logout-confirm-btn" (click)="logout()" class="w-full sm:w-auto px-5 py-2.5 bg-[#a53a26] hover:bg-[#7e2615] text-white text-xs font-bold rounded-full transition-all cursor-pointer">
               Log out
             </button>
           </div>
@@ -340,7 +347,7 @@ interface NavItem {
     }
 
     <!-- ============================== Toasts ============================== -->
-    <div class="fixed bottom-6 right-6 z-[80] flex flex-col gap-3 w-[calc(100%-3rem)] sm:w-96" aria-live="polite" role="status">
+    <div class="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-[80] flex flex-col gap-3 w-[calc(100%-2rem)] sm:w-96" aria-live="polite" role="status">
       @for (t of notifications.toasts(); track t.id) {
         <div class="dispatch-toast flex items-start gap-3 rounded-2xl border border-[#eee7e0] bg-white p-4 shadow-[0_12px_32px_rgba(33,31,50,0.14)]">
           <span
@@ -456,6 +463,7 @@ export class DispatchLayoutComponent implements OnInit, OnDestroy {
   ];
 
   readonly displayName = computed(() => this.authService?.currentUser?.()?.fullName || 'Dispatcher');
+  readonly avatarUrl = computed(() => this.authService?.currentUser?.()?.avatarUrl ?? null);
   readonly initials = computed(() => {
     const parts = this.displayName().trim().split(/\s+/).filter(Boolean);
     if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();

@@ -115,6 +115,21 @@ describe('CustomerComponent', () => {
     fixture.detectChanges();
   });
 
+  /** What a customer types into the booking wizard (it opens empty). */
+  function fillBookingForm(): void {
+    component.wizardData.pickupAddress = {
+      line1: '142 Havelock Road', line2: 'Apt 4B', city: 'Colombo 05', district: 'Colombo', postalCode: '00500',
+    };
+    component.wizardData.dropoffAddress = {
+      line1: '88 Kandy Road', line2: null, city: 'Kadugannawa', district: 'Kandy', postalCode: '20300',
+    };
+    component.wizardData.weightKg = 2.5;
+    component.wizardData.size = 'MEDIUM';
+    component.wizardData.recipientName = 'Kamal Silva';
+    component.wizardData.recipientPhone = '+94771234567';
+    component.wizardData.notes = 'Please ring bell';
+  }
+
   it('should create the customer component', () => {
     expect(component).toBeTruthy();
   });
@@ -191,6 +206,71 @@ describe('CustomerComponent', () => {
     expect(root.querySelector('#recent-deliveries-range')?.textContent?.replace(/\s+/g, ' ')).toContain('Showing 11–11 of 11');
     expect((root.querySelector('#parcel-page-next') as HTMLButtonElement).disabled).toBe(true);
   }));
+
+  describe('history status filter dropdown', () => {
+    const root = () => fixture.nativeElement as HTMLElement;
+    const openMenu = () => {
+      root().querySelector<HTMLButtonElement>('#status-filter-btn')!.click();
+      fixture.detectChanges();
+    };
+
+    it('shows only the current choice until the dropdown is opened', () => {
+      fixture.detectChanges();
+
+      expect(root().querySelector('#status-filter-btn')!.textContent).toContain('All');
+      expect(root().querySelector('#status-filter-menu')).toBeNull();
+
+      openMenu();
+
+      const options = Array.from(root().querySelectorAll('#status-filter-menu [role="option"]')).map((o) => o.textContent!.trim());
+      expect(options).toEqual(['All', 'Created', 'In Transit', 'Delivered']);
+      expect(root().querySelector('#status-filter-btn')!.getAttribute('aria-expanded')).toBe('true');
+      expect(root().querySelector('#status-filter-option-ALL')!.getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('picking a status filters from page 1, keeps the dates, closes the menu and relabels the button', fakeAsync(() => {
+      const listParcels = customerService.listParcels as jest.Mock;
+      component.selectedParcelPage.set(1);
+      component.dateFrom.set('2026-11-01');
+      fixture.detectChanges();
+      openMenu();
+
+      root().querySelector<HTMLButtonElement>('#status-filter-option-DELIVERED')!.click();
+      tick(100);
+      fixture.detectChanges();
+
+      expect(listParcels).toHaveBeenLastCalledWith('DELIVERED', 0, 10, { from: '2026-11-01' });
+      expect(root().querySelector('#status-filter-menu')).toBeNull();
+      expect(root().querySelector('#status-filter-btn')!.textContent).toContain('Delivered');
+    }));
+
+    it('choosing All clears the status filter', fakeAsync(() => {
+      const listParcels = customerService.listParcels as jest.Mock;
+      component.selectedStatusFilter.set('CREATED');
+      fixture.detectChanges();
+      openMenu();
+
+      root().querySelector<HTMLButtonElement>('#status-filter-option-ALL')!.click();
+      tick(100);
+
+      expect(component.selectedStatusFilter()).toBeNull();
+      expect(listParcels).toHaveBeenLastCalledWith(undefined, 0, 10);
+    }));
+
+    it('closes on an outside click and on Escape without changing the filter', () => {
+      fixture.detectChanges();
+      openMenu();
+      document.body.click();
+      fixture.detectChanges();
+      expect(root().querySelector('#status-filter-menu')).toBeNull();
+
+      openMenu();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(root().querySelector('#status-filter-menu')).toBeNull();
+      expect(component.selectedStatusFilter()).toBeNull();
+    });
+  });
 
   describe('history receipt download', () => {
     const root = () => fixture.nativeElement as HTMLElement;
@@ -319,6 +399,8 @@ describe('CustomerComponent', () => {
   it('should navigate through wizard steps with validation and real fee quote integration', fakeAsync(() => {
     component.startNewDelivery();
     expect(component.wizardStep()).toBe(1);
+    expect(component.isStep1Valid()).toBe(false);
+    fillBookingForm();
     expect(component.isStep1Valid()).toBe(true);
 
     component.goToStep(2);
@@ -350,6 +432,7 @@ describe('CustomerComponent', () => {
     jest.spyOn(customerService, 'getFeeQuote').mockReturnValue(
       throwError(() => ({ error: { message: 'Pickup district is not served' }, status: 422 }))
     );
+    fillBookingForm();
 
     component.updateFeePreview();
     tick(50);
@@ -373,6 +456,7 @@ describe('CustomerComponent', () => {
       throwError(() => ({ error: { code: 'DROPOFF_DISTRICT_NOT_SERVED', message: reason }, status: 422 }))
     );
     component.startNewDelivery();
+    fillBookingForm();
     component.goToStep(2);
     component.goToStep(3);
     tick(50);
@@ -394,6 +478,7 @@ describe('CustomerComponent', () => {
       throwError(() => ({ error: { message: "Delivery pricing isn't set up right now. Please try again later." }, status: 503 }))
     );
     component.startNewDelivery();
+    fillBookingForm();
     component.goToStep(2);
     component.goToStep(3);
     tick(50);
@@ -415,8 +500,109 @@ describe('CustomerComponent', () => {
     expect(component.wizardData.pickupAddress.district).toBe(firstAddr.district);
   }));
 
+  describe('booking form starts empty', () => {
+    function openWizard(): HTMLElement {
+      component.startNewDelivery();
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('opens with no addresses, parcel or recipient details filled in', () => {
+      component.startNewDelivery();
+      const form = component.wizardData;
+
+      for (const address of [form.pickupAddress, form.dropoffAddress]) {
+        expect(address.line1).toBe('');
+        expect(address.line2).toBeNull();
+        expect(address.city).toBe('');
+        expect(address.district).toBe('');
+        expect(address.postalCode).toBe('');
+      }
+      expect(form.weightKg).toBe(0);
+      expect(form.size).toBeNull();
+      expect(form.recipientName).toBe('');
+      expect(form.recipientPhone).toBe('');
+      expect(form.notes).toBeNull();
+    });
+
+    it('shows empty inputs and a "Select district" placeholder, and blocks Continue', async () => {
+      const el = openWizard();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(el.querySelector<HTMLInputElement>('#pickup-line1')!.value).toBe('');
+      expect(el.querySelector<HTMLInputElement>('#dropoff-line1')!.value).toBe('');
+      for (const id of ['#pickup-district', '#dropoff-district']) {
+        const select = el.querySelector<HTMLSelectElement>(id)!;
+        expect(select.options[select.selectedIndex].textContent!.trim()).toBe('Select district');
+      }
+      expect(el.querySelector<HTMLButtonElement>('#wizard-step1-next')!.disabled).toBe(true);
+      expect(el.textContent).not.toContain('Kamal Silva');
+    });
+
+    it('asks for a weight and blocks the review step until size, weight and recipient are given', async () => {
+      component.startNewDelivery();
+      component.goToStep(2);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+
+      expect(el.querySelector('#weight-label')!.textContent!.trim()).toBe('Choose weight');
+      expect(el.querySelector<HTMLInputElement>('#recipient-name')!.value).toBe('');
+      expect(el.querySelector<HTMLInputElement>('#recipient-phone')!.value).toBe('');
+      expect(el.querySelector<HTMLButtonElement>('#wizard-step2-next')!.disabled).toBe(true);
+      expect(component.isStep2Valid()).toBe(false);
+
+      fillBookingForm();
+      expect(component.isStep2Valid()).toBe(true);
+    });
+
+    it('does not ask for a fee quote before the customer has chosen anything', () => {
+      (customerService.getFeeQuote as jest.Mock).mockClear();
+      component.startNewDelivery();
+      expect(customerService.getFeeQuote).not.toHaveBeenCalled();
+      expect(component.feePreview()).toBeNull();
+    });
+
+    it('clears the previous parcel when the customer books another delivery', fakeAsync(() => {
+      component.startNewDelivery();
+      fillBookingForm();
+      component.goToStep(3);
+      component.goToStep(4);
+      tick(50);
+      component.submitDeliveryOrder();
+      tick(200);
+      expect(component.orderConfirmed()).toBe(true);
+
+      component.startNewDelivery();
+
+      expect(component.orderConfirmed()).toBe(false);
+      expect(component.wizardStep()).toBe(1);
+      expect(component.feePreview()).toBeNull();
+      expect(component.wizardData.pickupAddress.line1).toBe('');
+      expect(component.wizardData.dropoffAddress.district).toBe('');
+      expect(component.wizardData.recipientName).toBe('');
+      expect(component.wizardData.size).toBeNull();
+      expect(component.isStep1Valid()).toBe(false);
+    }));
+
+    it('still quick-fills an empty form from the address book', fakeAsync(() => {
+      tick(100);
+      component.startNewDelivery();
+      component.selectSavedAddress('dropoff', 'address-1');
+
+      expect(component.wizardData.dropoffAddress.line1).toBe('142 Havelock Road');
+      expect(component.wizardData.dropoffAddress.district).toBe('Colombo');
+      expect(component.wizardData.pickupAddress.line1).toBe('');
+    }));
+  });
+
   it('should submit delivery order and receive confirmed tracking number and id', fakeAsync(() => {
     component.startNewDelivery();
+    fillBookingForm();
+    // The review step (3) fetches the fee quote the order is booked with.
+    component.goToStep(3);
     component.goToStep(4);
     tick(50);
 
@@ -441,6 +627,9 @@ describe('CustomerComponent', () => {
     );
 
     component.startNewDelivery();
+    fillBookingForm();
+    // The review step (3) fetches the fee quote the order is booked with.
+    component.goToStep(3);
     component.goToStep(4);
     tick(50);
 
@@ -559,34 +748,62 @@ describe('CustomerComponent', () => {
     const summaryText = () =>
       (fixture.nativeElement as HTMLElement).querySelector('.hero-summary-card')!.textContent!.replace(/\s+/g, ' ');
 
+    const totals = (counts: { created: number; inTransit: number; delivered: number }) =>
+      jest.spyOn(customerService, 'getParcelCounts').mockReturnValue(of(counts));
+
     it('shows 0 and the "no active shipments" message when every parcel is cancelled or delivered', () => {
-      component.parcels.set([
-        { ...mockCreatedParcel, id: 'c1', status: 'CANCELLED' },
-        { ...mockCreatedParcel, id: 'c2', status: 'CANCELLED' },
-        { ...mockCreatedParcel, id: 'd1', status: 'DELIVERED' },
-      ]);
+      totals({ created: 0, inTransit: 0, delivered: 1 });
+      component.loadParcelCounts();
       fixture.detectChanges();
 
       expect(component.activeDeliveriesCount()).toBe(0);
-      expect(summaryText()).toContain('0 in delivery today');
+      expect(summaryText()).toContain('0 in delivery');
       expect(summaryText()).toContain('No active shipments');
     });
 
     it('shows 0 when the customer has no parcels at all', () => {
-      component.parcels.set([]);
+      totals({ created: 0, inTransit: 0, delivered: 0 });
+      component.loadParcelCounts();
       expect(component.activeDeliveriesCount()).toBe(0);
     });
 
     it('counts only parcels that are still moving', () => {
-      component.parcels.set([
-        { ...mockCreatedParcel, id: 'a', status: 'CREATED' },
-        { ...mockCreatedParcel, id: 'b', status: 'PICKED_UP' },
-        { ...mockCreatedParcel, id: 'c', status: 'IN_TRANSIT' },
-        { ...mockCreatedParcel, id: 'd', status: 'OUT_FOR_DELIVERY' },
-        { ...mockCreatedParcel, id: 'e', status: 'CANCELLED' },
-        { ...mockCreatedParcel, id: 'f', status: 'DELIVERED' },
-      ]);
+      totals({ created: 1, inTransit: 3, delivered: 1 });
+      component.loadParcelCounts();
       expect(component.activeDeliveriesCount()).toBe(4);
+    });
+
+    it('shows Created, In transit and Delivered totals', () => {
+      totals({ created: 2, inTransit: 5, delivered: 12 });
+      component.loadParcelCounts();
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('#count-created')!.textContent!.trim()).toBe('2');
+      expect(root.querySelector('#count-in-transit')!.textContent!.trim()).toBe('5');
+      expect(root.querySelector('#count-delivered')!.textContent!.trim()).toBe('12');
+      expect(summaryText()).toContain('7 in delivery');
+    });
+
+    it('does not change with the table page or status filter shown below', () => {
+      totals({ created: 2, inTransit: 5, delivered: 12 });
+      component.loadParcelCounts();
+
+      component.parcels.set([{ ...mockCreatedParcel, id: 'only-one', status: 'DELIVERED' }]);
+      component.selectedStatusFilter.set('DELIVERED');
+
+      expect(component.activeDeliveriesCount()).toBe(7);
+    });
+
+    it('loads the totals on start and refreshes them after a cancellation', () => {
+      const getCounts = totals({ created: 1, inTransit: 0, delivered: 0 });
+      component.ngOnInit();
+      expect(getCounts).toHaveBeenCalledTimes(1);
+
+      jest.spyOn(customerService, 'cancelParcel').mockReturnValue(of({ ...mockCreatedParcel, status: 'CANCELLED' }));
+      component.cancelParcel(mockCreatedParcel.id);
+
+      expect(getCounts).toHaveBeenCalledTimes(2);
     });
   });
 

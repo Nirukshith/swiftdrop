@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -59,5 +61,31 @@ class MerchantOrderDetailsServiceTest {
                 .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode())
                         .isEqualTo(HttpStatus.NOT_FOUND));
         verifyNoInteractions(parcels);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"UNASSIGNED,", "ASSIGNED,Courier A", "ASSIGNED,"})
+    void exposesOnlyTheAuthoritativeAssignmentIncludingNameLookupFailure(
+            AssignedCourier.AssignmentStatus status, String name) {
+        Instant now = Instant.parse("2026-11-30T08:00:00Z");
+        MerchantOrder order = new MerchantOrder(orderId, merchantId, parcelId, "SD-TRACK-1", "shop-ref-1",
+                MerchantOrderStatus.CREATED, BigDecimal.TEN, "Recipient", "Colombo", now, now);
+        when(orders.findByIdAndMerchantId(orderId, merchantId)).thenReturn(Optional.of(order));
+        AssignedCourier assignment = new AssignedCourier(name, status);
+        when(parcels.getHistory(parcelId)).thenReturn(new ParcelClient.ParcelHistoryResponse(
+                parcelId.toString(), "SD-TRACK-1", "CREATED", List.of(), assignment));
+
+        assertThat(service.get(orderId, merchantId).assignedCourier()).isEqualTo(assignment);
+    }
+
+    @Test
+    void missingAssignmentFromOlderParcelServiceDoesNotInventAnUnassignedState() {
+        Instant now = Instant.parse("2026-11-30T08:00:00Z");
+        MerchantOrder order = new MerchantOrder(orderId, merchantId, parcelId, "SD-TRACK-1", "shop-ref-1",
+                MerchantOrderStatus.CREATED, BigDecimal.TEN, "Recipient", "Colombo", now, now);
+        when(orders.findByIdAndMerchantId(orderId, merchantId)).thenReturn(Optional.of(order));
+        when(parcels.getHistory(parcelId)).thenReturn(new ParcelClient.ParcelHistoryResponse(
+                parcelId.toString(), "SD-TRACK-1", "CREATED", List.of()));
+        assertThat(service.get(orderId, merchantId).assignedCourier()).isNull();
     }
 }

@@ -49,7 +49,7 @@ import { MerchantRegistrationResponse } from './merchant-registration.model';
                       inputId="businessName"
                       label="Business name"
                       formControlName="businessName"
-                      placeholder="e.g. Ceylon Spices Co."
+                      placeholder="Ceylon Spices Co."
                       autocomplete="organization"
                       [messages]="{ required: 'Enter a business name (up to 200 characters).', maxlength: 'Enter a business name (up to 200 characters).' }"
                     />
@@ -58,7 +58,7 @@ import { MerchantRegistrationResponse } from './merchant-registration.model';
                       inputId="contactName"
                       label="Contact name"
                       formControlName="contactName"
-                      placeholder="e.g. Kasun Perera"
+                      placeholder="Kasun Perera"
                       autocomplete="name"
                       [messages]="{ required: 'Enter a contact name (up to 200 characters).', maxlength: 'Enter a contact name (up to 200 characters).' }"
                     />
@@ -93,9 +93,10 @@ import { MerchantRegistrationResponse } from './merchant-registration.model';
 
                     <ui-input
                       inputId="businessRegistrationNumber"
-                      label="Business registration number (optional)"
+                      label="Business registration number"
                       formControlName="businessRegistrationNumber"
-                      placeholder="e.g. PV-123456"
+                      placeholder="PV-123456"
+                      [messages]="{ required: 'Business registration number is required.', maxlength: 'Business registration number cannot exceed 128 characters.' }"
                     />
                   </div>
 
@@ -276,6 +277,15 @@ import { MerchantRegistrationResponse } from './merchant-registration.model';
       color: var(--terracotta);
       text-decoration: underline;
     }
+    @media (max-width: 560px) {
+      .card-header { margin-bottom: 1.35rem; }
+      .card-header h2 { font-size: 1.55rem; }
+      .form-stack { gap: 0.95rem; }
+      :host ::ng-deep ui-input input { font-size: 1rem !important; padding: 0.78rem 1rem !important; }
+      .submit-wrap { margin-top: 1.25rem; }
+      .success-box { padding: 1.25rem; border-radius: 16px; }
+      .success-title { font-size: 1.3rem; }
+    }
   `]
 })
 export class MerchantRegistrationComponent {
@@ -298,7 +308,7 @@ export class MerchantRegistrationComponent {
     contactName: ['', [Validators.required, Validators.maxLength(200)]],
     email: ['', [Validators.required, Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]],
     phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-    businessRegistrationNumber: [''],
+    businessRegistrationNumber: ['', [Validators.required, Validators.maxLength(128)]],
   });
 
   invalid(field: keyof typeof this.form.controls): boolean {
@@ -326,10 +336,13 @@ export class MerchantRegistrationComponent {
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
-    const { businessRegistrationNumber, ...requiredFields } = this.form.getRawValue();
+    const formVal = this.form.getRawValue();
     this.onboardingService.register({
-      ...requiredFields,
-      ...(businessRegistrationNumber.trim() ? { businessRegistrationNumber: businessRegistrationNumber.trim() } : {}),
+      businessName: formVal.businessName,
+      contactName: formVal.contactName,
+      email: formVal.email,
+      phoneNumber: formVal.phoneNumber,
+      businessRegistrationNumber: formVal.businessRegistrationNumber.trim(),
     }).subscribe({
       next: (result) => {
         this.registration.set(result);

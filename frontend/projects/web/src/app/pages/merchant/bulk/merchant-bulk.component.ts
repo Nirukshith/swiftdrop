@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, Signal, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ROUTER_OUTLET_DATA, Router, RouterLink } from '@angular/router';
 import { Subscription, finalize } from 'rxjs';
 import { BulkResult, MerchantBulkService } from './merchant-bulk.service';
 import { CSV_HEADER, MAX_CSV_BYTES, PreviewRow, encodeMerchantCsv, parseMerchantCsv } from './merchant-csv';
@@ -12,34 +12,37 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
   selector: 'app-merchant-bulk',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MerchantNotificationBellComponent],
+  styleUrls: ['../merchant-mobile.css'],
   template: `
     <div class="min-h-screen bg-[#faf8f6] text-[#1d1b2c] flex flex-col font-sans">
-      <!-- Top Navigation Bar -->
-      <header class="bg-white border-b border-[#f4efe9] px-6 sm:px-10 py-4 flex items-center justify-between sticky top-0 z-20">
+      <!-- Top Navigation Bar: same 80px bar as the portal dashboard so it centres on the sidebar logo. -->
+      <header class="merchant-bulk-header bg-white border-b border-[#f0ebe5] px-4 sm:px-6 lg:px-10 py-3 lg:py-0 min-h-20 lg:h-20 flex items-center justify-between gap-3 sticky top-0 z-30">
         <div class="flex items-center gap-4">
           <a
-            routerLink="/merchant"
+            routerLink="/merchant" aria-label="Back to merchant portal"
             class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#e8e2dc] bg-[#faf8f6] hover:bg-white text-xs font-bold text-[#1d1b2c] hover:text-[#a53a26] transition-colors cursor-pointer shadow-sm"
           >
             <svg class="w-3.5 h-3.5 text-[#a53a26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <line x1="19" y1="12" x2="5" y2="12"></line>
               <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
-            <span>Back to merchant portal</span>
+            <span class="sm:hidden">Back</span><span class="hidden sm:inline">Back to merchant portal</span>
           </a>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="merchant-bulk-identity flex min-w-0 items-center gap-2">
           <app-merchant-notification-bell />
-          <span class="h-11 inline-flex items-center rounded-full border border-[#e8e2dc] bg-[#faf8f6] px-4 text-xs font-bold text-[#1d1b2c]">Sample Merchant</span>
-          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#a53a26]/10 text-[#a53a26]">
+          <span id="bulk-merchant-profile-chip" [title]="merchantDisplayName()" class="flex h-11 min-w-0 max-w-60 items-center rounded-full border border-[#e8e2dc] bg-[#faf8f6] px-4 text-xs font-bold text-[#1d1b2c]">
+            <span class="truncate">{{ merchantDisplayName() }}</span>
+          </span>
+          <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#a53a26]/10 text-[#a53a26]">
             Bulk Dispatch
           </span>
         </div>
       </header>
 
       <!-- Main Container -->
-      <main class="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-10 py-8 space-y-8">
+      <div class="flex-1 max-w-6xl min-w-0 w-full mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-8 space-y-6 sm:space-y-8">
         <!-- Hero Title Banner -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#f0ebe5]">
           <div>
@@ -66,7 +69,7 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
           </a>
         </div>
 
-        <section aria-labelledby="csv-guide-title" class="space-y-4 rounded-3xl border border-[#eee7e0] bg-white p-6 shadow-sm sm:p-8">
+        <section aria-labelledby="csv-guide-title" class="space-y-4 rounded-3xl border border-[#eee7e0] bg-white p-4 shadow-sm sm:p-6 xl:p-8">
           <h2 id="csv-guide-title" class="text-lg font-black text-[#1d1b2c]">How to fill the CSV</h2>
           <ul class="list-disc space-y-2 pl-5 text-sm text-[#6f6d85]">
             <li><strong class="text-[#1d1b2c]">Template.</strong> Keep all 15 columns in the same order. Replace the sample row with your own details.</li>
@@ -84,13 +87,13 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
         </section>
 
         <!-- Upload File Drop Card -->
-        <div class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-8 shadow-sm space-y-4">
+        <div class="bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-8 shadow-sm space-y-4">
           <div>
             <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26]">Batch Ingestion</span>
             <h2 class="text-lg font-black text-[#1d1b2c] tracking-tight mt-0.5">Select CSV File</h2>
           </div>
 
-          <div class="p-6 rounded-2xl border-2 border-dashed border-[#e8e2dc] bg-[#faf8f6] hover:border-[#a53a26]/50 transition-colors space-y-3">
+          <div class="p-4 sm:p-6 rounded-2xl border-2 border-dashed border-[#e8e2dc] bg-[#faf8f6] hover:border-[#a53a26]/50 transition-colors space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="space-y-1">
                 <label for="csv-file" class="block font-bold text-xs text-[#1d1b2c]">CSV file</label>
@@ -106,7 +109,7 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
                 accept=".csv,text/csv"
                 [disabled]="busy() || !!submittedCsv"
                 (change)="loadFile($event)"
-                class="text-xs text-[#6f6d85] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#a53a26] file:text-white hover:file:bg-[#7e2615] file:cursor-pointer file:transition-colors file:shadow-sm"
+                class="block w-full min-w-0 max-w-full sm:max-w-xs text-xs text-[#6f6d85] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#a53a26] file:text-white hover:file:bg-[#7e2615] file:cursor-pointer file:transition-colors file:shadow-sm"
               />
             </div>
           </div>
@@ -130,7 +133,7 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
 
         <!-- Preview & Validation Grid -->
         <section *ngIf="rows().length" class="space-y-6">
-          <div class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-8 shadow-sm space-y-6">
             <!-- Preview Header & Counts -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -172,17 +175,18 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
             </div>
 
             <!-- Preview Table Container -->
+            <p class="text-xs text-[#6f6d85] lg:hidden">Scroll the preview horizontally to review every column.</p>
             <div class="overflow-hidden rounded-2xl border border-[#f0ebe5]">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-[#6f6d85]">
+              <div class="merchant-scroll-region" role="region" aria-label="CSV preview" tabindex="0">
+                <table class="w-full min-w-[42rem] text-left text-xs text-[#6f6d85]">
                   <thead>
                     <tr class="bg-[#faf8f6] border-b border-[#eee7e0] text-[11px] font-black uppercase tracking-wider text-[#a09eaf]">
-                      <th class="py-3 px-4">Source row</th>
-                      <th class="py-3 px-4">Reference</th>
-                      <th class="py-3 px-4">Recipient</th>
-                      <th class="py-3 px-4">Pickup → Dropoff</th>
-                      <th class="py-3 px-4">Weight / size</th>
-                      <th class="py-3 px-4">Validation</th>
+                      <th scope="col" class="py-3 px-4">Source row</th>
+                      <th scope="col" class="py-3 px-4">Reference</th>
+                      <th scope="col" class="py-3 px-4">Recipient</th>
+                      <th scope="col" class="py-3 px-4">Pickup → Dropoff</th>
+                      <th scope="col" class="py-3 px-4">Weight / size</th>
+                      <th scope="col" class="py-3 px-4">Validation</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-[#f4efe9]">
@@ -232,7 +236,7 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
                 [disabled]="busy() || !!submittedCsv"
               />
 
-              <div class="pt-2 flex justify-end">
+              <div class="merchant-actions pt-2 flex justify-end">
                 <button
                   type="button"
                   class="px-6 py-3 bg-[#a53a26] hover:bg-[#7e2615] text-white font-bold text-xs rounded-full transition-all shadow-md shadow-[#a53a26]/20 disabled:opacity-50 cursor-pointer"
@@ -254,7 +258,7 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
         </div>
 
         <!-- Ingestion Results Section -->
-        <section *ngIf="result() as report" class="bg-white rounded-3xl border border-[#eee7e0] p-6 sm:p-8 shadow-sm space-y-6" aria-live="polite">
+        <section *ngIf="result() as report" class="bg-white rounded-3xl border border-[#eee7e0] p-4 sm:p-6 xl:p-8 shadow-sm space-y-6" aria-live="polite">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f4efe9] pb-4">
             <div>
               <span class="text-[10px] font-black uppercase tracking-widest text-[#a53a26]">Execution Report</span>
@@ -283,8 +287,8 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
 
         <!-- Success confirmation appears only after every submitted order is accepted. -->
         @if (showSuccessPopup()) {
-          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1d1b2c]/50 p-4" role="presentation">
-            <section class="w-full max-w-md rounded-3xl border border-[#eee7e0] bg-white p-6 shadow-2xl sm:p-8" role="dialog" aria-modal="true" aria-labelledby="bulk-upload-success-title">
+          <div class="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-[#1d1b2c]/50 p-4" role="presentation">
+            <section class="merchant-dialog w-full max-w-md rounded-3xl border border-[#eee7e0] bg-white p-6 shadow-2xl sm:p-8" role="dialog" aria-modal="true" aria-labelledby="bulk-upload-success-title">
               <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" aria-hidden="true">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <path d="m5 12 4 4L19 6"></path>
@@ -307,7 +311,7 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
         }
 
         <!-- Bottom Action Toolbar -->
-        <div class="flex flex-wrap items-center gap-3 pt-2">
+        <div class="merchant-actions flex flex-wrap items-center gap-3 pt-2">
           <button
             *ngIf="submittedCsv"
             type="button"
@@ -327,10 +331,15 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
             Start another upload
           </button>
         </div>
-      </main>
+      </div>
     </div>
   `,
   styles: [`
+    @media (max-width: 639px) {
+      .merchant-bulk-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+      #bulk-merchant-profile-chip { max-width: 30vw; padding-inline: .75rem; }
+      .merchant-bulk-identity { justify-content: flex-end; }
+    }
     :host {
       display: block;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -338,6 +347,8 @@ import { MerchantNotificationsService } from '../merchant-notifications.service'
   `],
 })
 export class MerchantBulkComponent implements OnDestroy {
+  private readonly merchantName = inject(ROUTER_OUTLET_DATA, { optional: true }) as Signal<string | undefined> | null;
+  readonly merchantDisplayName = computed(() => this.merchantName?.() || 'Merchant');
   private readonly api = inject(MerchantBulkService);
   private readonly notifications = inject(MerchantNotificationsService);
   private readonly router = inject(Router);
