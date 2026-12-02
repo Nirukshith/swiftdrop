@@ -11,13 +11,13 @@ import { NavigationRoute } from './routing.service';
   template: `
     <section class="rounded-3xl border border-[#eee7e0] bg-white p-4 sm:p-6 shadow-sm" aria-label="Parcel map">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div><h2 class="text-lg font-black text-[#1d1b2c]">Parcel route</h2><p class="text-xs text-[#6f6d85]">{{ hasRoadRoute ? 'Approved road route' : 'Road route unavailable' }}</p></div>
+        <div><h2 class="text-lg font-black text-[#1d1b2c]">Parcel route</h2><p class="text-xs text-[#6f6d85]">{{ hasRoadRoute ? 'Approved road route' : (routeStatus || 'Road route unavailable') }}</p></div>
         <span class="text-xs font-bold" [class.text-emerald-700]="location" [class.text-[#6f6d85]]="!location">{{ location ? ('Courier updated ' + (location.recordedAt | date:'shortTime')) : locationLabel }}</span>
       </div>
       <div class="relative h-[22rem] sm:h-[28rem] overflow-hidden rounded-2xl bg-[#faf8f6]"><div #map class="h-full w-full" role="img" aria-label="Parcel pickup, destination, and courier map"></div><div *ngIf="!hasMapPoints" class="absolute inset-0 flex items-center justify-center bg-[#faf8f6]/90 p-6 text-center text-sm font-semibold text-[#6f6d85]">Verified parcel coordinates are not available for this parcel.</div></div>
       <p *ngIf="location && location.accuracyMeters > 100" class="mt-3 text-xs font-semibold text-amber-700">GPS accuracy is low ({{ location.accuracyMeters | number:'1.0-0' }} m); the marker may be approximate.</p>
       <p *ngIf="!location && authorized" class="mt-3 text-xs font-semibold text-[#6f6d85]">Live courier location is unavailable or requires the courier to share GPS.</p>
-      <p *ngIf="!hasRoadRoute" class="mt-3 text-xs font-semibold text-amber-700">No approved road route is available. Use the validated external navigation link for turn-by-turn directions.</p>
+      <p *ngIf="!hasRoadRoute && !routeStatus" class="mt-3 text-xs font-semibold text-amber-700">No approved road route is available. Use the validated external navigation link for turn-by-turn directions.</p>
       <div *ngIf="!hasDestinationCoordinates" class="mt-3 rounded-xl bg-[#faf8f6] p-3 text-xs text-[#6f6d85]">
         <p class="font-bold text-[#1d1b2c]">Delivery location is not pinned on the map.</p>
         <p *ngIf="destinationAddress">{{ destinationAddress }}</p>
@@ -34,6 +34,7 @@ export class TrackingMapComponent implements AfterViewInit, OnChanges, OnDestroy
   @Input() location: CourierLocation | null = null;
   @Input() authorized = false;
   @Input() navigation = false;
+  @Input() routeStatus: string | null = null;
   @Input() route: NavigationRoute | null = null;
   @Input() heading: NavigationHeading = null;
   @Input() followLocation = false;
