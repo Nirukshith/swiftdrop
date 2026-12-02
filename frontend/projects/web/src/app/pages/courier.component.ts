@@ -1696,6 +1696,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
               [authorized]="true"
               [navigation]="navigationActive()"
               [route]="navigationRoute()"
+              [routeStatus]="mapRouteStatus()"
               [heading]="navigationHeading()"
               [followLocation]="followLocation()"
               [destinationAddress]="mapDelivery.dropoffAddress || mapDelivery.recipientAddress?.line1 || null"
@@ -2437,6 +2438,19 @@ export class CourierComponent implements OnInit, OnDestroy {
     this.mapStop$.next();
     this.selectedMapDelivery.set(null);
     this.mapLocation.set(null);
+  }
+
+  mapRouteStatus(): string | null {
+    const delivery = this.selectedMapDelivery();
+    if (!delivery) return null;
+    const nextStop = delivery.status === 'CREATED' || delivery.status === 'ASSIGNED'
+      ? this.mapPickup() : this.mapDestination();
+    if (!nextStop) return null;
+    if (this.routingService.providerName === 'unconfigured') return null;
+    if (!this.navigationActive()) return 'Ready to navigate. Click Start Navigation to begin.';
+    const message = this.navigationMessage();
+    return message === 'Calculating road route…' || message === 'Waiting for a real GPS position…'
+      ? message : null;
   }
 
   startNavigation(): void {
