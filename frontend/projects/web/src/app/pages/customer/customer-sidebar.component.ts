@@ -1,8 +1,14 @@
-import { Component, HostListener, input, output, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { AfterViewInit, Component, HostListener, Injectable, inject, input, output, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { CustomerToastsComponent } from './customer-toasts.component';
 
 export type CustomerSidebarItem = 'deliveries' | 'assistant' | 'wizard' | 'settings' | null;
+
+/** Keeps the hover state across customer routes that recreate the sidebar. */
+@Injectable({ providedIn: 'root' })
+export class CustomerSidebarExpansionState {
+  readonly expanded = signal(false);
+}
 
 /**
  * Shared customer navigation rail, used by every customer page so the
@@ -23,7 +29,11 @@ export type CustomerSidebarItem = 'deliveries' | 'assistant' | 'wizard' | 'setti
       class="w-full flex items-center justify-between gap-4 px-4 py-3 border-b border-[#ece9e4] bg-white z-40
              md:fixed md:inset-y-0 md:left-0 md:h-screen md:w-20 md:flex-col md:items-stretch md:justify-between
              md:py-5 md:px-3 md:border-b-0 md:border-r md:overflow-y-auto md:overflow-x-hidden
-             md:transition-all md:duration-300 md:ease-in-out md:hover:w-[272px] md:focus-within:w-[272px] md:hover:shadow-[0_15px_35px_rgba(0,0,0,0.08)]"
+             md:transition-all md:duration-300 md:ease-in-out md:focus-within:w-[272px] md:focus-within:shadow-[0_15px_35px_rgba(0,0,0,0.08)]"
+      [class.sidebar-expanded]="sidebarExpansion.expanded()"
+      [class.sidebar-initializing]="disableInitialTransition()"
+      (pointerenter)="expandSidebar()"
+      (pointerleave)="collapseSidebar()"
     >
       <div class="flex md:flex-col items-center md:items-stretch gap-3 md:gap-8">
       <!-- Brand Logo -->
@@ -198,6 +208,9 @@ export type CustomerSidebarItem = 'deliveries' | 'assistant' | 'wizard' | 'setti
       :host {
         display: contents;
       }
+      aside.sidebar-initializing {
+        transition: none !important;
+      }
       /* Nav item, matching the admin sidebar. */
       .rail-item {
         position: relative;
@@ -245,6 +258,10 @@ export type CustomerSidebarItem = 'deliveries' | 'assistant' | 'wizard' | 'setti
         color: #211f32;
       }
       @media (min-width: 768px) {
+        aside.sidebar-expanded {
+          width: 272px;
+          box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        }
         /* Collapsed rail: a centred 44px square with the icon centred in it. */
         .rail-item {
           width: 2.75rem;
@@ -253,7 +270,7 @@ export type CustomerSidebarItem = 'deliveries' | 'assistant' | 'wizard' | 'setti
           padding: 0 0.75rem;
         }
         /* Expanded rail: full-width row; the icon stays in exactly the same place. */
-        aside:hover .rail-item,
+        aside.sidebar-expanded .rail-item,
         aside:focus-within .rail-item {
           width: 100%;
           margin-left: 0;
@@ -262,7 +279,7 @@ export type CustomerSidebarItem = 'deliveries' | 'assistant' | 'wizard' | 'setti
         .rail-label {
           display: inline;
         }
-        aside:hover .rail-label,
+        aside.sidebar-expanded .rail-label,
         aside:focus-within .rail-label {
           opacity: 1;
         }
@@ -270,7 +287,11 @@ export type CustomerSidebarItem = 'deliveries' | 'assistant' | 'wizard' | 'setti
     `,
   ],
 })
-export class CustomerSidebarComponent {
+export class CustomerSidebarComponent implements AfterViewInit {
+  readonly sidebarExpansion = inject(CustomerSidebarExpansionState);
+  private readonly router = inject(Router);
+  readonly disableInitialTransition = signal(this.sidebarExpansion.expanded());
+
   readonly active = input<CustomerSidebarItem>(null);
 
   readonly deliveries = output<void>();
@@ -279,6 +300,20 @@ export class CustomerSidebarComponent {
   readonly signOut = output<void>();
 
   readonly logoutConfirmOpen = signal(false);
+
+  ngAfterViewInit(): void {
+    if (!this.disableInitialTransition()) return;
+    setTimeout(() => this.disableInitialTransition.set(false));
+  }
+
+  expandSidebar(): void {
+    this.sidebarExpansion.expanded.set(true);
+  }
+
+  collapseSidebar(): void {
+    if (this.router.getCurrentNavigation()) return;
+    this.sidebarExpansion.expanded.set(false);
+  }
 
   openLogoutConfirm(): void {
     this.logoutConfirmOpen.set(true);
