@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { CustomerComponent } from './customer.component';
+import { CustomerSidebarExpansionState } from './customer/customer-sidebar.component';
 import { CustomerAddress, CustomerParcel, QuoteResponse } from './customer/customer.model';
 import { CustomerService } from './customer/customer.service';
 import { CustomerToastService } from './customer/customer-toast.service';
@@ -952,6 +953,34 @@ describe('CustomerComponent', () => {
       expect(footer.querySelector('#nav-settings-btn')).not.toBeNull();
       expect(footer.querySelector('#sidebar-logout-btn')).not.toBeNull();
     });
+
+    it('expands the sidebar on pointer enter and collapses it on pointer leave', () => {
+      const sidebar = el().querySelector<HTMLElement>('#customer-sidebar')!;
+
+      sidebar.dispatchEvent(new Event('pointerenter'));
+      fixture.detectChanges();
+      expect(sidebar.classList).toContain('sidebar-expanded');
+
+      sidebar.dispatchEvent(new Event('pointerleave'));
+      fixture.detectChanges();
+      expect(sidebar.classList).not.toContain('sidebar-expanded');
+    });
+
+    it('skips the initial width transition when restoring an expanded sidebar', fakeAsync(() => {
+      TestBed.inject(CustomerSidebarExpansionState).expanded.set(true);
+      fixture.destroy();
+      fixture = TestBed.createComponent(CustomerComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const sidebar = el().querySelector<HTMLElement>('#customer-sidebar')!;
+      expect(sidebar.classList).toContain('sidebar-expanded');
+      expect(sidebar.classList).toContain('sidebar-initializing');
+
+      tick();
+      fixture.detectChanges();
+      expect(sidebar.classList).not.toContain('sidebar-initializing');
+    }));
 
     it('sidebar Log out asks for confirmation before signing out', () => {
       fixture.detectChanges();
