@@ -40,7 +40,8 @@ jobs:
           # Azure RunShellScript may invoke /bin/sh even for a script with a bash shebang.
           # Enter Bash explicitly before using pipefail, arrays, or other Bash syntax.
           bash <<'SWIFTDROP_BASH'
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "Deployment failed at line $LINENO (exit $rc)" >&2' ERR
 
           TARGET_SHA="__DEPLOY_SHA__"
           REPO="/home/azureuser/swiftdrop"
@@ -48,7 +49,12 @@ jobs:
           cd "$REPO"
 
           exec 9>/var/lock/swiftdrop-deploy.lock
-          flock -n 9
+          echo "=== Waiting for shared deployment lock ==="
+          if ! flock -w 900 9; then
+            echo "Deployment lock timed out after 900 seconds" >&2
+            exit 1
+          fi
+          echo "=== Deployment lock acquired ==="
 
           git_user() {
             sudo -H -u azureuser git "$@"
