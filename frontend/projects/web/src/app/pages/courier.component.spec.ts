@@ -587,4 +587,36 @@ describe('CourierComponent', () => {
     expect(component.settingsSection()).toBe('security');
     expect(fixture.nativeElement.querySelector('app-customer-change-password')).toBeTruthy();
   });
+
+  it('falls back to Sri Lanka district center coordinates when parcel coordinates are omitted', fakeAsync(() => {
+    const delivery = mockDeliveriesResponse.deliveries[0];
+    component.selectTrackingParcel(delivery);
+
+    const parcelReq = httpMock.expectOne(`/api/v1/parcels/${delivery.parcelId}`);
+    parcelReq.flush({
+      id: delivery.parcelId,
+      trackingNumber: delivery.trackingNumber,
+      status: delivery.status,
+      pickupAddress: { line1: 'Pickup', city: 'Colombo', district: 'Colombo', postalCode: '00200', latitude: null, longitude: null },
+      dropoffAddress: { line1: 'Dropoff', city: 'Kandy', district: 'Kandy', postalCode: '20000', latitude: null, longitude: null },
+      recipientName: delivery.recipientName,
+      weightKg: delivery.weightKg,
+      size: 'SMALL',
+      fee: 100,
+      createdAt: '2026-10-28T10:00:00Z',
+      updatedAt: '2026-10-28T10:00:00Z',
+    });
+
+    tick(0);
+    const locationReq = httpMock.expectOne(`/api/v1/parcels/${delivery.parcelId}/location/latest`);
+    locationReq.flush(null);
+
+    expect(component.mapPickup()).toEqual([6.9271, 79.8612]);
+    expect(component.mapDestination()).toEqual([7.2906, 80.6337]);
+    expect(component.mapEndpointNote()).toContain('Approximate district center');
+    expect(component.mapLocation()).toBeNull();
+    expect(component.mapLocationLabel()).toBe('Waiting for courier GPS…');
+
+    component.closeDeliveryMap();
+  }));
 });
