@@ -1,4 +1,4 @@
--- Migration V10: Brute-force protection for 6-digit password reset codes (M3, reset package)
+-- Migration V11: Brute-force protection for 6-digit password reset codes (M3, reset package)
 -- Codes are now looked up by the user's active token and compared by hash, so failed guesses
 -- can be counted per code. A code is invalidated after too many failed attempts.
 

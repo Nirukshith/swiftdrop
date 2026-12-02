@@ -15,6 +15,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -311,7 +312,6 @@ class PasswordResetServiceTest {
 
         verify(userRepository, never()).save(any());
     }
-}
 
     @Test
     @DisplayName("Wrong code below the attempt limit records a failed attempt without locking the code")
