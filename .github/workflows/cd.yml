@@ -37,7 +37,9 @@ jobs:
           [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]
 
           cat > deploy-script.sh <<'SCRIPT'
-          #!/bin/bash
+          # Azure RunShellScript may invoke /bin/sh even for a script with a bash shebang.
+          # Enter Bash explicitly before using pipefail, arrays, or other Bash syntax.
+          bash <<'SWIFTDROP_BASH'
           set -euo pipefail
 
           TARGET_SHA="__DEPLOY_SHA__"
@@ -144,8 +146,20 @@ jobs:
 
           echo "=== Refreshing gateway upstream addresses ==="
 
-          compose exec -T gateway nginx -t
-          compose exec -T gateway nginx -s reload
+          gateway_reloaded=false
+          for attempt in $(seq 1 12); do
+            echo "Gateway reload attempt $attempt/12"
+            if compose exec -T gateway nginx -t && compose exec -T gateway nginx -s reload; then
+              gateway_reloaded=true
+              break
+            fi
+            sleep 5
+          done
+
+          if [ "$gateway_reloaded" != true ]; then
+            echo "Gateway reload failed after retries"
+            exit 1
+          fi
 
           echo "=== Container health verification ==="
 
@@ -167,6 +181,7 @@ jobs:
           git_user rev-parse HEAD
 
           echo "SWIFTDROP_DEPLOY_SUCCESS"
+          SWIFTDROP_BASH
           SCRIPT
 
           sed -i "s/__DEPLOY_SHA__/$DEPLOY_SHA/g" deploy-script.sh
