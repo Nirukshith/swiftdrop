@@ -5,6 +5,7 @@ import com.swiftdrop.integration.notification.channel.EmailChannel;
 import com.swiftdrop.integration.notification.channel.NotificationMessage;
 import com.swiftdrop.integration.notification.channel.SmsChannel;
 import com.swiftdrop.integration.notification.client.AuthContactClient;
+import com.swiftdrop.integration.notification.client.ContactResolutionException;
 import com.swiftdrop.integration.notification.dto.NotificationDto;
 import com.swiftdrop.integration.notification.dto.NotificationPageResponse;
 import com.swiftdrop.integration.notification.dto.UserContactDto;
@@ -105,7 +106,8 @@ public class NotificationService {
         }
 
         // 4. Render template
-        NotificationTemplateEngine.RenderedTemplate rendered = templateEngine.render(event);
+        NotificationTemplateEngine.RenderedTemplate rendered =
+                templateEngine.render(event, resolveCourierName(event));
 
         // 5. Store IN_APP notification (so the notification bell can display it)
         String inAppId = "notif-" + UUID.randomUUID();
@@ -142,6 +144,7 @@ public class NotificationService {
                         contact.email(),
                         rendered.subject(),
                         rendered.emailBody(),
+                        rendered.emailHtmlBody(),
                         event.sequence(),
                         Instant.now()
                 );
@@ -251,6 +254,7 @@ public class NotificationService {
                     event.email(),
                     rendered.subject(),
                     rendered.emailBody(),
+                    rendered.emailHtmlBody(),
                     null,
                     now
             ));
@@ -337,5 +341,25 @@ public class NotificationService {
                 entity.isRead(),
                 entity.getCreatedAt()
         );
+    }
+
+    private String resolveCourierName(EventEnvelope event) {
+        String courierId = event.courierId();
+        if (courierId == null || courierId.isBlank()) {
+            return null;
+        }
+
+        try {
+            return authContactClient.getContact(courierId)
+                    .filter(contact -> contact.role() != null
+                            && "COURIER".equalsIgnoreCase(contact.role().trim()))
+                    .map(UserContactDto::fullName)
+                    .filter(name -> name != null && !name.isBlank())
+                    .orElse(null);
+        } catch (ContactResolutionException exception) {
+            log.warn("Unable to resolve courier name for notification event {}; omitting courier detail",
+                    event.eventId());
+            return null;
+        }
     }
 }

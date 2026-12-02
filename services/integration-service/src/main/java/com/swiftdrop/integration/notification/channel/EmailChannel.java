@@ -4,9 +4,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import java.nio.charset.StandardCharsets;
 
 @Component
 public class EmailChannel implements NotificationChannel {
@@ -53,15 +58,35 @@ public class EmailChannel implements NotificationChannel {
             return;
         }
 
-        SimpleMailMessage mailMessage = new SimpleMailMessage();
-        mailMessage.setFrom(senderEmail);
-        mailMessage.setTo(message.recipientTarget());
-        mailMessage.setSubject(message.title());
-        mailMessage.setText(message.content());
-
         log.info("Dispatching email notification {} to {} with subject '{}'",
                 message.id(), maskEmail(message.recipientTarget()), message.title());
-        mailSender.send(mailMessage);
+
+        if (message.htmlContent() == null || message.htmlContent().isBlank()) {
+            SimpleMailMessage mailMessage = new SimpleMailMessage();
+            mailMessage.setFrom(senderEmail);
+            mailMessage.setTo(message.recipientTarget());
+            mailMessage.setSubject(message.title());
+            mailMessage.setText(message.content());
+            mailSender.send(mailMessage);
+        } else {
+            sendMultipart(mailSender, message);
+        }
+    }
+
+    private void sendMultipart(JavaMailSender mailSender, NotificationMessage message) {
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        try {
+            MimeMessageHelper helper = new MimeMessageHelper(
+                    mimeMessage, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(senderEmail);
+            helper.setTo(message.recipientTarget());
+            helper.setSubject(message.title());
+            helper.setText(message.content(), message.htmlContent());
+        } catch (MessagingException exception) {
+            throw new MailPreparationException(
+                    "Failed to prepare HTML notification email " + message.id(), exception);
+        }
+        mailSender.send(mimeMessage);
     }
 
     /**

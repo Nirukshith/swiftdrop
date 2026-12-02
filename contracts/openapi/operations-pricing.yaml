@@ -51,6 +51,27 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /api/v1/customer/served-districts:
+    get:
+      tags: [Zones]
+      summary: List districts in currently served delivery zones
+      description: Returns a de-duplicated list of districts belonging to zones marked as served.
+      operationId: listCustomerServedDistricts
+      security:
+        - CustomerBearer: []
+      responses:
+        '200':
+          description: Districts currently available for customer bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/v1/admin/zones:
     get:
       tags: [Zones]
@@ -265,6 +286,11 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: RS256 JWT with the DISPATCHER role.
+    CustomerBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 JWT with the CUSTOMER role.
   parameters:
     PickupDistrict:
       name: pickupDistrict

@@ -49,6 +49,12 @@ spec:
                 configMapKeyRef:
                   name: swiftdrop-config
                   key: JWKS_URL
+            - name: SWIFTDROP_PUBLIC_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: swiftdrop-config
+                  key: SWIFTDROP_PUBLIC_BASE_URL
+                  optional: true
             - name: INTERNAL_NOTIFICATIONS_SERVICE_TOKEN
               valueFrom:
                 secretKeyRef:

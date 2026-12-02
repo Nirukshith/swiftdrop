@@ -34,6 +34,8 @@ management:
       show-details: always
 
 swiftdrop:
+  mail:
+    public-base-url: ${SWIFTDROP_PUBLIC_BASE_URL:https://swiftdrop-sigma.vercel.app}
   merchant:
     credentials:
       handoff-encryption-key: ${MERCHANT_CREDENTIAL_HANDOFF_ENCRYPTION_KEY:}

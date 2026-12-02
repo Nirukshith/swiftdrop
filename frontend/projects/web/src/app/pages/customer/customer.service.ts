@@ -29,6 +29,10 @@ export class CustomerService {
     return this.http.get<CustomerAddress[]>('/api/v1/addresses');
   }
 
+  listServedDistricts(): Observable<District[]> {
+    return this.http.get<District[]>('/api/v1/customer/served-districts');
+  }
+
   createAddress(
     addressData: Omit<CustomerAddress, 'id' | 'customerId' | 'createdAt'>
   ): Observable<CustomerAddress> {

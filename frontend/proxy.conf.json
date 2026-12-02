@@ -35,6 +35,10 @@
     "target": "http://127.0.0.1:8083",
     "secure": false
   },
+  "/api/v1/customer/served-districts": {
+    "target": "http://127.0.0.1:8083",
+    "secure": false
+  },
   "/api/v1/admin/pricing-rules": {
     "target": "http://127.0.0.1:8083",
     "secure": false

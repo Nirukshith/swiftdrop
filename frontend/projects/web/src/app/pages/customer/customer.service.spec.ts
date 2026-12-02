@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { CreateCustomerParcelRequest, CustomerAddress, CustomerParcel, CustomerParcelPage, QuoteResponse } from './customer.model';
+import { CreateCustomerParcelRequest, CustomerAddress, CustomerParcel, CustomerParcelPage, District, QuoteResponse } from './customer.model';
 import { CustomerService } from './customer.service';
 
 describe('CustomerService', () => {
@@ -53,6 +53,18 @@ describe('CustomerService', () => {
     );
     expect(req.request.method).toBe('GET');
     req.flush(mockQuote);
+  });
+
+  it('should fetch districts served by active delivery zones', () => {
+    const districts: District[] = ['Colombo', 'Gampaha'];
+
+    service.listServedDistricts().subscribe((servedDistricts) => {
+      expect(servedDistricts).toEqual(districts);
+    });
+
+    const req = httpMock.expectOne('/api/v1/customer/served-districts');
+    expect(req.request.method).toBe('GET');
+    req.flush(districts);
   });
 
   it('should create parcel via POST /api/v1/parcels', () => {

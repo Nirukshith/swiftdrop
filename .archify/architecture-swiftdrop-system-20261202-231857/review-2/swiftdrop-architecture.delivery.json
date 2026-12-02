@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "0c4651b7-d147-4d28-a0be-152d7cfd7e2d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/nirukshithpremkumar/swiftdrop/.archify/architecture-swiftdrop-system-20261202-231857/candidate.json",
+  "output": "/Users/nirukshithpremkumar/swiftdrop/.archify/architecture-swiftdrop-system-20261202-231857/review-2/swiftdrop-architecture.html",
+  "specification": {
+    "sha256": "063b607fc7bf63efa7e25cef54306cd88c6a76cb056f27bcd479e642de94cd0a",
+    "bytes": 10743
+  },
+  "artifact": {
+    "sha256": "95aa7ae7e24b4f2ce5ac14704b1c02fc08c7a5f3d05a46fab67727e40d14f059",
+    "bytes": 789858
+  }
+}

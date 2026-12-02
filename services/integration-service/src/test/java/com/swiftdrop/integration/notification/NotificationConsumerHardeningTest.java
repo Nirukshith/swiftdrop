@@ -6,7 +6,9 @@ import com.swiftdrop.integration.notification.channel.EmailChannel;
 import com.swiftdrop.integration.notification.channel.NotificationMessage;
 import com.swiftdrop.integration.notification.channel.SmsChannel;
 import com.swiftdrop.integration.notification.client.AuthContactClient;
+import com.swiftdrop.integration.notification.client.ContactResolutionException;
 import com.swiftdrop.integration.notification.consumer.NotificationEventConsumer;
+import com.swiftdrop.integration.notification.dto.UserContactDto;
 import com.swiftdrop.integration.notification.dto.UserRegisteredEvent;
 import com.swiftdrop.integration.notification.model.NotificationProcessedEventEntity;
 import com.swiftdrop.integration.notification.model.NotificationProcessedEventId;
@@ -122,6 +124,72 @@ class NotificationConsumerHardeningTest {
     }
 
     @Test
+    @DisplayName("Process parcel event renders the courier profile name")
+    void processParcelEvent_resolvesCourierName() {
+        UUID eventUuid = UUID.randomUUID();
+        EventEnvelope event = parcelAssignedEvent(eventUuid);
+        NotificationTemplateEngine.RenderedTemplate rendered =
+                new NotificationTemplateEngine.RenderedTemplate("Assigned", "Courier assigned");
+        when(processedEventRepository.existsById(
+                new NotificationProcessedEventId(eventUuid, NotificationService.CONSUMER_GROUP)))
+                .thenReturn(false);
+        when(authContactClient.getContact("cust-1"))
+                .thenReturn(Optional.of(new UserContactDto("cust-1", "Customer", null, null, "CUSTOMER")));
+        when(authContactClient.getContact("courier-1"))
+                .thenReturn(Optional.of(new UserContactDto("courier-1", "Nimal Perera", null, null, "COURIER")));
+        when(templateEngine.render(event, "Nimal Perera")).thenReturn(rendered);
+
+        notificationService.processParcelEvent(event);
+
+        verify(templateEngine).render(event, "Nimal Perera");
+        verify(notificationLogRepository).save(any());
+    }
+
+    @Test
+    @DisplayName("Process parcel event does not use a non-courier contact as the courier name")
+    void processParcelEvent_nonCourierContactIsOmitted() {
+        UUID eventUuid = UUID.randomUUID();
+        EventEnvelope event = parcelAssignedEvent(eventUuid);
+        NotificationTemplateEngine.RenderedTemplate rendered =
+                new NotificationTemplateEngine.RenderedTemplate("Assigned", "Courier assigned");
+        when(processedEventRepository.existsById(
+                new NotificationProcessedEventId(eventUuid, NotificationService.CONSUMER_GROUP)))
+                .thenReturn(false);
+        when(authContactClient.getContact("cust-1"))
+                .thenReturn(Optional.of(new UserContactDto("cust-1", "Customer", null, null, "CUSTOMER")));
+        when(authContactClient.getContact("courier-1"))
+                .thenReturn(Optional.of(new UserContactDto("courier-1", "Valued Customer", null, null, "CUSTOMER")));
+        when(templateEngine.render(event, null)).thenReturn(rendered);
+
+        notificationService.processParcelEvent(event);
+
+        verify(templateEngine).render(event, null);
+        verify(notificationLogRepository).save(any());
+    }
+
+    @Test
+    @DisplayName("Process parcel event omits courier details when the directory lookup fails")
+    void processParcelEvent_courierLookupFailureDoesNotBlockNotification() {
+        UUID eventUuid = UUID.randomUUID();
+        EventEnvelope event = parcelAssignedEvent(eventUuid);
+        NotificationTemplateEngine.RenderedTemplate rendered =
+                new NotificationTemplateEngine.RenderedTemplate("Assigned", "Courier assigned");
+        when(processedEventRepository.existsById(
+                new NotificationProcessedEventId(eventUuid, NotificationService.CONSUMER_GROUP)))
+                .thenReturn(false);
+        when(authContactClient.getContact("cust-1"))
+                .thenReturn(Optional.of(new UserContactDto("cust-1", "Customer", null, null, "CUSTOMER")));
+        when(authContactClient.getContact("courier-1"))
+                .thenThrow(new ContactResolutionException("Auth-service unavailable"));
+        when(templateEngine.render(event, null)).thenReturn(rendered);
+
+        notificationService.processParcelEvent(event);
+
+        verify(templateEngine).render(event, null);
+        verify(notificationLogRepository).save(any());
+    }
+
+    @Test
     @DisplayName("Process parcel event marks event processed and skips when customerId is missing")
     void processParcelEvent_missingCustomerId_marksProcessedAndSkips() {
         UUID eventUuid = UUID.randomUUID();
@@ -138,6 +206,13 @@ class NotificationConsumerHardeningTest {
         verify(processedEventRepository).save(any(NotificationProcessedEventEntity.class));
         verify(notificationLogRepository, never()).save(any());
         verifyNoInteractions(emailChannel, smsChannel);
+    }
+
+    private EventEnvelope parcelAssignedEvent(UUID eventUuid) {
+        return new EventEnvelope(
+                eventUuid.toString(), "parcel.assigned.v1", Instant.now(), 2L, "pcl-1", "SD-001",
+                "CREATED", "CREATED", "courier-1", null, null, "cust-1", null
+        );
     }
 
     @Test

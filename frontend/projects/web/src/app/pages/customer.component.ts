@@ -20,7 +20,6 @@ import {
   ParcelDateRange,
   ParcelSize,
   ParcelStatus,
-  SRI_LANKA_DISTRICTS,
 } from './customer/customer.model';
 import { CustomerService } from './customer/customer.service';
 import { CustomerToastService } from './customer/customer-toast.service';
@@ -550,6 +549,27 @@ function emptyWizardForm(): DeliveryWizardForm {
               </div>
 
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                @if (isLoadingDistricts()) {
+                <p class="lg:col-span-2 text-sm text-[#6f6d85]" role="status">
+                  Loading available delivery districts...
+                </p>
+                } @else if (districtsError()) {
+                <div
+                  class="lg:col-span-2 flex items-center justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+                  role="alert"
+                  id="served-districts-error"
+                >
+                  <span>Could not load delivery zones: {{ districtsError() }}</span>
+                  <button type="button" class="font-bold underline" (click)="loadServedDistricts()">
+                    Retry
+                  </button>
+                </div>
+                } @else if (districts().length === 0) {
+                <p class="lg:col-span-2 text-sm text-[#6f6d85]" role="status">
+                  No delivery districts are currently available. Please contact support.
+                </p>
+                }
+
                 <!-- Pickup Address -->
                 <div class="space-y-4 p-6 rounded-2xl bg-[#faf8f6] border border-[#eee7e0]">
                   <div class="flex items-center justify-between">
@@ -559,13 +579,13 @@ function emptyWizardForm(): DeliveryWizardForm {
                       </span>
                       Pickup Origin (Sender)
                     </h3>
-                    @if (addresses().length > 0) {
+                    @if (serviceableAddresses().length > 0) {
                     <select
                       (change)="selectSavedAddress('pickup', $any($event.target).value)"
                       class="text-xs bg-white border border-[#e2e8f0] rounded-xl px-3 py-1.5 font-bold text-[#a53a26] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 cursor-pointer"
                     >
                       <option value="">Quick fill from Address Book...</option>
-                      @for (a of addresses(); track a.id) {
+                      @for (a of serviceableAddresses(); track a.id) {
                       <option [value]="a.id">{{ a.label }} ({{ a.district }})</option>
                       }
                     </select>
@@ -623,8 +643,10 @@ function emptyWizardForm(): DeliveryWizardForm {
                         (change)="updateFeePreview()"
                         class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-bold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all cursor-pointer"
                       >
-                        <option value="" disabled>Select district</option>
-                        @for (d of districts; track d) {
+                        <option value="" disabled>{{
+                          isLoadingDistricts() ? 'Loading districts...' : 'Select district'
+                        }}</option>
+                        @for (d of districts(); track d) {
                         <option [value]="d">{{ d }}</option>
                         }
                       </select>
@@ -641,13 +663,13 @@ function emptyWizardForm(): DeliveryWizardForm {
                       </span>
                       Dropoff Destination (Recipient)
                     </h3>
-                    @if (addresses().length > 0) {
+                    @if (serviceableAddresses().length > 0) {
                     <select
                       (change)="selectSavedAddress('dropoff', $any($event.target).value)"
                       class="text-xs bg-white border border-[#e2e8f0] rounded-xl px-3 py-1.5 font-bold text-[#a53a26] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#a53a26]/20 cursor-pointer"
                     >
                       <option value="">Quick fill from Address Book...</option>
-                      @for (a of addresses(); track a.id) {
+                      @for (a of serviceableAddresses(); track a.id) {
                       <option [value]="a.id">{{ a.label }} ({{ a.district }})</option>
                       }
                     </select>
@@ -705,8 +727,10 @@ function emptyWizardForm(): DeliveryWizardForm {
                         (change)="updateFeePreview()"
                         class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-bold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all cursor-pointer"
                       >
-                        <option value="" disabled>Select district</option>
-                        @for (d of districts; track d) {
+                        <option value="" disabled>{{
+                          isLoadingDistricts() ? 'Loading districts...' : 'Select district'
+                        }}</option>
+                        @for (d of districts(); track d) {
                         <option [value]="d">{{ d }}</option>
                         }
                       </select>
@@ -801,12 +825,38 @@ function emptyWizardForm(): DeliveryWizardForm {
                   <div>
                     <label class="block mb-1 text-[#3a384e]">Recipient Mobile Phone *</label>
                     <input
-                      type="text"
+                      type="tel"
                       id="recipient-phone"
+                      name="recipientPhone"
+                      autocomplete="tel"
+                      inputmode="tel"
+                      maxlength="12"
+                      required
+                      [pattern]="recipientPhonePattern"
+                      [attr.aria-invalid]="
+                        recipientPhoneTouched() && !isRecipientPhoneValid() ? 'true' : null
+                      "
+                      [attr.aria-describedby]="
+                        recipientPhoneTouched() && !isRecipientPhoneValid()
+                          ? 'recipient-phone-error'
+                          : null
+                      "
                       [(ngModel)]="wizardData.recipientPhone"
+                      (blur)="recipientPhoneTouched.set(true)"
                       placeholder="e.g. +94771234567"
                       class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-semibold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all"
                     />
+                    @if (
+                      recipientPhoneTouched() && !isRecipientPhoneValid()
+                    ) {
+                    <p id="recipient-phone-error" class="mt-1 text-xs font-medium text-rose-700" role="alert">
+                      @if (!wizardData.recipientPhone.trim()) {
+                      Recipient mobile phone is required.
+                      } @else {
+                      Enter a Sri Lankan mobile number in +947XXXXXXXX format.
+                      }
+                    </p>
+                    }
                   </div>
 
                   <div>
@@ -1061,7 +1111,7 @@ function emptyWizardForm(): DeliveryWizardForm {
                   type="button"
                   id="confirm-booking-btn"
                   (click)="submitDeliveryOrder()"
-                  [disabled]="isSubmitting() || !feePreview()"
+                  [disabled]="isSubmitting() || !isStep2Valid() || !feePreview()"
                   class="action-pill-btn px-8 py-3.5 bg-[#a53a26] hover:bg-[#7e2615] disabled:opacity-50 text-white font-bold text-sm rounded-full shadow-lg shadow-[#a53a26]/20 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   @if (isSubmitting()) {
@@ -1306,10 +1356,27 @@ function emptyWizardForm(): DeliveryWizardForm {
                     [(ngModel)]="newAddressForm.district"
                     class="w-full px-3.5 py-2.5 bg-white border border-[#e2e8f0] rounded-xl text-sm font-bold text-[#1d1b2c] focus:ring-2 focus:ring-[#a53a26]/20 focus:border-[#a53a26] focus:outline-none transition-all cursor-pointer"
                   >
-                    @for (d of districts; track d) {
+                    <option value="" disabled>Select district</option>
+                    @for (d of districts(); track d) {
                     <option [value]="d">{{ d }}</option>
                     }
                   </select>
+                  @if (isLoadingDistricts()) {
+                  <p class="mt-1 text-xs font-medium text-[#6f6d85]" role="status">
+                    Loading available districts...
+                  </p>
+                  } @else if (districtsError()) {
+                  <p class="mt-1 text-xs font-medium text-rose-700" role="alert">
+                    Could not load delivery zones: {{ districtsError() }}
+                    <button type="button" class="font-bold underline" (click)="loadServedDistricts()">
+                      Retry
+                    </button>
+                  </p>
+                  } @else if (districts().length === 0) {
+                  <p class="mt-1 text-xs font-medium text-[#6f6d85]" role="status">
+                    No delivery districts are currently available.
+                  </p>
+                  }
                 </div>
 
                 <div class="flex items-center gap-2.5 pt-2">
@@ -1751,7 +1818,9 @@ export class CustomerComponent implements OnInit {
   private router = inject(Router, { optional: true });
   private route = inject(ActivatedRoute, { optional: true });
 
-  readonly districts = SRI_LANKA_DISTRICTS;
+  districts = signal<District[]>([]);
+  isLoadingDistricts = signal(true);
+  districtsError = signal<string | null>(null);
   readonly sizeTiers: { size: ParcelSize; label: string; desc: string; surcharge: string }[] = [
     { size: 'SMALL', label: 'Small', desc: 'Up to 1kg (docs, accessories)', surcharge: 'Standard Rate' },
     { size: 'MEDIUM', label: 'Medium', desc: '1 - 5kg (shoes, apparel)', surcharge: '+Rs. 100' },
@@ -1775,6 +1844,10 @@ export class CustomerComponent implements OnInit {
     size: 20,
   });
   addresses = signal<CustomerAddress[]>([]);
+  serviceableAddresses = computed(() => {
+    const districts = new Set(this.districts());
+    return this.addresses().filter((address) => districts.has(address.district));
+  });
   selectedParcelPage = signal(0);
 
   /** "Showing 11–20 of 42" range for the recent deliveries table. */
@@ -1978,6 +2051,7 @@ export class CustomerComponent implements OnInit {
 
   // Wizard state
   wizardStep = signal<number>(1);
+  recipientPhoneTouched = signal(false);
   /** Starts empty: the customer fills in every field (or quick-fills from the address book). */
   wizardData: DeliveryWizardForm = emptyWizardForm();
 
@@ -1998,7 +2072,7 @@ export class CustomerComponent implements OnInit {
     line1: '',
     line2: '',
     city: '',
-    district: 'Colombo' as District,
+    district: '' as District | '',
     postalCode: '',
     isDefault: false,
   };
@@ -2015,9 +2089,29 @@ export class CustomerComponent implements OnInit {
     } else if (tab === 'wizard') {
       this.startNewDelivery();
     }
+    this.loadServedDistricts();
     this.loadParcels();
     this.loadParcelCounts();
     this.loadAddresses();
+  }
+
+  loadServedDistricts(): void {
+    this.isLoadingDistricts.set(true);
+    this.districtsError.set(null);
+    this.customerService.listServedDistricts().subscribe({
+      next: (districts) => {
+        this.districts.set(districts);
+        this.isLoadingDistricts.set(false);
+      },
+      error: (err) => {
+        this.districts.set([]);
+        this.isLoadingDistricts.set(false);
+        this.feePreview.set(null);
+        this.districtsError.set(
+          this.apiErrorMessage(err, 'Unable to load currently served districts.')
+        );
+      },
+    });
   }
 
   /** True when both dates are set and From is after To (YYYY-MM-DD compares as text). */
@@ -2091,6 +2185,7 @@ export class CustomerComponent implements OnInit {
   startNewDelivery(): void {
     // A new booking never carries over the previous parcel's details.
     this.wizardData = emptyWizardForm();
+    this.recipientPhoneTouched.set(false);
     this.feePreview.set(null);
     this.wizardStep.set(1);
     this.orderConfirmed.set(false);
@@ -2112,7 +2207,15 @@ export class CustomerComponent implements OnInit {
     const weight = Number(this.wizardData.weightKg);
     const size = this.wizardData.size;
 
-    if (!pickup || !dropoff || !weight || weight <= 0 || !size) {
+    if (
+      !pickup ||
+      !dropoff ||
+      !this.districts().includes(pickup) ||
+      !this.districts().includes(dropoff) ||
+      !weight ||
+      weight <= 0 ||
+      !size
+    ) {
       this.feePreview.set(null);
       this.quoteError.set(null);
       this.quoteErrorUnserved.set(false);
@@ -2153,7 +2256,7 @@ export class CustomerComponent implements OnInit {
 
   selectSavedAddress(type: 'pickup' | 'dropoff', addressId: string): void {
     if (!addressId) return;
-    const match = this.addresses().find((a) => a.id === addressId);
+    const match = this.serviceableAddresses().find((a) => a.id === addressId);
     if (match) {
       const target: AddressDto = {
         line1: match.line1,
@@ -2174,7 +2277,18 @@ export class CustomerComponent implements OnInit {
   isStep1Valid(): boolean {
     const p = this.wizardData.pickupAddress;
     const d = this.wizardData.dropoffAddress;
-    return !!(p.line1 && p.city && p.district && p.postalCode && d.line1 && d.city && d.district && d.postalCode);
+    return !!(
+      p.line1 &&
+      p.city &&
+      p.district &&
+      this.districts().includes(p.district) &&
+      p.postalCode &&
+      d.line1 &&
+      d.city &&
+      d.district &&
+      this.districts().includes(d.district) &&
+      d.postalCode
+    );
   }
 
   isStep2Valid(): boolean {
@@ -2182,12 +2296,18 @@ export class CustomerComponent implements OnInit {
       this.wizardData.weightKg > 0 &&
       this.wizardData.size &&
       this.wizardData.recipientName?.trim() &&
-      this.wizardData.recipientPhone?.trim()
+      this.isRecipientPhoneValid()
     );
   }
 
+  readonly recipientPhonePattern = /^\+947[0-8]\d{7}$/;
+
+  isRecipientPhoneValid(): boolean {
+    return this.recipientPhonePattern.test(this.wizardData.recipientPhone?.trim() ?? '');
+  }
+
   submitDeliveryOrder(): void {
-    if (this.isSubmitting() || !this.feePreview()) return;
+    if (!this.isStep1Valid() || !this.isStep2Valid() || this.isSubmitting() || !this.feePreview()) return;
     this.isSubmitting.set(true);
     // Steps 1 and 2 are validated before the review step, so every required field is set here.
     this.customerService.createParcel(this.wizardData as CreateCustomerParcelRequest).subscribe({
@@ -2300,7 +2420,7 @@ export class CustomerComponent implements OnInit {
           line1: '',
           line2: '',
           city: '',
-          district: 'Colombo',
+          district: '',
           postalCode: '',
           isDefault: false,
         };
@@ -2309,11 +2429,18 @@ export class CustomerComponent implements OnInit {
 
   isAddressFormValid(): boolean {
     const f = this.newAddressForm;
-    return !!(f.label && f.line1 && f.city && f.district && f.postalCode);
+    return !!(
+      f.label &&
+      f.line1 &&
+      f.city &&
+      f.district &&
+      this.districts().includes(f.district) &&
+      f.postalCode
+    );
   }
 
   saveAddress(): void {
-    if (!this.isAddressFormValid()) return;
+    if (!this.isAddressFormValid() || !this.newAddressForm.district) return;
     const isEditing = !!this.editingAddressId();
     const request = {
       label: this.newAddressForm.label.trim(),

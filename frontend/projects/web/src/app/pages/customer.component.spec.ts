@@ -5,7 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { CustomerComponent } from './customer.component';
 import { CustomerSidebarExpansionState } from './customer/customer-sidebar.component';
-import { CustomerAddress, CustomerParcel, QuoteResponse } from './customer/customer.model';
+import { CustomerAddress, CustomerParcel, District, QuoteResponse, SRI_LANKA_DISTRICTS } from './customer/customer.model';
 import { CustomerService } from './customer/customer.service';
 import { CustomerToastService } from './customer/customer-toast.service';
 import { ReceiptService } from './tracking/receipt.service';
@@ -82,6 +82,7 @@ describe('CustomerComponent', () => {
     const deliveredParcel = { ...mockCreatedParcel, id: 'delivered-1', status: 'DELIVERED' as const };
     const parcels = [mockCreatedParcel, deliveredParcel];
     jest.spyOn(customerService, 'listAddresses').mockImplementation(() => of([...addresses]));
+    jest.spyOn(customerService, 'listServedDistricts').mockReturnValue(of([...SRI_LANKA_DISTRICTS]));
     jest.spyOn(customerService, 'listParcels').mockImplementation((status) =>
       of({
         content: status === 'DELIVERED' ? [deliveredParcel] : [...parcels],
@@ -139,7 +140,41 @@ describe('CustomerComponent', () => {
     tick(100);
     expect(component.parcels().length).toBeGreaterThan(0);
     expect(component.addresses().length).toBeGreaterThan(0);
+    expect(component.districts()).toEqual(SRI_LANKA_DISTRICTS);
   }));
+
+  it('limits booking and quick-fill addresses to served districts', () => {
+    const servedDistricts: District[] = ['Colombo', 'Galle'];
+    (customerService.listServedDistricts as jest.Mock).mockReturnValue(of(servedDistricts));
+    component.loadServedDistricts();
+    component.startNewDelivery();
+    fixture.detectChanges();
+
+    const pickupDistrict = fixture.nativeElement.querySelector('#pickup-district') as HTMLSelectElement;
+    expect(Array.from(pickupDistrict.options).map((option) => option.value)).toEqual(['', 'Colombo', 'Galle']);
+
+    component.districts.set(servedDistricts);
+    fillBookingForm();
+    expect(component.isStep1Valid()).toBe(false);
+    expect(component.serviceableAddresses().map((address) => address.district)).toEqual(['Colombo']);
+  });
+
+  it('fails closed and shows a retry action when served districts cannot be loaded', () => {
+    (customerService.listServedDistricts as jest.Mock).mockReturnValue(
+      throwError(() => new Error('zone service unavailable'))
+    );
+    component.loadServedDistricts();
+    component.startNewDelivery();
+    fixture.detectChanges();
+
+    expect(component.districts()).toEqual([]);
+    expect(component.isStep1Valid()).toBe(false);
+    expect(fixture.nativeElement.querySelector('#served-districts-error')?.textContent).toContain(
+      'zone service unavailable'
+    );
+    const pickupDistrict = fixture.nativeElement.querySelector('#pickup-district') as HTMLSelectElement;
+    expect(pickupDistrict.options).toHaveLength(1);
+  });
 
   it('should switch tabs between deliveries, wizard, and addresses', () => {
     expect(component.activeTab()).toBe('deliveries');
@@ -557,6 +592,39 @@ describe('CustomerComponent', () => {
 
       fillBookingForm();
       expect(component.isStep2Valid()).toBe(true);
+    });
+
+    it.each([
+      ['local-only number', '0771234567'],
+      ['non-mobile prefix', '+94112345678'],
+      ['short number', '+9477123456'],
+      ['non-numeric characters', '+9477123456a'],
+    ])('rejects an invalid recipient mobile phone (%s)', (_description, phone) => {
+      fillBookingForm();
+      component.wizardData.recipientPhone = phone;
+      component.feePreview.set(mockQuote);
+
+      expect(component.isStep2Valid()).toBe(false);
+      component.submitDeliveryOrder();
+      expect(customerService.createParcel).not.toHaveBeenCalled();
+    });
+
+    it('shows an accessible error for an invalid recipient mobile phone', () => {
+      component.startNewDelivery();
+      component.goToStep(2);
+      fixture.detectChanges();
+
+      component.wizardData.recipientPhone = '0771234567';
+      component.recipientPhoneTouched.set(true);
+      const el = fixture.nativeElement as HTMLElement;
+      const phoneInput = el.querySelector<HTMLInputElement>('#recipient-phone')!;
+      fixture.detectChanges();
+
+      expect(phoneInput.getAttribute('aria-invalid')).toBe('true');
+      expect(el.querySelector('#recipient-phone-error')?.textContent).toContain(
+        'Enter a Sri Lankan mobile number in +947XXXXXXXX format.'
+      );
+      expect(el.querySelector<HTMLButtonElement>('#wizard-step2-next')!.disabled).toBe(true);
     });
 
     it('does not ask for a fee quote before the customer has chosen anything', () => {

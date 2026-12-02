@@ -16,7 +16,7 @@ class NotificationTemplateEngineTest {
 
     @BeforeEach
     void setUp() {
-        templateEngine = new NotificationTemplateEngine();
+        templateEngine = new NotificationTemplateEngine("https://swiftdrop-sigma.vercel.app");
     }
 
     @Test
@@ -41,7 +41,41 @@ class NotificationTemplateEngineTest {
         var rendered = templateEngine.render(event);
 
         assertThat(rendered.subject()).isEqualTo("SwiftDrop: Parcel Order Confirmed (SD-20261028-101)");
-        assertThat(rendered.body()).contains("Track live at /track/SD-20261028-101");
+        assertThat(rendered.body()).contains("Your delivery order has been created.")
+                .doesNotContain("Track live at");
+        assertThat(rendered.emailBody())
+                .contains("https://swiftdrop-sigma.vercel.app/customer/parcels/pcl-101")
+                .contains("SwiftDrop website: https://swiftdrop-sigma.vercel.app")
+                .doesNotContain("https://swiftdrop.lk", "support@swiftdrop.lk");
+        assertThat(rendered.emailHtmlBody())
+                .contains("href=\"https://swiftdrop-sigma.vercel.app/customer/parcels/pcl-101\"")
+                .contains("href=\"https://swiftdrop-sigma.vercel.app\"")
+                .contains("#a53a26")
+                .doesNotContain("https://swiftdrop.lk", "support@swiftdrop.lk");
+    }
+
+    @Test
+    void omitsParcelLinkWhenTheEventHasNoParcelId() {
+        EventEnvelope event = new EventEnvelope(
+                UUID.randomUUID().toString(),
+                "parcel.created.v1",
+                Instant.now(),
+                1L,
+                null,
+                "SD-20261028-101",
+                null,
+                "CREATED",
+                null,
+                null,
+                null,
+                "cust-001",
+                null
+        );
+
+        var rendered = templateEngine.render(event);
+
+        assertThat(rendered.emailBody()).doesNotContain("Track your parcel:");
+        assertThat(rendered.emailHtmlBody()).doesNotContain("/customer/parcels/");
     }
 
     @Test
@@ -63,10 +97,43 @@ class NotificationTemplateEngineTest {
                 null
         );
 
-        var rendered = templateEngine.render(event);
+        var rendered = templateEngine.render(event, "Nimal Perera");
 
         assertThat(rendered.subject()).isEqualTo("SwiftDrop: Courier Assigned (SD-20261028-101)");
         assertThat(rendered.body()).contains("A courier has been assigned to collect your package.");
+        assertThat(rendered.emailBody())
+                .contains("Assigned courier: Nimal Perera")
+                .doesNotContain("Assigned courier ID", "courier-1");
+        assertThat(rendered.emailHtmlBody())
+                .contains("Assigned courier")
+                .contains("Nimal Perera")
+                .doesNotContain("Assigned courier ID", "courier-1");
+    }
+
+    @Test
+    void omitsCourierDetailWhenNameIsUnavailableInsteadOfShowingCourierId() {
+        EventEnvelope event = new EventEnvelope(
+                UUID.randomUUID().toString(),
+                "parcel.assigned.v1",
+                Instant.now(),
+                2L,
+                "pcl-101",
+                "SD-20261028-101",
+                "CREATED",
+                "CREATED",
+                "courier-1",
+                null,
+                null,
+                "cust-001",
+                null
+        );
+
+        var rendered = templateEngine.render(event);
+
+        assertThat(rendered.emailBody())
+                .doesNotContain("Assigned courier", "courier-1");
+        assertThat(rendered.emailHtmlBody())
+                .doesNotContain("Assigned courier", "courier-1");
     }
 
     @Test
@@ -192,6 +259,34 @@ class NotificationTemplateEngineTest {
 
         assertThat(rendered.subject()).isEqualTo("SwiftDrop: Delivery Attempt Failed");
         assertThat(rendered.body()).contains("Reason: Customer not available at destination");
+    }
+
+    @Test
+    @DisplayName("Escapes event data in HTML email and omits links without a public base URL")
+    void escapesHtmlAndOmitsUnconfiguredLinks() {
+        EventEnvelope event = new EventEnvelope(
+                UUID.randomUUID().toString(),
+                "PARCEL_STATUS_CHANGED",
+                Instant.now(),
+                7L,
+                "pcl-101",
+                "SD-20261028-101",
+                "OUT_FOR_DELIVERY",
+                "FAILED",
+                "courier-1",
+                null,
+                null,
+                "cust-001",
+                "<img src=x onerror=alert(1)>"
+        );
+
+        var rendered = new NotificationTemplateEngine("").render(event);
+
+        assertThat(rendered.emailHtmlBody())
+                .contains("&lt;img src=x onerror=alert(1)&gt;")
+                .doesNotContain("<img", "href=");
+        assertThat(rendered.emailBody())
+                .doesNotContain("https://swiftdrop.lk", "support@swiftdrop.lk", "http://localhost:8080");
     }
 
     @Test

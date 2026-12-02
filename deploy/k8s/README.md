@@ -84,6 +84,8 @@ minikube service nginx-gateway -n swiftdrop --url
 # → http://<minikube-ip>:30080
 ```
 
+Notification email links use `SWIFTDROP_PUBLIC_BASE_URL` as their site origin. It defaults to `https://swiftdrop-sigma.vercel.app`; set it in `swiftdrop-config` when deploying under a different recipient-accessible URL. Shipment buttons link directly to `/customer/parcels/{parcelId}`.
+
 ---
 
 ## Manifest Overview

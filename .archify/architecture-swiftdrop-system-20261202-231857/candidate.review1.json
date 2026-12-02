@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SwiftDrop System Architecture",
+    "output": ".archify/architecture-swiftdrop-system-20261202-231857/swiftdrop-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Nirukshith/swiftdrop.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "9d5aa4230c9a661df278ce93c318e8f3cb60b709"
+    },
+    "views": [
+      {
+        "id": "edge-routing",
+        "label": "Clients & Edge",
+        "focus": ["angular_spa", "ext_merchant", "google_oauth", "gateway"],
+        "note": "Angular portals and external merchant APIs enter through the Nginx gateway on port 8080; /internal/** is blocked."
+      },
+      {
+        "id": "core-services",
+        "label": "Microservices & Internal REST",
+        "focus": ["auth_svc", "parcel_svc", "ops_svc", "int_svc"],
+        "note": "Four Spring Boot 3.4.3 / Java 21 services communicate via authenticated /internal/v1/** REST endpoints."
+      },
+      {
+        "id": "event-bus",
+        "label": "Kafka Event Backbone",
+        "focus": ["auth_svc", "parcel_svc", "ops_svc", "int_svc", "kafka"],
+        "note": "Post-commit domain events flow through Apache Kafka (KRaft) across four versioned topics with retry/DLT."
+      },
+      {
+        "id": "data-isolation",
+        "label": "Database-per-Service",
+        "focus": ["auth_svc", "parcel_svc", "ops_svc", "int_svc", "auth_db", "parcel_db", "ops_db", "int_db"],
+        "note": "PostgreSQL 16 hosts four isolated databases (auth_db, parcel_db, ops_db, integration_db), one per microservice."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "angular_spa",
+      "type": "frontend",
+      "label": "Angular 19+ SPA",
+      "sublabel": "Customer • Merchant • Courier • Admin • Tracking",
+      "tag": "port 4200",
+      "pos": [40, 40],
+      "size": [265, 68],
+      "sources": [
+        { "path": "README.md", "line": 61, "end_line": 67 }
+      ]
+    },
+    {
+      "id": "ext_merchant",
+      "type": "external",
+      "label": "External Merchants",
+      "sublabel": "API Key • Orders • Webhooks",
+      "tag": "REST",
+      "pos": [380, 40],
+      "size": [200, 68],
+      "sources": [
+        { "path": "contracts/openapi/integration-merchant.yaml", "line": 1, "end_line": 30 }
+      ]
+    },
+    {
+      "id": "google_oauth",
+      "type": "external",
+      "label": "Google OAuth 2.0",
+      "sublabel": "OIDC / SSO Provider",
+      "pos": [655, 40],
+      "size": [175, 68],
+      "sources": [
+        { "path": "docs/auth-design.md", "line": 1, "end_line": 40 }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "cloud",
+      "label": "Nginx API Gateway",
+      "sublabel": "Reverse Proxy • SSE Tracking • Blocks /internal/**",
+      "tag": "port 8080",
+      "pos": [180, 185],
+      "size": [520, 66],
+      "sources": [
+        { "path": "README.md", "line": 131, "end_line": 132 }
+      ]
+    },
+    {
+      "id": "auth_svc",
+      "type": "security",
+      "label": "auth-service",
+      "sublabel": "JWT / JWKS • OAuth • RBAC • Users",
+      "tag": "port 8081",
+      "pos": [40, 345],
+      "size": [200, 74],
+      "sources": [
+        { "path": "services/auth-service/src/main/java/com/swiftdrop/auth/security/SecurityConfig.java", "line": 35, "end_line": 92 }
+      ]
+    },
+    {
+      "id": "parcel_svc",
+      "type": "backend",
+      "label": "parcel-service",
+      "sublabel": "Booking • Lifecycle • Tracking SSE",
+      "tag": "port 8082",
+      "pos": [290, 345],
+      "size": [200, 74],
+      "sources": [
+        { "path": "services/parcel-service/src/main/java/com/swiftdrop/parcel/SecurityConfig.java", "line": 1, "end_line": 45 }
+      ]
+    },
+    {
+      "id": "ops_svc",
+      "type": "backend",
+      "label": "operations-service",
+      "sublabel": "Dispatch • Courier • Zones • Pricing",
+      "tag": "port 8083",
+      "pos": [540, 345],
+      "size": [205, 74],
+      "sources": [
+        { "path": "services/operations-service/src/main/java/com/swiftdrop/operations/SecurityConfig.java", "line": 60, "end_line": 75 }
+      ]
+    },
+    {
+      "id": "int_svc",
+      "type": "backend",
+      "label": "integration-service",
+      "sublabel": "Merchants • Webhooks • Mail • AI",
+      "tag": "port 8084",
+      "pos": [795, 345],
+      "size": [200, 74],
+      "sources": [
+        { "path": "services/integration-service/src/main/java/com/swiftdrop/integration/merchant/HttpParcelClient.java", "line": 1, "end_line": 50 }
+      ]
+    },
+    {
+      "id": "osrm",
+      "type": "external",
+      "label": "OSRM Routing",
+      "sublabel": "Optional ETA & Route Engine",
+      "pos": [645, 500],
+      "size": [145, 62],
+      "sources": [
+        { "path": "docs/osrm-routing-readiness.md", "line": 1, "end_line": 30 }
+      ]
+    },
+    {
+      "id": "kafka",
+      "type": "messagebus",
+      "label": "Apache Kafka (KRaft)",
+      "sublabel": "parcel.created • assigned • status-changed • user.registered",
+      "tag": "port 9092",
+      "pos": [355, 500],
+      "size": [260, 68],
+      "sources": [
+        { "path": "contracts/events/topics.md", "line": 7, "end_line": 15 }
+      ]
+    },
+    {
+      "id": "mailpit",
+      "type": "external",
+      "label": "Mailpit SMTP",
+      "sublabel": "Email Inbox & Mock SMTP",
+      "tag": "1025 / 8025",
+      "pos": [835, 500],
+      "size": [160, 62],
+      "sources": [
+        { "path": "README.md", "line": 33, "end_line": 34 }
+      ]
+    },
+    {
+      "id": "auth_db",
+      "type": "database",
+      "label": "auth_db",
+      "sublabel": "PostgreSQL 16 • Identity",
+      "pos": [40, 645],
+      "size": [185, 60],
+      "sources": [
+        { "path": "deploy/postgres/init.sql", "line": 1, "end_line": 1 }
+      ]
+    },
+    {
+      "id": "parcel_db",
+      "type": "database",
+      "label": "parcel_db",
+      "sublabel": "PostgreSQL 16 • Parcels",
+      "pos": [245, 645],
+      "size": [185, 60],
+      "sources": [
+        { "path": "deploy/postgres/init.sql", "line": 2, "end_line": 2 }
+      ]
+    },
+    {
+      "id": "ops_db",
+      "type": "database",
+      "label": "ops_db",
+      "sublabel": "PostgreSQL 16 • Dispatch",
+      "pos": [545, 645],
+      "size": [185, 60],
+      "sources": [
+        { "path": "deploy/postgres/init.sql", "line": 3, "end_line": 3 }
+      ]
+    },
+    {
+      "id": "int_db",
+      "type": "database",
+      "label": "integration_db",
+      "sublabel": "PostgreSQL 16 • Merchants",
+      "pos": [765, 645],
+      "size": [185, 60],
+      "sources": [
+        { "path": "deploy/postgres/init.sql", "line": 4, "end_line": 4 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Presentation & External Clients",
+      "wraps": ["angular_spa", "ext_merchant", "google_oauth"]
+    },
+    {
+      "kind": "region",
+      "label": "Spring Boot 3.4.3 Microservices & Event Bus",
+      "wraps": ["auth_svc", "parcel_svc", "ops_svc", "int_svc", "kafka"]
+    },
+    {
+      "kind": "security-group",
+      "label": "PostgreSQL 16 (:5434) — Database-per-Service",
+      "wraps": ["auth_db", "parcel_db", "ops_db", "int_db"]
+    }
+  ],
+  "connections": [
+    { "id": "spa-to-gw", "from": "angular_spa", "to": "gateway", "label": "HTTPS + SSE", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "id": "ext-to-gw", "from": "ext_merchant", "to": "gateway", "label": "REST + API Key", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "id": "oauth-to-gw", "from": "google_oauth", "to": "gateway", "label": "OAuth 2.0 callback", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "gw-to-auth", "from": "gateway", "to": "auth_svc", "label": "/api/v1/auth", "fromSide": "bottom", "toSide": "top" },
+    { "id": "gw-to-parcel", "from": "gateway", "to": "parcel_svc", "label": "/api/v1/parcels, /tracking", "fromSide": "bottom", "toSide": "top" },
+    { "id": "gw-to-ops", "from": "gateway", "to": "ops_svc", "label": "/api/v1/dispatch, /courier", "fromSide": "bottom", "toSide": "top" },
+    { "id": "gw-to-int", "from": "gateway", "to": "int_svc", "label": "/api/v1/merchants, /assistant", "fromSide": "bottom", "toSide": "top" },
+    { "id": "auth-pub-kafka", "from": "auth_svc", "to": "kafka", "label": "publish user.registered", "variant": "dashed", "fromSide": "bottom", "toSide": "left" },
+    { "id": "parcel-pub-kafka", "from": "parcel_svc", "to": "kafka", "label": "publish / sub parcel.*", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "id": "kafka-to-ops", "from": "kafka", "to": "ops_svc", "label": "sub parcel.* & user.*", "variant": "dashed", "fromSide": "top", "toSide": "bottom" },
+    { "id": "kafka-to-int", "from": "kafka", "to": "int_svc", "label": "sub all topics", "variant": "dashed" },
+    { "id": "ops-to-osrm", "from": "ops_svc", "to": "osrm", "label": "route / ETA", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "int-to-mailpit", "from": "int_svc", "to": "mailpit", "label": "SMTP", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "auth-to-db", "from": "auth_svc", "to": "auth_db", "label": "JDBC", "fromSide": "bottom", "toSide": "top" },
+    { "id": "parcel-to-db", "from": "parcel_svc", "to": "parcel_db", "label": "JDBC", "fromSide": "bottom", "toSide": "top" },
+    { "id": "ops-to-db", "from": "ops_svc", "to": "ops_db", "label": "JDBC", "fromSide": "bottom", "toSide": "top" },
+    { "id": "int-to-db", "from": "int_svc", "to": "int_db", "label": "JDBC", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Presentation & Edge",
+      "items": [
+        "Angular 19+ SPA serves Customer, Merchant, Courier, Admin, and Public Tracking",
+        "Nginx Gateway (:8080) routes APIs, enables SSE buffering off, and blocks /internal/**",
+        "External merchants authenticate with API keys; Google OAuth 2.0 handles SSO"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Microservices & Internal REST",
+      "items": [
+        "4 Spring Boot 3.4.3 (Java 21) services share com.swiftdrop:common",
+        "Internal REST (/internal/v1/**) uses X-Internal-Service-Token + JWKS",
+        "operations-service proxies OSRM for navigation & calls parcel-service for status"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Event-Driven & Data Isolation",
+      "items": [
+        "Apache Kafka (KRaft) carries 4 v1 topics with @RetryableTopic & DLT",
+        "Post-commit publishing via @TransactionalEventListener(AFTER_COMMIT)",
+        "PostgreSQL 16 enforces strict database-per-service ownership"
+      ]
+    }
+  ]
+}
