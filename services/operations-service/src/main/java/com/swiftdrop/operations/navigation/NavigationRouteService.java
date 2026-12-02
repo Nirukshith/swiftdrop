@@ -44,17 +44,25 @@ public class NavigationRouteService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GPS timestamp is outside the accepted window");
         }
         double[] point = parsePoint(origin);
-        AddressDto nextStop = nextStop(parcel);
-        if (nextStop == null || nextStop.latitude() == null || nextStop.longitude() == null) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Verified next-stop coordinates are required");
-        }
+        double[] destination = resolveDestination(nextStop(parcel));
         String key = viewer.userId() + ":" + parcelId;
         Instant previous = lastRequests.putIfAbsent(key, now);
         if (previous != null && Duration.between(previous, now).compareTo(minimumInterval) < 0) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Route requests are temporarily rate limited");
         }
         if (previous != null) lastRequests.put(key, now);
-        return osrm.route(point[1], point[0], nextStop.latitude(), nextStop.longitude());
+        return osrm.route(point[1], point[0], destination[0], destination[1]);
+    }
+
+    private static double[] resolveDestination(AddressDto nextStop) {
+        if (nextStop == null) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Verified next-stop coordinates are required");
+        }
+        if (nextStop.latitude() != null && nextStop.longitude() != null) {
+            return new double[] { nextStop.latitude(), nextStop.longitude() };
+        }
+        return SriLankaDistrictCoordinates.resolve(nextStop.district())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Verified next-stop coordinates are required"));
     }
 
     private static double[] parsePoint(String raw) {

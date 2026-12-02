@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { EMPTY, catchError, tap } from 'rxjs';
+import { CourierLocation } from '../tracking/tracking.model';
 
 export interface CourierLocationPayload { latitude: number; longitude: number; accuracyMeters: number; recordedAt: string; }
 
@@ -11,7 +12,12 @@ export class CourierLocationService {
   private inFlight = false;
   private lastSentAt = 0;
 
-  start(parcelId: string, onState: (state: string) => void, onError: (message: string) => void): void {
+  start(
+    parcelId: string,
+    onState: (state: string) => void,
+    onError: (message: string) => void,
+    onLocation?: (location: CourierLocation) => void,
+  ): void {
     this.stop();
     if (!navigator.geolocation) { onError('This browser does not provide GPS location.'); return; }
     onState('Requesting GPS permission…');
@@ -26,8 +32,12 @@ export class CourierLocationService {
       };
       if (payload.accuracyMeters < 0 || payload.accuracyMeters > 10000) { onError('GPS accuracy is outside the accepted range.'); return; }
       this.inFlight = true;
-      this.http.post(`/api/v1/courier/deliveries/${encodeURIComponent(parcelId)}/location`, payload).pipe(
-        tap(() => { this.lastSentAt = Date.now(); onState(`Sharing GPS (±${Math.round(payload.accuracyMeters)} m)`); }),
+      this.http.post<CourierLocation>(`/api/v1/courier/deliveries/${encodeURIComponent(parcelId)}/location`, payload).pipe(
+        tap((saved) => {
+          this.lastSentAt = Date.now();
+          onState(`Sharing GPS (±${Math.round(payload.accuracyMeters)} m)`);
+          if (saved && onLocation) onLocation(saved);
+        }),
         catchError((error) => { onError(error?.status === 403 ? 'Location sharing stopped: this parcel is no longer assigned to you.' : 'GPS update could not be sent.'); return EMPTY; }),
       ).subscribe({ complete: () => { this.inFlight = false; } });
     }, error => {
