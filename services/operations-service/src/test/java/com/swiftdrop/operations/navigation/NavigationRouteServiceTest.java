@@ -87,6 +87,25 @@ class NavigationRouteServiceTest {
         assertEquals(429, error.getStatusCode().value());
     }
 
+    @Test
+    void fallsBackToDistrictCenterWhenNextStopCoordinatesAreMissing() {
+        UUID parcelId = UUID.randomUUID();
+        ParcelResponse parcel = new ParcelResponse(
+            parcelId, "SD-DIST", "OUT_FOR_DELIVERY", "customer-1", null, "courier-1",
+            new AddressDto("line1", null, "Colombo", "Colombo", "00500", null, null),
+            new AddressDto("line2", null, "Kandy", "Kandy", "20000", null, null),
+            1.0, "SMALL", 100.0, 1, null, "Recipient", null, null, null, 1L,
+            Instant.now(), Instant.now()
+        );
+        when(parcels.getParcel(parcelId)).thenReturn(parcel);
+        NavigationRouteResponse expected = routeResponse();
+        when(osrm.route(6.9271, 79.8612, 7.2906, 80.6337)).thenReturn(expected);
+
+        NavigationRouteResponse actual = service().route(parcelId, "79.8612,6.9271", Instant.now(), courier("courier-1"));
+
+        assertEquals(expected, actual);
+    }
+
     private NavigationRouteService service() {
         return new NavigationRouteService(parcels, osrm, 15_000);
     }

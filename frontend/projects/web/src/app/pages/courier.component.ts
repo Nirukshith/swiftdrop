@@ -16,6 +16,7 @@ import {
 } from './courier/courier.model';
 import { CourierService } from './courier/courier.service';
 import { CourierLocationService } from './courier/courier-location.service';
+import { resolveAddressCoordinates } from './courier/sri-lanka-districts';
 import { TrackingMapComponent } from './tracking/tracking-map.component';
 import { CourierLocation } from './tracking/tracking.model';
 import { TrackingApiService } from './tracking/tracking-api.service';
@@ -1682,7 +1683,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'DELIVERED' | 'FAILED';
             <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div class="min-w-0">
                 <h3 class="break-words text-lg font-black text-[#1d1b2c]">{{ mapDelivery.trackingNumber }} route map</h3>
-                <p class="text-xs text-[#6f6d85]">Verified endpoints and genuine courier GPS only.</p>
+                <p class="text-xs text-[#6f6d85]">{{ mapEndpointNote() }}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" (click)="closeDeliveryMap()" class="rounded-full border border-[#e8e2dc] px-4 py-2 text-xs font-bold text-[#6f6d85] hover:bg-[#faf8f6] cursor-pointer">Close map</button>
@@ -2247,6 +2248,7 @@ export class CourierComponent implements OnInit, OnDestroy {
   readonly mapDestination = signal<[number, number] | null>(null);
   readonly mapLocation = signal<CourierLocation | null>(null);
   readonly mapLocationLabel = signal('Loading verified parcel coordinates…');
+  readonly mapEndpointNote = signal('Verified endpoints and genuine courier GPS only.');
   readonly navigationActive = signal(false);
   readonly navigationRoute = signal<NavigationRoute | null>(null);
   readonly navigationHeading = signal<number | null>(null);
@@ -2457,11 +2459,28 @@ export class CourierComponent implements OnInit, OnDestroy {
     this.followLocation.set(false);
     this.navigationHeading.set(null);
     this.previousNavigationLocation = null;
+    this.navigationRequestInFlight = false;
+    this.lastNavigationRequestAt = 0;
     this.navigationMessage.set('Navigation stopped.');
   }
 
   recenterNavigation(): void {
     this.followLocation.set(true);
+  }
+
+  private isLocationFresh(location: CourierLocation): boolean {
+    const recordedMs = Date.parse(location.recordedAt);
+    return Number.isFinite(recordedMs) && Date.now() - recordedMs <= 4.5 * 60 * 1000;
+  }
+
+  private handleLiveCourierLocation(location: CourierLocation): void {
+    this.mapLocation.set(location);
+    const fresh = this.isLocationFresh(location);
+    this.mapLocationLabel.set(fresh ? 'Location live' : 'Saved GPS is outdated — start navigation to share live GPS');
+    this.updateNavigationHeading(location);
+    if (this.navigationActive()) {
+      this.requestNavigationRoute(location);
+    }
   }
 
   private requestNavigationRoute(location: CourierLocation): void {
@@ -2475,6 +2494,10 @@ export class CourierComponent implements OnInit, OnDestroy {
       : this.mapDestination();
     if (!destination) {
       this.navigationMessage.set('A verified next-stop coordinate is required for navigation.');
+      return;
+    }
+    if (!this.isLocationFresh(location)) {
+      this.navigationMessage.set('Waiting for a fresh GPS position…');
       return;
     }
     if (this.routingService.providerName === 'unconfigured') {
@@ -2539,10 +2562,22 @@ export class CourierComponent implements OnInit, OnDestroy {
     this.locationService.stop();
     this.sharingParcelId.set(parcelId);
     this.locationStates.set(parcelId, 'Starting…');
-    this.locationService.start(parcelId, state => this.locationStates.set(parcelId, state), message => {
-      this.locationStates.set(parcelId, message);
-      this.sharingParcelId.set(null);
-    });
+    this.locationService.start(
+      parcelId,
+      state => this.locationStates.set(parcelId, state),
+      message => {
+        this.locationStates.set(parcelId, message);
+        this.sharingParcelId.set(null);
+        if (this.navigationActive() && this.selectedMapDelivery()?.parcelId === parcelId) {
+          this.navigationMessage.set(message);
+        }
+      },
+      freshLocation => {
+        if (this.selectedMapDelivery()?.parcelId === parcelId) {
+          this.handleLiveCourierLocation(freshLocation);
+        }
+      },
+    );
   }
 
   selectTrackingParcel(delivery: CourierDelivery): void {
@@ -2555,6 +2590,7 @@ export class CourierComponent implements OnInit, OnDestroy {
     this.mapPickup.set(null);
     this.mapDestination.set(null);
     this.mapLocation.set(null);
+    this.mapEndpointNote.set('Verified endpoints and genuine courier GPS only.');
     this.mapLocationLabel.set('Loading verified parcel coordinates…');
     this.trackingApi.parcel(delivery.parcelId).pipe(
       takeUntil(this.mapStop$),
@@ -2563,20 +2599,27 @@ export class CourierComponent implements OnInit, OnDestroy {
         return EMPTY;
       }),
     ).subscribe((parcel) => {
-      const pickup = parcel.pickupAddress;
-      const destination = parcel.dropoffAddress;
-      this.mapPickup.set(pickup.latitude != null && pickup.longitude != null ? [pickup.latitude, pickup.longitude] : null);
-      this.mapDestination.set(destination.latitude != null && destination.longitude != null ? [destination.latitude, destination.longitude] : null);
+      const pickup = resolveAddressCoordinates(parcel.pickupAddress);
+      const destination = resolveAddressCoordinates(parcel.dropoffAddress);
+      this.mapPickup.set(pickup.coords);
+      this.mapDestination.set(destination.coords);
+      this.mapEndpointNote.set(
+        pickup.approximate || destination.approximate
+          ? 'Approximate district center shown (customer did not pin exact map coordinates).'
+          : 'Verified endpoints and genuine courier GPS only.',
+      );
       this.mapLocationLabel.set('Waiting for courier GPS…');
       timer(0, 10000).pipe(
         switchMap(() => this.trackingApi.latestLocation(delivery.parcelId)),
         catchError(() => { this.mapLocationLabel.set('Courier GPS unavailable or outdated.'); return EMPTY; }),
         takeUntil(this.mapStop$),
       ).subscribe((location) => {
-        this.mapLocation.set(location);
-        this.mapLocationLabel.set('Location live');
-        this.updateNavigationHeading(location);
-        if (this.navigationActive()) this.requestNavigationRoute(location);
+        if (!location) {
+          this.mapLocation.set(null);
+          this.mapLocationLabel.set('Waiting for courier GPS…');
+          return;
+        }
+        this.handleLiveCourierLocation(location);
       });
     });
   }
