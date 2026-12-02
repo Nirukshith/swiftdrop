@@ -139,7 +139,17 @@ jobs:
 
           echo "=== Building backend images ==="
 
-          compose build "${services[@]}"
+          # Azure Run Command only returns a bounded tail of stdout/stderr.
+          # Store verbose Compose output on the VM so the success marker survives.
+          build_log=$(mktemp /tmp/swiftdrop-build.XXXXXXXX.log)
+          if compose build "${services[@]}" > "$build_log" 2>&1; then
+            echo "Backend images built successfully"
+            tail -n 12 "$build_log"
+          else
+            echo "Backend image build failed; last 60 log lines:" >&2
+            tail -n 60 "$build_log" >&2
+            exit 1
+          fi
 
           echo "=== Deploying backend services ==="
 
@@ -204,9 +214,13 @@ jobs:
 
           cat deployment-result.txt
 
-          if grep -Fxq "SWIFTDROP_DEPLOY_SUCCESS" deployment-result.txt; then
+          # Azure wraps guest output in [stdout]/[stderr] sections; strip CRs
+          # and allow section formatting while requiring an explicit marker.
+          tr -d '\r' < deployment-result.txt > deployment-clean.txt
+
+          if grep -Fq "SWIFTDROP_DEPLOY_SUCCESS" deployment-clean.txt; then
             echo "SwiftDrop deployment successful"
-          elif grep -Fxq "SWIFTDROP_DEPLOY_SKIPPED" deployment-result.txt; then
+          elif grep -Fq "SWIFTDROP_DEPLOY_SKIPPED" deployment-clean.txt; then
             echo "::notice::Deployment skipped because a newer commit exists"
           else
             echo "::error::SwiftDrop deployment failed"
