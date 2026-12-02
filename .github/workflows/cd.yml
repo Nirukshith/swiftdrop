@@ -37,9 +37,11 @@ jobs:
           [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]
 
           cat > deploy-script.sh <<'SCRIPT'
-          # Azure RunShellScript may invoke /bin/sh even for a script with a bash shebang.
-          # Enter Bash explicitly before using pipefail, arrays, or other Bash syntax.
-          bash <<'SWIFTDROP_BASH'
+          # RunShellScript may use /bin/sh. Write Bash to a file rather than
+          # running it from stdin: child processes must never consume script lines.
+          deploy_guest_script=$(mktemp /tmp/swiftdrop-azure-deploy.XXXXXXXX.sh)
+          chmod 700 "$deploy_guest_script"
+          cat > "$deploy_guest_script" <<'SWIFTDROP_BASH'
           set -Eeuo pipefail
           trap 'rc=$?; echo "Deployment failed at line $LINENO (exit $rc)" >&2' ERR
 
@@ -165,7 +167,9 @@ jobs:
           gateway_reloaded=false
           for attempt in $(seq 1 12); do
             echo "Gateway reload attempt $attempt/12"
-            if compose exec -T gateway nginx -t && compose exec -T gateway nginx -s reload; then
+            # Compose exec is interactive by default even with -T. Do not feed stdin.
+            if compose exec --interactive=false -T gateway nginx -t </dev/null && \
+               compose exec --interactive=false -T gateway nginx -s reload </dev/null; then
               gateway_reloaded=true
               break
             fi
@@ -198,6 +202,10 @@ jobs:
 
           echo "SWIFTDROP_DEPLOY_SUCCESS"
           SWIFTDROP_BASH
+          bash "$deploy_guest_script"
+          guest_rc=$?
+          rm -f "$deploy_guest_script"
+          exit "$guest_rc"
           SCRIPT
 
           sed -i "s/__DEPLOY_SHA__/$DEPLOY_SHA/g" deploy-script.sh
