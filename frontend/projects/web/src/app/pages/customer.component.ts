@@ -24,7 +24,6 @@ import {
 } from './customer/customer.model';
 import { CustomerService } from './customer/customer.service';
 import { CustomerToastService } from './customer/customer-toast.service';
-import { CoordinatePickerComponent } from './customer/coordinate-picker.component';
 import { ReceiptButtonComponent } from './tracking/receipt-button.component';
 
 /** Rows per page in the "Your recent deliveries" table. */
@@ -63,7 +62,7 @@ function emptyWizardForm(): DeliveryWizardForm {
 @Component({
   selector: 'app-customer',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, CustomerSidebarComponent, CustomerTopbarComponent, CustomerChangePasswordComponent, CoordinatePickerComponent, ReceiptButtonComponent, AvatarComponent, ProfilePhotoControlComponent],
+  imports: [CommonModule, FormsModule, RouterModule, CustomerSidebarComponent, CustomerTopbarComponent, CustomerChangePasswordComponent, ReceiptButtonComponent, AvatarComponent, ProfilePhotoControlComponent],
   template: `
     <!-- Full-Screen Customer Dashboard Layout -->
     <div class="w-full min-h-screen flex flex-col md:flex-row bg-white">
@@ -630,14 +629,6 @@ function emptyWizardForm(): DeliveryWizardForm {
                         }
                       </select>
                     </div>
-                    <div class="pt-2">
-                      <p class="mb-2 text-[#3a384e]">Verified pickup point (optional)</p>
-                      <app-coordinate-picker
-                        [latitude]="wizardData.pickupAddress.latitude ?? null"
-                        [longitude]="wizardData.pickupAddress.longitude ?? null"
-                        (coordinatesChange)="setCoordinates('pickup', $event)"
-                      />
-                    </div>
                   </div>
                 </div>
 
@@ -719,14 +710,6 @@ function emptyWizardForm(): DeliveryWizardForm {
                         <option [value]="d">{{ d }}</option>
                         }
                       </select>
-                    </div>
-                    <div class="pt-2">
-                      <p class="mb-2 text-[#3a384e]">Verified dropoff point (optional)</p>
-                      <app-coordinate-picker
-                        [latitude]="wizardData.dropoffAddress.latitude ?? null"
-                        [longitude]="wizardData.dropoffAddress.longitude ?? null"
-                        (coordinatesChange)="setCoordinates('dropoff', $event)"
-                      />
                     </div>
                   </div>
                 </div>
@@ -2186,12 +2169,6 @@ export class CustomerComponent implements OnInit {
       }
       this.updateFeePreview();
     }
-  }
-
-  setCoordinates(kind: 'pickup' | 'dropoff', coordinates: { latitude: number | null; longitude: number | null }): void {
-    const address = kind === 'pickup' ? this.wizardData.pickupAddress : this.wizardData.dropoffAddress;
-    address.latitude = coordinates.latitude;
-    address.longitude = coordinates.longitude;
   }
 
   isStep1Valid(): boolean {
