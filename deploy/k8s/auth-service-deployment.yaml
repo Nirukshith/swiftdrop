@@ -68,6 +68,14 @@ spec:
                 secretKeyRef:
                   name: swiftdrop-secrets
                   key: GOOGLE_CLIENT_SECRET
+            - name: SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH
+              value: "false"
+            - name: SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE
+              value: "false"
+            - name: SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED
+              value: "false"
+            - name: MANAGEMENT_HEALTH_MAIL_ENABLED
+              value: "false"
           resources:
             requests:
               memory: "384Mi"
@@ -80,6 +88,7 @@ spec:
               path: /actuator/health/readiness
               port: 8081
             initialDelaySeconds: 30
+            timeoutSeconds: 5
             periodSeconds: 10
             failureThreshold: 12
           livenessProbe:
@@ -87,6 +96,7 @@ spec:
               path: /actuator/health/liveness
               port: 8081
             initialDelaySeconds: 60
+            timeoutSeconds: 5
             periodSeconds: 15
 ---
 apiVersion: v1
