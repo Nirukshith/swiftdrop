@@ -69,6 +69,8 @@ spec:
               value: "0"
             - name: KAFKA_NUM_PARTITIONS
               value: "1"
+            - name: KAFKA_LOG_DIRS
+              value: "/var/lib/kafka/data"
             - name: KAFKA_HEAP_OPTS
               value: "-Xms256m -Xmx512m"
           resources:
@@ -85,7 +87,8 @@ spec:
                 - -c
                 - /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1
             initialDelaySeconds: 20
-            periodSeconds: 10
+            timeoutSeconds: 10
+            periodSeconds: 15
             failureThreshold: 10
           volumeMounts:
             - name: kafka-storage
