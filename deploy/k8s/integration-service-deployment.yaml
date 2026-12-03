@@ -74,6 +74,27 @@ spec:
                 configMapKeyRef:
                   name: swiftdrop-config
                   key: SPRING_MAIL_PORT
+            - name: INTERNAL_PRICING_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: swiftdrop-secrets
+                  key: INTERNAL_PRICING_SERVICE_TOKEN
+            - name: SWIFTDROP_AUTH_BASE_URL
+              value: "http://auth-service:8081"
+            - name: SERVICES_AUTH_BASE_URL
+              value: "http://auth-service:8081"
+            - name: SERVICES_PARCEL_BASE_URL
+              value: "http://parcel-service:8082"
+            - name: SERVICES_OPERATIONS_BASE_URL
+              value: "http://operations-service:8083"
+            - name: SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH
+              value: "false"
+            - name: SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE
+              value: "false"
+            - name: SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED
+              value: "false"
+            - name: MANAGEMENT_HEALTH_MAIL_ENABLED
+              value: "false"
           resources:
             requests:
               memory: "384Mi"
@@ -86,6 +107,7 @@ spec:
               path: /actuator/health/readiness
               port: 8084
             initialDelaySeconds: 30
+            timeoutSeconds: 5
             periodSeconds: 10
             failureThreshold: 12
           livenessProbe:
@@ -93,6 +115,7 @@ spec:
               path: /actuator/health/liveness
               port: 8084
             initialDelaySeconds: 60
+            timeoutSeconds: 5
             periodSeconds: 15
 ---
 apiVersion: v1
