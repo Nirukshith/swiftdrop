@@ -23,9 +23,10 @@ metadata:
     app.kubernetes.io/part-of: swiftdrop
 data:
   init.sql: |
-    -- Databases are created by the init script from postgres/init.sql
-    -- Mount the actual file via a separate volume in production.
-    -- For Minikube dev, place your init.sql content here or use a HostPath volume.
+    CREATE DATABASE auth_db;
+    CREATE DATABASE parcel_db;
+    CREATE DATABASE ops_db;
+    CREATE DATABASE integration_db;
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -72,6 +73,10 @@ spec:
               memory: "400Mi"
               cpu: "500m"
           volumeMounts:
+            - name: postgres-init
+              mountPath: /docker-entrypoint-initdb.d/init.sql
+              subPath: init.sql
+              readOnly: true
             - name: postgres-storage
               mountPath: /var/lib/postgresql/data
           readinessProbe:
@@ -91,6 +96,9 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 10
       volumes:
+        - name: postgres-init
+          configMap:
+            name: postgres-init
         - name: postgres-storage
           persistentVolumeClaim:
             claimName: postgres-pvc
