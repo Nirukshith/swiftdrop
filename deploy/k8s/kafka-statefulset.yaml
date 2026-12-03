@@ -56,7 +56,7 @@ spec:
             - name: KAFKA_CONTROLLER_LISTENER_NAMES
               value: "CONTROLLER"
             - name: KAFKA_CONTROLLER_QUORUM_VOTERS
-              value: "1@kafka:9093"
+              value: "1@localhost:9093"
             - name: KAFKA_INTER_BROKER_LISTENER_NAME
               value: "INTERNAL"
             - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
@@ -114,6 +114,7 @@ spec:
       port: 29092
       targetPort: 29092
   clusterIP: None   # Headless for StatefulSet
+  publishNotReadyAddresses: true
 ---
 # ── Kafka topic initializer Job ──────────────────────────────────────────────
 apiVersion: batch/v1
@@ -136,6 +137,10 @@ spec:
             - /bin/sh
             - -c
             - |
+              set -e
+              until /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 > /dev/null 2>&1; do
+                sleep 5
+              done
               for topic in parcel.created.v1 parcel.assigned.v1 parcel.status-changed.v1 user.registered.v1; do
                 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 \
                   --create --if-not-exists --topic "$topic" \
